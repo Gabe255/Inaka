@@ -33,6 +33,8 @@ var touch_btn: Button
 var focus = null
 var bounds := Rect2()
 var _transit := false
+var pending_spot: Dictionary = {}
+const AREAS := ["street", "room102", "cafe", "danbini", "park"]
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -50,13 +52,19 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
+	pending_spot.clear()
+	focus = null
 	for c in get_children():
 		if c != hud:
+			remove_child(c)
 			c.queue_free()
 	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear()
 	rain = null
 
 func build(id: String, at: Vector2, face := "down") -> void:
+	if id not in AREAS:
+		id = "street"
+		at = Vector2(583, 352)
 	_clear()
 	area = id
 	tint = CanvasModulate.new(); add_child(tint)
@@ -69,10 +77,12 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	lights_root = Node2D.new(); lights.add_child(lights_root)
 	var addm := CanvasItemMaterial.new(); addm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	lights_root.material = addm
-	if id == "street":
-		_street()
-	else:
-		_room()
+	match id:
+		"street": _street()
+		"room102": _room()
+		"cafe": _shop(false)
+		"danbini": _shop(true)
+		"park": _park()
 	var look := CharacterAppearance.from_dict(Game.appearance) if not Game.appearance.is_empty() else CharacterPresets.make("player_f" if Game.look == "girl" else "player_m")
 	player = Player3Q.new()
 	player.setup(look)
@@ -85,7 +95,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.limit_left = int(bounds.position.x); cam.limit_top = int(bounds.position.y)
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
 	cam.zoom = Vector2.ONE * float(Settings.get_v("zoom", 1.0))
-	if id == "street":
+	if id in ["street", "park"]:
 		player.add_child(cam)
 	else:
 		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
@@ -246,19 +256,18 @@ func _street() -> void:
 		else:
 			spot(Vector2(dx, 326), "Room 10%d" % (i + 1), "Knock", func(): say(["No answer. Someone's TV is on, quietly."]))
 	spot(Vector2(905, 340), "Vending machine", "Buy a drink (¥120)", _vend)
-	spot(Vector2(1190 - 168 + 240 + 27, 326), "Café Komorebi", "Look inside", func(): say(["Warm light, a coffee machine hissing. A sign: “Opening soon — stop by tomorrow.”", "(The café interior is the next milestone.)"]))
-	spot(Vector2(1710 - 200 + 336, 326), "Dan-Bini", "Look inside", func(): say(["The door chime plays its little tune. Shelves of onigiri and canned coffee.", "(Shopping arrives with the Dan-Bini interior next milestone.)"]))
+	spot(Vector2(1289, 326), "Café Komorebi", "Enter", func(): _enter_cafe())
+	spot(Vector2(1846, 326), "Dan-Bini", "Enter", func(): go("danbini", Vector2(336, 440), "up"))
+	spot(Vector2(2490, 550), "Hoshino Park", "Walk to park", func(): go("park", Vector2(72, 490), "right"), 65)
 	spot(Vector2(980, 760), "Cherry tree", "Look", _tree_line)
 	spot(Vector2(1380, 748), "Bench", "Sit", func(): _sit_at(Vector2(1380, 740)))
 	spot(Vector2(2210, 700), "Traffic mirror", "Look", func(): say(["A round orange mirror. You see yourself, tiny and curved, and the street behind you."]))
 	spot(Vector2(170, 326), "Mori house", "Look", func(): say(["A wooden house with a neat little name plate: 森."]))
-	# people: Hana waits by the café, Mika walks the lower sidewalk
-	var hana := _npc("hana", Vector2(1300, 372), "down")
-	spot(Vector2(1300, 372), "Hana", "Talk", func(): _talk("hana", hana), 56)
-	var mika := _npc("mika", Vector2(1600, 716), "right")
-	mika.set_meta("patrol", [Vector2(1500, 716), Vector2(2120, 716)])
-	spot(Vector2.ZERO, "Mika", "Talk", func(): _talk("mika", mika), 56)
-	interactables[-1]["actor"] = mika
+	# Outdoor cast; shop workers appear inside their shops.
+	var daichi := _npc("daichi", Vector2(1300, 372), "down")
+	spot(daichi.position, "Daichi", "Talk", func(): _talk("daichi", daichi), 56)
+	var fumi := _npc("fumi", Vector2(715, 365), "down")
+	spot(fumi.position, "Grandma Fumi", "Talk", func(): _talk("fumi", fumi), 56)
 	# rain (screen space, cheap: 140 particles; reduced-weather setting halves it)
 	var rl := CanvasLayer.new(); rl.layer = 2; add_child(rl)
 	rain = CPUParticles2D.new()
@@ -314,10 +323,107 @@ func _room() -> void:
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
 
+
+# ------------------------------------------------------------------------------------------ neighborhood expansion
+func _enter_cafe() -> void:
+	if Clock.hour_f() < 8.0 or Clock.hour_f() >= 20.0:
+		say(["The café is closed. Open 8 AM–8 PM."])
+		return
+	go("cafe", Vector2(336, 440), "up")
+
+# Uses the existing original tile atlas and props. Store-specific art can replace these later.
+func _shop(store: bool) -> void:
+	bounds = Rect2(-24, -24, 720, 520)
+	paint(0, 0, 20, 14, "wood_a" if not store else "kitchen_tile")
+	if not store:
+		for y in range(0, 15, 2):
+			paint(0, y, 20, y, "wood_b")
+	else:
+		paint(0, 12, 20, 14, "paver_a")
+	paint(9, 14, 11, 14, "doorstep")
+	var bg := ColorRect.new()
+	bg.color = Color("#282433")
+	bg.position = Vector2(-800, -800)
+	bg.size = Vector2(2300, 2100)
+	bg.z_index = -40
+	add_child(bg)
+	# Top wall and sides are temporary reusable fixtures, not final store artwork.
+	for x in range(16, 672, 64):
+		prop("low_wall", Vector2(x, 34))
+	wall(Rect2(0, -32, 672, 68))
+	wall(Rect2(-32, 0, 32, 480))
+	wall(Rect2(672, 0, 32, 480))
+	wall(Rect2(0, 480, 672, 32))
+	prop("plant", Vector2(38, 72))
+	prop("plant", Vector2(630, 72))
+	if store:
+		prop("desk", Vector2(512, 144))
+		for x in [135, 270, 405]:
+			prop("bookshelf", Vector2(x, 190))
+			prop("bookshelf", Vector2(x, 330))
+		prop("vending", Vector2(605, 260))
+		spot(Vector2(135, 208), "Snack shelf", "Browse", func(): say(["Rice crackers, melon bread and seasonal snacks."]))
+		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): say(["Barley tea, canned coffee and peach soda."]))
+		spot(Vector2(512, 166), "Checkout", "Ask about stock", func(): say(["Browse as long as you like. Purchases will use the shared inventory system when it is added."]))
+		if Clock.hour_f() >= 21.0 or Clock.hour_f() < 4.0:
+			var mika := _npc("mika", Vector2(512, 102), "down")
+			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
+		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1846, 360), "down"), 50)
+	else:
+		prop("kitchen", Vector2(520, 100))
+		prop("desk", Vector2(510, 200))
+		for x in [145, 330]:
+			decal("rug", Vector2(x, 255), -12)
+			prop("kotatsu", Vector2(x, 246))
+			prop("bench", Vector2(x, 310))
+		var hana := _npc("hana", Vector2(515, 260), "down")
+		spot(hana.position, "Hana", "Talk", func(): _talk("hana", hana), 56)
+		spot(Vector2(510, 218), "Counter", "View menu", func(): say(["Today's menu: drip coffee, tea, melon bread and cake.", "Ordering with inventory is a later milestone."]))
+		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
+		spot(Vector2(330, 328), "Table seat", "Sit", func(): _sit_at(Vector2(330, 323)))
+		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1289, 360), "down"), 50)
+
+func _park() -> void:
+	bounds = Rect2(0, 0, 1536, 960)
+	paint(0, 0, 47, 29, "grass")
+	for x in range(1, 47, 5):
+		for y in range(1, 29, 6):
+			paint(x, y, x, y, "grass_flowers")
+	# Wide intersecting paths, not a side-scrolling strip.
+	paint(0, 13, 47, 17, "paver_a")
+	paint(20, 1, 25, 28, "paver_b")
+	paint(4, 4, 14, 9, "gravel")
+	paint(32, 20, 43, 26, "petals_paver")
+	wall(Rect2(-32, 0, 32, 960))
+	wall(Rect2(1536, 0, 32, 960))
+	wall(Rect2(0, -32, 1536, 32))
+	wall(Rect2(0, 960, 1536, 32))
+	for p in [Vector2(155, 245), Vector2(425, 285), Vector2(1030, 300), Vector2(1330, 270), Vector2(230, 830), Vector2(1180, 850)]:
+		prop("tree_sakura", p)
+	for p in [Vector2(380, 395), Vector2(960, 580), Vector2(1110, 790)]:
+		prop("bench", p)
+		_park_seat(p)
+	for p in [Vector2(110, 400), Vector2(690, 380), Vector2(800, 600), Vector2(1430, 570)]:
+		prop("lamp", p)
+	prop("vending", Vector2(145, 585))
+	spot(Vector2(145, 599), "Vending machine", "Get a drink", _vend)
+	spot(Vector2(72, 490), "Sakura Heights", "Walk home", func(): go("street", Vector2(2440, 550), "left"), 55)
+	spot(Vector2(1110, 725), "Blossom garden", "Look", _tree_line)
+	spot(Vector2(760, 105), "Park overlook", "Look", func(): say(["A quiet view of the rooftops. Somewhere beyond them, a train passes."]))
+	var ren := _npc("ren", Vector2(870, 650), "left")
+	spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
+
+func _park_seat(p: Vector2) -> void:
+	spot(p + Vector2(0, 15), "Park bench", "Sit", func(): _sit_at(p + Vector2(0, 14)))
+
+
 # ------------------------------------------------------------------------------------------ actions
 func go(id: String, at: Vector2, face := "down") -> void:
-	if _transit: return
+	if _transit or id not in AREAS: return
 	_transit = true
+	pending_spot.clear()
+	player.target = null
+	player.busy = true
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.25)
 	tw.tween_callback(func():
@@ -360,6 +466,9 @@ func _sleep() -> void:
 	tw.tween_callback(func(): say(["Morning. %s." % Clock.date_text()]))
 
 const NPC_LINES := {
+	"ren": [["It’s quiet here. Good place to think about a song."], ["Come by the ramen stall when it opens. I’m trying something new."]],
+	"daichi": [["You moved in and didn’t even tell me what snacks you brought?", "Come find me in the park sometime."], ["The vending machine stole my coin. We are NOT friends anymore."]],
+	"fumi": [["Settling in, dear? Your room is always there when you need a rest."], ["The park is lovely this time of year. Take the long way home."]],
 	"hana": [["Oh! You're the new person in 102, right? I'm Hana.", "I come here every morning for the coffee. Well, mostly for the coffee."],
 		["Rainy days are the best for café windows. Everything outside looks like a painting."],
 		["If you see Ren, tell him the bread was perfect yesterday. He'll pretend not to care."]],
@@ -386,7 +495,7 @@ func _talk(id: String, who: Actor3Q) -> void:
 # ------------------------------------------------------------------------------------------ per frame
 func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player): return
-	if area == "street":
+	if area in ["street", "park"]:
 		for n in npcs:
 			if n.has_meta("patrol") and not n.busy:
 				var pts: Array = n.get_meta("patrol")
@@ -396,6 +505,15 @@ func _process(delta: float) -> void:
 					n.target = pts[i]
 		for it in interactables:
 			if it.has("actor"): it.pos = it.actor.global_position
+	if _transit:
+		return
+	if not pending_spot.is_empty() and not dialog.visible:
+		if player.global_position.distance_to(pending_spot.pos) < pending_spot.r:
+			var selected := pending_spot.duplicate()
+			pending_spot.clear()
+			_use(selected)
+		elif player.target == null or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
+			pending_spot.clear()
 	# occlusion: a tall prop in front of the player fades so you never lose your character
 	var pr := Rect2(player.global_position + Vector2(-16, -80), Vector2(32, 80))
 	for s in occluders:
@@ -421,8 +539,8 @@ func _process(delta: float) -> void:
 	else:
 		prompt.visible = false
 	touch_btn.visible = Settings.device == "touch" and (focus != null or dialog.visible)
-	if area == "street" and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
-	if area == "street" and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
+	if area in ["street", "park"] and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
+	if area in ["street", "park"] and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
 
 func _zoom(d: float) -> void:
 	var z := clampf(cam.zoom.x + d, 1.0, 2.0)
@@ -436,6 +554,7 @@ func _key(action: String) -> String:
 	return "[E]"
 
 func _unhandled_input(e: InputEvent) -> void:
+	if _transit or player == null: return
 	if dialog.visible:
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()
@@ -448,10 +567,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_tree().change_scene_to_file("res://scenes/Main.tscn")
 	elif (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 		var wp: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
+		pending_spot.clear()
+		if player.sitting: player.sit(false)
 		for it in interactables:   # tapping a thing walks to it and uses it when close
 			if wp.distance_to(it.pos + Vector2(0, -40)) < 50:
 				if player.global_position.distance_to(it.pos) < it.r: _use(it)
-				else: player.target = it.pos + Vector2(0, 14)
+				else:
+					pending_spot = it.duplicate()
+					player.target = it.pos + Vector2(0, 24)
 				get_viewport().set_input_as_handled()
 				return
 		if player.sitting: player.sit(false)
@@ -459,6 +582,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _use(it: Dictionary) -> void:
+	if _transit or dialog.visible: return
+	pending_spot.clear()
 	player.target = null
 	it.fn.call()
 
@@ -476,15 +601,15 @@ func _update_time() -> void:
 	elif h < 18.5: c = day.lerp(dusk, (h - 16.5) / 2.0)
 	elif h < 20: c = dusk.lerp(night, (h - 18.5) / 1.5)
 	else: c = night
-	var wet := Clock.raining() and area == "street"
+	var wet := Clock.raining() and area in ["street", "park"]
 	if wet: c = c * Color(0.82, 0.86, 0.95)
-	if area == "room102": c = c.lerp(Color(1, 0.95, 0.88), 0.55)   # warm lamp light indoors
+	if area in ["room102", "cafe", "danbini"]: c = c.lerp(Color(1, 0.95, 0.88), 0.55)   # warm lamp light indoors
 	tint.color = c
-	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area == "street" else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
+	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in ["street", "park"] else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
 	if rain: rain.emitting = wet
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)
-	clock_lbl.text = "%s   %s   %s" % [Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
+	clock_lbl.text = "%s · %s   %s   %s" % [{"street": "Sakura Heights", "room102": "Room 102", "cafe": "Café Komorebi", "danbini": "Dan-Bini", "park": "Hoshino Park"}.get(area, area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
 
 # ------------------------------------------------------------------------------------------ HUD
 func _hud() -> void:
