@@ -1,0 +1,118 @@
+## Loads assets/characters/catalog.json once and caches every texture (no per-frame loads).
+## Item ids are stable; unknown ids resolve to a labelled placeholder instead of crashing.
+class_name CharacterCatalog
+extends RefCounted
+
+const PATH := "res://assets/characters/catalog.json"
+static var _data: Dictionary = {}
+static var _items: Dictionary = {}
+static var _tex: Dictionary = {}
+static var _placeholder: Texture2D
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var f := FileAccess.open(PATH, FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary:
+				_data = d
+		for it in _data.get("items", []):
+			_items[it.id] = it
+	return _data
+
+static func item(id: String) -> Dictionary:
+	data()
+	return _items.get(id, {})
+
+static func has(id: String) -> bool:
+	data()
+	return _items.has(id)
+
+static func slots() -> Array:
+	return data().get("slots", [])
+
+static func required() -> Array:
+	return data().get("required", [])
+
+static func items_for(slot: String) -> Array:
+	var out := []
+	for it in data().get("items", []):
+		if it.slot == slot:
+			out.append(it.id)
+	return out
+
+static func order(dir: String) -> Array:
+	var o: Dictionary = data().get("order", {})
+	return o.get("side" if dir == "left" or dir == "right" else dir, [])
+
+static func texture(id: String, part: String) -> Texture2D:
+	var it := item(id)
+	if it.is_empty():
+		return placeholder()
+	var files: Dictionary = it.get("files", {})
+	if not files.has(part):
+		return null
+	var key := "%s:%s" % [id, part]
+	if not _tex.has(key):
+		var t = load(files[part]) if ResourceLoader.exists(files[part]) else null
+		_tex[key] = t if t else placeholder()
+	return _tex[key]
+
+## Magenta/black checker sheet with an "X" per frame: obviously a missing asset.
+static func placeholder() -> Texture2D:
+	if _placeholder == null:
+		var d := data()
+		var fw: int = d.get("frame", [64, 96])[0]
+		var fh: int = d.get("frame", [64, 96])[1]
+		var cols: int = d.get("cols", 10)
+		var rows: int = d.get("rows", 4)
+		var img := Image.create(fw * cols, fh * rows, false, Image.FORMAT_RGBA8)
+		for y in fh * rows:
+			for x in fw * cols:
+				var lx := x % fw
+				var ly := y % fh
+				if lx > 16 and lx < 48 and ly > 20 and ly < 92:
+					var on := ((lx / 4) + (ly / 4)) % 2 == 0
+					img.set_pixel(x, y, Color(1, 0, 1, 0.85) if on else Color(0, 0, 0, 0.85))
+		_placeholder = ImageTexture.create_from_image(img)
+	return _placeholder
+
+## Developer import validator: returns a list of human-readable problems (empty = OK).
+static func validate() -> Array:
+	var probs := []
+	var d := data()
+	if d.is_empty():
+		return ["catalog.json missing or not valid JSON"]
+	var fw: int = d.frame[0]
+	var fh: int = d.frame[1]
+	var want := Vector2i(fw * int(d.cols), fh * int(d.rows))
+	var seen := {}
+	var known_slots: Array = d.get("slots", [])
+	for it in d.get("items", []):
+		for k in ["id", "slot", "label", "files", "tint", "license"]:
+			if not it.has(k):
+				probs.append("%s: missing field '%s'" % [it.get("id", "?"), k])
+		if seen.has(it.id):
+			probs.append("%s: duplicate id" % it.id)
+		seen[it.id] = true
+		if not known_slots.has(it.slot):
+			probs.append("%s: unknown slot '%s'" % [it.id, it.slot])
+		if not Color.html_is_valid(str(it.get("tint", ""))):
+			probs.append("%s: bad tint" % it.id)
+		if it.get("files", {}).is_empty():
+			probs.append("%s: no image files" % it.id)
+		for part in it.get("files", {}):
+			var path: String = it.files[part]
+			if not ResourceLoader.exists(path):
+				probs.append("%s: file not found %s" % [it.id, path])
+				continue
+			var t: Texture2D = load(path)
+			if t == null or Vector2i(t.get_size()) != want:
+				probs.append("%s/%s: sheet must be %dx%d" % [it.id, part, want.x, want.y])
+		for ex in it.get("excludes", []):
+			if not known_slots.has(ex):
+				probs.append("%s: excludes unknown slot %s" % [it.id, ex])
+	for s in d.get("required", []):
+		if items_for(s).is_empty():
+			probs.append("required slot '%s' has no items" % s)
+	return probs

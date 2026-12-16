@@ -114,7 +114,7 @@ func migrate(d: Dictionary) -> Dictionary:
 
 
 func _story_save() -> Dictionary:
-	return {"flags": Game.flags, "hearts": Game.hearts, "seen": Game.seen, "look": Game.look}
+	return {"flags": Game.flags, "hearts": Game.hearts, "seen": Game.seen, "look": Game.look, "appearance": Game.appearance}
 
 
 func _story_load(d: Dictionary) -> void:
@@ -122,3 +122,5 @@ func _story_load(d: Dictionary) -> void:
 	Game.hearts = d.get("hearts", {})
 	Game.seen = d.get("seen", {})
 	Game.look = d.get("look", Game.look)
+	var ap = d.get("appearance", {})
+	Game.appearance = CharacterAppearance.from_dict(ap).to_dict() if ap is Dictionary and not ap.is_empty() else {}

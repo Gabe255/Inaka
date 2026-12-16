@@ -106,6 +106,9 @@ func busy() -> bool:
 	return _busy or box.visible
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("studio"):
+		get_tree().change_scene_to_file("res://scenes/Studio.tscn")
+		return
 	if not box.visible:
 		return
 	var press: bool = (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed) \
@@ -166,6 +169,20 @@ func _show_title() -> void:
 		f.position = Vector2(502 + i * 340, 640)
 		title_ui.add_child(f)
 		i += 1
+	# new M1 work, reachable from the title (the legacy story above keeps working)
+	var j := 0
+	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["3/4 street (benchmark)", "res://scenes/Street3Q.tscn"]]:
+		var nb := Button.new()
+		nb.text = opt[0]
+		nb.add_theme_font_size_override("font_size", 20)
+		nb.add_theme_stylebox_override("normal", _panel_style(0.55))
+		nb.add_theme_stylebox_override("hover", _panel_style(0.85))
+		nb.size = Vector2(260, 44)
+		nb.position = Vector2(1344 - 280, 20 + j * 54)
+		var path: String = opt[1]
+		nb.pressed.connect(func(): if ResourceLoader.exists(path): get_tree().change_scene_to_file(path))
+		title_ui.add_child(nb)
+		j += 1
 	ui.add_child(title_ui)
 	ui.move_child(fade, -1)
 	var tw := create_tween()

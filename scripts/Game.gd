@@ -6,6 +6,7 @@ const HOUR_SECONDS := 45.0
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 
 var look := "boy"
+var appearance := {}      # CharacterAppearance.to_dict() of the player (empty = use the preset for `look`)
 var flags := {}
 var hearts := {}          # person id -> closeness (0..10); grows with new shared moments, never decays
 var seen := {}            # person id -> [conversation keys already shared] (no daily-talk grind)

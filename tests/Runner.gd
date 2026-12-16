@@ -148,3 +148,70 @@ func test_input_actions() -> void:
 	ok(InputMap.action_has_event("interact", ev), "pad A interacts")
 	var k := InputEventKey.new(); k.physical_keycode = KEY_W
 	ok(InputMap.action_has_event("move_up", k), "W moves up")
+
+
+func test_character_catalog_valid() -> void:
+	var p := CharacterCatalog.validate()
+	eq(p, [], "catalog validator finds no problems")
+	ok(CharacterCatalog.data().items.size() >= 40, "catalog has 40+ items")
+	for s in CharacterCatalog.required():
+		ok(not CharacterCatalog.items_for(s).is_empty(), "required slot %s has items" % s)
+
+
+func test_character_presets_and_layers() -> void:
+	for id in CharacterPresets.ids():
+		var a := CharacterPresets.make(id)
+		for s in CharacterCatalog.required():
+			ok(a.get_item(s) != "", "%s has required %s" % [id, s])
+		for s in a.items:
+			ok(CharacterCatalog.has(a.get_item(s)), "%s item %s exists" % [id, a.get_item(s)])
+	var hana := CharacterPresets.make("hana")
+	eq(hana.get_item("bottom"), "", "pinafore excludes a separate bottom")
+	var spr := LayeredSprite.new()
+	add_child(spr)
+	spr.set_appearance(CharacterPresets.make("player_m"))
+	ok(spr.layer_count() >= 10, "player_m builds 10+ layers (%d)" % spr.layer_count())
+	spr.face("up"); spr.play("walk")
+	spr._t = 0.0; spr._apply_frame()
+	eq(spr.current_frame(), 3 * 10 + 3, "walking up starts at row 3, column 3")
+	# every layer shares the one clock
+	var frames := {}
+	for l in spr._layers: frames[l.sprite.frame] = true
+	eq(frames.size(), 1, "all layers on the same frame")
+	# draw order: hair front above body when facing down, backpack above body when facing up
+	spr.face("down")
+	var z := {}
+	for l in spr._layers: z["%s/%s" % [l.slot, l.part]] = l.sprite.z_index
+	ok(z["hair/front"] > z["body/main"], "front hair over body (down)")
+	ok(z["back_item/main"] < z["body/main"], "backpack behind body (down)")
+	spr.face("up")
+	for l in spr._layers: z["%s/%s" % [l.slot, l.part]] = l.sprite.z_index
+	ok(z["back_item/main"] > z["outer/main"], "backpack over jacket (up)")
+	eq(LayeredSprite.dir_from_vector(Vector2(1, 1)), "right", "diagonal down-right faces right")
+	eq(LayeredSprite.dir_from_vector(Vector2(0.3, -1)), "up", "mostly-up faces up")
+	spr.queue_free()
+
+
+func test_appearance_persistence() -> void:
+	var a := CharacterPresets.make("daichi")
+	var d := a.to_dict()
+	var b := CharacterAppearance.from_dict(JSON.parse_string(JSON.stringify(d)))
+	eq(b.items, a.items, "appearance items round-trip through JSON")
+	eq(b.colors, a.colors, "appearance colors round-trip")
+	var bad := CharacterAppearance.from_dict({"v": 1, "items": {"hair": "hair_does_not_exist", "top": "shoes_boots", "nope": "x"}, "colors": {"hair": "not a color"}})
+	ok(bad.get_item("hair") != "hair_does_not_exist" and CharacterCatalog.has(bad.get_item("hair")), "unknown hair id falls back safely")
+	ok(bad.get_item("top") != "shoes_boots", "item in the wrong slot is rejected")
+	ok(not bad.items.has("nope") and not bad.colors.has("hair"), "unknown slot and bad color dropped")
+	var sp := LayeredSprite.new()
+	add_child(sp)
+	var ghost := CharacterAppearance.new(); ghost.items = {"hair": "missing_hair_xyz"}
+	sp.appearance = ghost; sp._build()
+	var miss := false
+	for l in sp._layers: miss = miss or l.missing
+	ok(miss, "missing asset shows a marked placeholder layer")
+	sp.queue_free()
+	Game.appearance = a.to_dict()
+	ok(Save.save(3), "save with appearance")
+	Game.appearance = {}
+	Save.load_slot(3)
+	eq(Game.appearance.get("items", {}), a.items, "appearance restored from save")

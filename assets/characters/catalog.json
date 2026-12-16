@@ -1,0 +1,1205 @@
+{
+ "schema": 1,
+ "frame": [
+  64,
+  96
+ ],
+ "cols": 10,
+ "rows": 4,
+ "pivot": [
+  32,
+  92
+ ],
+ "directions": {
+  "down": 0,
+  "left": 1,
+  "right": 2,
+  "up": 3
+ },
+ "direction_notes": "right is the mirrored left; 8-way movement maps diagonals to the nearest of the 4",
+ "anims": {
+  "idle": [
+   0,
+   1
+  ],
+  "blink": [
+   2
+  ],
+  "walk": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "sit": [
+   7
+  ],
+  "interact": [
+   8,
+   9
+  ]
+ },
+ "fps": {
+  "idle": 2.0,
+  "walk": 8.0,
+  "jog": 12.0,
+  "sit": 1.0,
+  "interact": 4.0
+ },
+ "order": {
+  "down": [
+   "back_item",
+   "hair_back",
+   "body",
+   "face",
+   "eyes",
+   "shoes",
+   "bottom",
+   "top",
+   "outer",
+   "apron",
+   "neck",
+   "body_f",
+   "top_f",
+   "outer_f",
+   "back_item_f",
+   "bag",
+   "hand",
+   "hair_front",
+   "ears",
+   "head",
+   "clip",
+   "face_acc"
+  ],
+  "side": [
+   "back_item",
+   "hair_back",
+   "body",
+   "face",
+   "eyes",
+   "shoes",
+   "bottom",
+   "top",
+   "outer",
+   "apron",
+   "neck",
+   "body_f",
+   "top_f",
+   "outer_f",
+   "back_item_f",
+   "bag",
+   "hand",
+   "hair_front",
+   "ears",
+   "head",
+   "clip",
+   "face_acc"
+  ],
+  "up": [
+   "body",
+   "shoes",
+   "bottom",
+   "top",
+   "outer",
+   "apron",
+   "body_f",
+   "top_f",
+   "outer_f",
+   "bag",
+   "hand",
+   "hair_back",
+   "neck",
+   "back_item",
+   "back_item_f",
+   "hair_front",
+   "ears",
+   "head",
+   "clip",
+   "face_acc"
+  ]
+ },
+ "required": [
+  "body",
+  "face",
+  "eyes",
+  "hair",
+  "top",
+  "shoes"
+ ],
+ "slots": [
+  "body",
+  "face",
+  "eyes",
+  "hair",
+  "top",
+  "bottom",
+  "outer",
+  "shoes",
+  "apron",
+  "neck",
+  "head",
+  "clip",
+  "face_acc",
+  "ears",
+  "back_item",
+  "bag",
+  "hand"
+ ],
+ "items": [
+  {
+   "id": "body_a",
+   "slot": "body",
+   "label": "Body",
+   "files": {
+    "main": "res://assets/characters/body/body_a.png",
+    "front": "res://assets/characters/body/body_a_f.png"
+   },
+   "tint": "#eec7a6",
+   "palettes": [
+    "#f6dcc6",
+    "#eec7a6",
+    "#d9a47e",
+    "#b67b58",
+    "#8a5a3e",
+    "#5e3c2b"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "face_soft",
+   "slot": "face",
+   "label": "Soft eyes",
+   "files": {
+    "detail": "res://assets/characters/face/face_soft_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "face_sharp",
+   "slot": "face",
+   "label": "Sharp eyes",
+   "files": {
+    "detail": "res://assets/characters/face/face_sharp_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "eyes_iris",
+   "slot": "eyes",
+   "label": "Eye color",
+   "files": {
+    "main": "res://assets/characters/eyes/eyes_iris.png"
+   },
+   "tint": "#3a2a22",
+   "palettes": [
+    "#3a2a22",
+    "#4a6fa8",
+    "#7a4fa8",
+    "#3f7a52",
+    "#7a5a2a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_messy",
+   "slot": "hair",
+   "label": "Messy short",
+   "files": {
+    "front": "res://assets/characters/hair/hair_messy_f.png"
+   },
+   "tint": "#1d1b22",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_bob",
+   "slot": "hair",
+   "label": "Bob with bangs",
+   "files": {
+    "main": "res://assets/characters/hair/hair_bob.png",
+    "front": "res://assets/characters/hair/hair_bob_f.png"
+   },
+   "tint": "#c8ccd6",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_long",
+   "slot": "hair",
+   "label": "Very long",
+   "files": {
+    "main": "res://assets/characters/hair/hair_long.png",
+    "front": "res://assets/characters/hair/hair_long_f.png"
+   },
+   "tint": "#f2a7c6",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_spiky",
+   "slot": "hair",
+   "label": "Spiky",
+   "files": {
+    "front": "res://assets/characters/hair/hair_spiky_f.png"
+   },
+   "tint": "#e9e3da",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_wavy",
+   "slot": "hair",
+   "label": "Long wavy",
+   "files": {
+    "main": "res://assets/characters/hair/hair_wavy.png",
+    "front": "res://assets/characters/hair/hair_wavy_f.png"
+   },
+   "tint": "#d6d6dc",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hair_medium",
+   "slot": "hair",
+   "label": "Messy medium",
+   "files": {
+    "front": "res://assets/characters/hair/hair_medium_f.png"
+   },
+   "tint": "#2a3566",
+   "palettes": [
+    "#1d1b22",
+    "#3b2f2a",
+    "#6b4a33",
+    "#c49a62",
+    "#e9e3da",
+    "#c8ccd6",
+    "#f2a7c6",
+    "#2a3566",
+    "#a04040"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_tee",
+   "slot": "top",
+   "label": "T-shirt",
+   "files": {
+    "main": "res://assets/characters/top/top_tee.png",
+    "front": "res://assets/characters/top/top_tee_f.png"
+   },
+   "tint": "#f4f2ee",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_blouse",
+   "slot": "top",
+   "label": "Blouse",
+   "files": {
+    "main": "res://assets/characters/top/top_blouse.png",
+    "front": "res://assets/characters/top/top_blouse_f.png"
+   },
+   "tint": "#f4f2ee",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_sweater",
+   "slot": "top",
+   "label": "Knit sweater",
+   "files": {
+    "main": "res://assets/characters/top/top_sweater.png",
+    "front": "res://assets/characters/top/top_sweater_f.png"
+   },
+   "tint": "#e8dcc2",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_hoodie",
+   "slot": "top",
+   "label": "Hoodie",
+   "files": {
+    "main": "res://assets/characters/top/top_hoodie.png",
+    "front": "res://assets/characters/top/top_hoodie_f.png"
+   },
+   "tint": "#f2b632",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_crop_hoodie",
+   "slot": "top",
+   "label": "Cropped hoodie",
+   "files": {
+    "main": "res://assets/characters/top/top_crop_hoodie.png",
+    "front": "res://assets/characters/top/top_crop_hoodie_f.png"
+   },
+   "tint": "#9a9aa4",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "top_longsleeve",
+   "slot": "top",
+   "label": "Long-sleeve top",
+   "files": {
+    "main": "res://assets/characters/top/top_longsleeve.png",
+    "front": "res://assets/characters/top/top_longsleeve_f.png"
+   },
+   "tint": "#7d5aa6",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "outer_zip_hoodie",
+   "slot": "outer",
+   "label": "Zip hoodie (open)",
+   "files": {
+    "main": "res://assets/characters/outer/outer_zip_hoodie.png",
+    "front": "res://assets/characters/outer/outer_zip_hoodie_f.png"
+   },
+   "tint": "#2a2a30",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "outer_jacket",
+   "slot": "outer",
+   "label": "Jacket",
+   "files": {
+    "main": "res://assets/characters/outer/outer_jacket.png",
+    "front": "res://assets/characters/outer/outer_jacket_f.png"
+   },
+   "tint": "#d0563a",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "outer_coat",
+   "slot": "outer",
+   "label": "Long coat",
+   "files": {
+    "main": "res://assets/characters/outer/outer_coat.png",
+    "front": "res://assets/characters/outer/outer_coat_f.png"
+   },
+   "tint": "#9fb7d6",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "outer_cardigan",
+   "slot": "outer",
+   "label": "Long cardigan",
+   "files": {
+    "main": "res://assets/characters/outer/outer_cardigan.png",
+    "front": "res://assets/characters/outer/outer_cardigan_f.png"
+   },
+   "tint": "#efe2c8",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "outer_pinafore",
+   "slot": "outer",
+   "label": "Pinafore dress",
+   "files": {
+    "main": "res://assets/characters/outer/outer_pinafore.png"
+   },
+   "tint": "#2a2a30",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [
+    "bottom"
+   ],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bottom_cargo",
+   "slot": "bottom",
+   "label": "Cargo pants",
+   "files": {
+    "main": "res://assets/characters/bottom/bottom_cargo.png"
+   },
+   "tint": "#6f7a4c",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bottom_slim",
+   "slot": "bottom",
+   "label": "Slim pants",
+   "files": {
+    "main": "res://assets/characters/bottom/bottom_slim.png"
+   },
+   "tint": "#2a3044",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bottom_baggy",
+   "slot": "bottom",
+   "label": "Baggy pants",
+   "files": {
+    "main": "res://assets/characters/bottom/bottom_baggy.png"
+   },
+   "tint": "#2a2a30",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bottom_pleated",
+   "slot": "bottom",
+   "label": "Pleated skirt",
+   "files": {
+    "main": "res://assets/characters/bottom/bottom_pleated.png"
+   },
+   "tint": "#2a2a36",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bottom_long_skirt",
+   "slot": "bottom",
+   "label": "Long skirt",
+   "files": {
+    "main": "res://assets/characters/bottom/bottom_long_skirt.png"
+   },
+   "tint": "#6c8f6a",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "shoes_sneakers",
+   "slot": "shoes",
+   "label": "Sneakers",
+   "files": {
+    "main": "res://assets/characters/shoes/shoes_sneakers.png"
+   },
+   "tint": "#e8e8ec",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "shoes_boots",
+   "slot": "shoes",
+   "label": "Boots",
+   "files": {
+    "main": "res://assets/characters/shoes/shoes_boots.png"
+   },
+   "tint": "#463024",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "shoes_loafers",
+   "slot": "shoes",
+   "label": "Loafers",
+   "files": {
+    "main": "res://assets/characters/shoes/shoes_loafers.png"
+   },
+   "tint": "#3a2a22",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "head_headphones",
+   "slot": "head",
+   "label": "Headphones",
+   "files": {
+    "front": "res://assets/characters/head/head_headphones_f.png",
+    "detail": "res://assets/characters/head/head_headphones_d.png"
+   },
+   "tint": "#26262c",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "head_beret",
+   "slot": "head",
+   "label": "Beret",
+   "files": {
+    "front": "res://assets/characters/head/head_beret_f.png"
+   },
+   "tint": "#7a4e32",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "head_bows",
+   "slot": "head",
+   "label": "Bow clips",
+   "files": {
+    "front": "res://assets/characters/head/head_bows_f.png"
+   },
+   "tint": "#1d1b22",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "head_headband",
+   "slot": "head",
+   "label": "Headband",
+   "files": {
+    "front": "res://assets/characters/head/head_headband_f.png",
+    "detail": "res://assets/characters/head/head_headband_d.png"
+   },
+   "tint": "#f4f2ee",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "clip_heart",
+   "slot": "clip",
+   "label": "Heart clip",
+   "files": {
+    "detail": "res://assets/characters/clip/clip_heart_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "face_glasses_round",
+   "slot": "face_acc",
+   "label": "Round glasses",
+   "files": {
+    "detail": "res://assets/characters/face_acc/face_glasses_round_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "face_glasses_tinted",
+   "slot": "face_acc",
+   "label": "Tinted glasses",
+   "files": {
+    "detail": "res://assets/characters/face_acc/face_glasses_tinted_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "ear_piercings",
+   "slot": "ears",
+   "label": "Piercings",
+   "files": {
+    "detail": "res://assets/characters/ears/ear_piercings_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "neck_scarf",
+   "slot": "neck",
+   "label": "Long scarf",
+   "files": {
+    "front": "res://assets/characters/neck/neck_scarf_f.png"
+   },
+   "tint": "#bcd8ec",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "back_backpack",
+   "slot": "back_item",
+   "label": "Backpack",
+   "files": {
+    "main": "res://assets/characters/back_item/back_backpack.png",
+    "front": "res://assets/characters/back_item/back_backpack_f.png"
+   },
+   "tint": "#3a3a44",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "back_guitar",
+   "slot": "back_item",
+   "label": "Guitar case",
+   "files": {
+    "main": "res://assets/characters/back_item/back_guitar.png",
+    "front": "res://assets/characters/back_item/back_guitar_f.png"
+   },
+   "tint": "#26262c",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bag_tote",
+   "slot": "bag",
+   "label": "Tote bag",
+   "files": {
+    "front": "res://assets/characters/bag/bag_tote_f.png"
+   },
+   "tint": "#e8dcc2",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "bag_satchel",
+   "slot": "bag",
+   "label": "Satchel",
+   "files": {
+    "front": "res://assets/characters/bag/bag_satchel_f.png"
+   },
+   "tint": "#7a4e32",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "apron_work",
+   "slot": "apron",
+   "label": "Work apron",
+   "files": {
+    "main": "res://assets/characters/apron/apron_work.png"
+   },
+   "tint": "#2a3566",
+   "palettes": [
+    "#f4f2ee",
+    "#2a2a30",
+    "#5a6f8a",
+    "#9fb7d6",
+    "#e8dcc2",
+    "#d0563a",
+    "#f2b632",
+    "#6f7a4c",
+    "#7d5aa6",
+    "#9a9aa4",
+    "#463024",
+    "#6c8f6a"
+   ],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hand_can",
+   "slot": "hand",
+   "label": "Canned coffee",
+   "files": {
+    "detail": "res://assets/characters/hand/hand_can_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  },
+  {
+   "id": "hand_keychain",
+   "slot": "hand",
+   "label": "Cat keychain",
+   "files": {
+    "detail": "res://assets/characters/hand/hand_keychain_d.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "original, procedural (tools/gen_chars.py), INAKA project",
+   "status": "benchmark-v0"
+  }
+ ]
+}
