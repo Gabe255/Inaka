@@ -1,0 +1,505 @@
+{
+ "schema": 1,
+ "tile": 32,
+ "tiles": [
+  "asphalt",
+  "asphalt_crack",
+  "road_line",
+  "crosswalk",
+  "paver_a",
+  "paver_b",
+  "curb_top",
+  "curb_bottom",
+  "grass",
+  "grass_flowers",
+  "manhole",
+  "drain",
+  "wood_a",
+  "wood_b",
+  "kitchen_tile",
+  "tatami",
+  "gravel",
+  "puddle_paver",
+  "petals_paver",
+  "doorstep"
+ ],
+ "tiles_per_row": 8,
+ "props": {
+  "apartment": {
+   "size": [
+    480,
+    292
+   ],
+   "foot": [
+    -240,
+    -26,
+    480,
+    26
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Sakura Heights",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)",
+   "doors": [
+    [
+     -177,
+     0
+    ],
+    [
+     -37,
+     0
+    ],
+    [
+     103,
+     0
+    ]
+   ]
+  },
+  "cafe": {
+   "size": [
+    336,
+    248
+   ],
+   "foot": [
+    -168,
+    -24,
+    336,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Caf\u00e9 Komorebi",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)",
+   "doors": [
+    [
+     99,
+     0
+    ]
+   ]
+  },
+  "danbini": {
+   "size": [
+    400,
+    232
+   ],
+   "foot": [
+    -200,
+    -24,
+    400,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Dan-Bini",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)",
+   "doors": [
+    [
+     136,
+     0
+    ]
+   ]
+  },
+  "house": {
+   "size": [
+    300,
+    250
+   ],
+   "foot": [
+    -150,
+    -24,
+    300,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Mori house",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "vending": {
+   "size": [
+    44,
+    92
+   ],
+   "foot": [
+    -22,
+    -14,
+    44,
+    14
+   ],
+   "interact": [
+    0,
+    6
+   ],
+   "lit": true,
+   "label": "Vending machine",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "pole": {
+   "size": [
+    40,
+    300
+   ],
+   "foot": [
+    -5,
+    -6,
+    10,
+    6
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": true,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "lamp": {
+   "size": [
+    40,
+    200
+   ],
+   "foot": [
+    -4,
+    -4,
+    8,
+    4
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "",
+   "occluder": true,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "tree_sakura": {
+   "size": [
+    200,
+    236
+   ],
+   "foot": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "Cherry tree",
+   "occluder": true,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "bench": {
+   "size": [
+    96,
+    44
+   ],
+   "foot": [
+    -46,
+    -10,
+    92,
+    10
+   ],
+   "interact": [
+    0,
+    4
+   ],
+   "lit": false,
+   "label": "Bench",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "bikes": {
+   "size": [
+    110,
+    56
+   ],
+   "foot": [
+    -54,
+    -12,
+    108,
+    12
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "planter": {
+   "size": [
+    64,
+    58
+   ],
+   "foot": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "low_wall": {
+   "size": [
+    256,
+    58
+   ],
+   "foot": [
+    -128,
+    -14,
+    256,
+    14
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "mirror": {
+   "size": [
+    40,
+    150
+   ],
+   "foot": [
+    -4,
+    -4,
+    8,
+    4
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": true,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "bins": {
+   "size": [
+    76,
+    48
+   ],
+   "foot": [
+    -38,
+    -10,
+    76,
+    10
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "aframe": {
+   "size": [
+    36,
+    48
+   ],
+   "foot": [
+    -14,
+    -6,
+    28,
+    6
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "puddle": {
+   "size": [
+    96,
+    30
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "room102_back": {
+   "size": [
+    480,
+    462
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Room 102",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "bed": {
+   "size": [
+    136,
+    84
+   ],
+   "foot": [
+    -68,
+    -40,
+    136,
+    40
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "Bed",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "desk": {
+   "size": [
+    110,
+    96
+   ],
+   "foot": [
+    -54,
+    -16,
+    108,
+    16
+   ],
+   "interact": [
+    0,
+    6
+   ],
+   "lit": false,
+   "label": "Desk",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "kotatsu": {
+   "size": [
+    96,
+    52
+   ],
+   "foot": [
+    -46,
+    -18,
+    92,
+    18
+   ],
+   "interact": [
+    0,
+    8
+   ],
+   "lit": false,
+   "label": "Kotatsu",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "kitchen": {
+   "size": [
+    150,
+    104
+   ],
+   "foot": [
+    -75,
+    -24,
+    150,
+    24
+   ],
+   "interact": [
+    -20,
+    6
+   ],
+   "lit": false,
+   "label": "Kitchen",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "bookshelf": {
+   "size": [
+    64,
+    120
+   ],
+   "foot": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "interact": [
+    0,
+    6
+   ],
+   "lit": false,
+   "label": "Bookshelf",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "plant": {
+   "size": [
+    40,
+    70
+   ],
+   "foot": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "rug": {
+   "size": [
+    160,
+    70
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "license": "original, procedural (tools/gen_3q.py)"
+  },
+  "skyline": {
+   "size": [
+    2560,
+    220
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "",
+   "occluder": false,
+   "license": "original"
+  }
+ },
+ "origin": "bottom-center of each sprite = feet line used for y-sorting"
+}
