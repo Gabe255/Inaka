@@ -55,7 +55,7 @@ static func from_dict(d: Dictionary) -> CharacterAppearance:
 		for s in its:
 			var id := str(its[s])
 			var it := CharacterCatalog.item(id)
-			if known.has(s) and not it.is_empty() and it.slot == s:
+			if (known.has(s) or s == "sheet") and not it.is_empty() and it.slot == s:
 				a.items[s] = id
 	var cs = d.get("colors", {})
 	if cs is Dictionary:
@@ -66,7 +66,12 @@ static func from_dict(d: Dictionary) -> CharacterAppearance:
 	a.enforce_rules()
 	return a
 
+func uses_sheet() -> bool:
+	return get_item("sheet") != ""
+
 func fill_required() -> void:
+	if uses_sheet():
+		return
 	for s in CharacterCatalog.required():
 		if get_item(s) == "":
 			var opts := CharacterCatalog.items_for(s)

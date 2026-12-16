@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "frame": [
+  96,
+  96
+ ],
+ "cols": 9,
+ "rows": 4,
+ "pivot": [
+  48,
+  92
+ ],
+ "directions": {
+  "down": 0,
+  "left": 1,
+  "right": 2,
+  "up": 3
+ },
+ "anims": {
+  "idle": [
+   0
+  ],
+  "blink": [
+   1
+  ],
+  "walk": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "sit": [
+   6
+  ],
+  "interact": [
+   7,
+   8
+  ]
+ },
+ "items": [
+  {
+   "id": "sheet_daichi",
+   "slot": "sheet",
+   "label": "Daichi",
+   "files": {
+    "main": "res://assets/characters/sheets/daichi.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/daichi.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_fumi",
+   "slot": "sheet",
+   "label": "Fumi",
+   "files": {
+    "main": "res://assets/characters/sheets/fumi.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/fumi.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_hana",
+   "slot": "sheet",
+   "label": "Hana",
+   "files": {
+    "main": "res://assets/characters/sheets/hana.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/hana.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_mika",
+   "slot": "sheet",
+   "label": "Mika",
+   "files": {
+    "main": "res://assets/characters/sheets/mika.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/mika.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_player_f",
+   "slot": "sheet",
+   "label": "You (she)",
+   "files": {
+    "main": "res://assets/characters/sheets/player_f.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/player_f.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_player_m",
+   "slot": "sheet",
+   "label": "You (he)",
+   "files": {
+    "main": "res://assets/characters/sheets/player_m.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/player_m.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_ren",
+   "slot": "sheet",
+   "label": "Ren",
+   "files": {
+    "main": "res://assets/characters/sheets/ren.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied art (art_src/cast/ren.png), cleaned and resampled by tools/slice_sheets.py"
+  }
+ ]
+}

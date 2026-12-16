@@ -155,6 +155,7 @@ func _refresh() -> void:
 	spr.play(ANIMS[anim_i])
 	spr.scale = Vector2(zoom, zoom)
 	for slot in rows:
+		rows[slot].label.modulate.a = 0.45 if look.uses_sheet() else 1.0
 		var id := look.get_item(slot)
 		var it := CharacterCatalog.item(id)
 		rows[slot].label.text = it.get("label", OPTIONAL_NONE) if id != "" else OPTIONAL_NONE
@@ -173,9 +174,16 @@ func _refresh() -> void:
 		cb.add_theme_stylebox_override("disabled", st)
 		cb.add_theme_stylebox_override("focus", stf)
 		cb.add_theme_color_override("font_color", Color.BLACK if c.get_luminance() > 0.5 else Color.WHITE)
-	status.text = "%s · %s · %s · zoom %d×" % [look.display_name if look.display_name != "" else "Custom", DIRS[dir_i], ANIMS[anim_i], int(zoom)]
+	status.text = "%s%s · %s · %s · zoom %d×" % [look.display_name if look.display_name != "" else "Custom", " (hand-drawn sheet; change any layer to customize)" if look.uses_sheet() else "", DIRS[dir_i], ANIMS[anim_i], int(zoom)]
+
+## Hand-made sheets are fixed outfits; editing a layer switches to that character's layered version.
+func _to_layers() -> void:
+	if look.uses_sheet():
+		look = CharacterPresets.make_layered(CharacterPresets.ids()[preset_btn.selected])
+		status.text = "Switched to the editable layered version."
 
 func _cycle(slot: String, step: int) -> void:
+	_to_layers()
 	var opts := CharacterCatalog.items_for(slot)
 	if not CharacterCatalog.required().has(slot):
 		opts.push_front("")
@@ -190,6 +198,7 @@ func _cycle(slot: String, step: int) -> void:
 	_refresh()
 
 func _color(slot: String, step: int) -> void:
+	_to_layers()
 	var it := CharacterCatalog.item(look.get_item(slot))
 	var pals: Array = it.get("palettes", [])
 	if pals.is_empty():

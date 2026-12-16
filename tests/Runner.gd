@@ -160,16 +160,17 @@ func test_character_catalog_valid() -> void:
 
 func test_character_presets_and_layers() -> void:
 	for id in CharacterPresets.ids():
-		var a := CharacterPresets.make(id)
+		ok(CharacterPresets.make(id).uses_sheet(), "%s uses the director's sheet" % id)
+		var a := CharacterPresets.make_layered(id)
 		for s in CharacterCatalog.required():
 			ok(a.get_item(s) != "", "%s has required %s" % [id, s])
 		for s in a.items:
 			ok(CharacterCatalog.has(a.get_item(s)), "%s item %s exists" % [id, a.get_item(s)])
-	var hana := CharacterPresets.make("hana")
+	var hana := CharacterPresets.make_layered("hana")
 	eq(hana.get_item("bottom"), "", "pinafore excludes a separate bottom")
 	var spr := LayeredSprite.new()
 	add_child(spr)
-	spr.set_appearance(CharacterPresets.make("player_m"))
+	spr.set_appearance(CharacterPresets.make_layered("player_m"))
 	ok(spr.layer_count() >= 10, "player_m builds 10+ layers (%d)" % spr.layer_count())
 	spr.face("up"); spr.play("walk")
 	spr._t = 0.0; spr._apply_frame()
@@ -192,8 +193,30 @@ func test_character_presets_and_layers() -> void:
 	spr.queue_free()
 
 
+func test_cast_sheets() -> void:
+	for id in CharacterPresets.ids():
+		var it := CharacterCatalog.item("sheet_" + id)
+		ok(not it.is_empty(), "sheet for %s in manifest" % id)
+		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
+		eq(Vector2i(t.get_size()), Vector2i(96 * 9, 96 * 4), "%s sheet is 9x4 frames of 96" % id)
+		# every frame has a character in it, feet near the baseline
+		var img := t.get_image()
+		for row in 4:
+			for col in 9:
+				var used := img.get_region(Rect2i(col * 96, row * 96, 96, 96)).get_used_rect()
+				ok(used.size.y > 40 and used.end.y >= 88 and used.end.y <= 96, "%s r%d c%d has a sprite on the baseline (%s)" % [id, row, col, used])
+	var spr := LayeredSprite.new(); add_child(spr)
+	spr.set_appearance(CharacterPresets.make("hana"))
+	eq(spr.layer_count(), 1, "sheet look is one layer")
+	spr.face("left"); spr.play("walk"); spr._t = 0.0; spr._apply_frame()
+	eq(spr.current_frame(), 1 * 9 + 2, "walk left starts at row 1, column 2")
+	var d := CharacterAppearance.from_dict(CharacterPresets.make("ren").to_dict())
+	eq(d.get_item("sheet"), "sheet_ren", "sheet look survives save/load")
+	spr.queue_free()
+
+
 func test_appearance_persistence() -> void:
-	var a := CharacterPresets.make("daichi")
+	var a := CharacterPresets.make_layered("daichi")
 	var d := a.to_dict()
 	var b := CharacterAppearance.from_dict(JSON.parse_string(JSON.stringify(d)))
 	eq(b.items, a.items, "appearance items round-trip through JSON")

@@ -53,6 +53,9 @@ func _build() -> void:
 		l.sprite.queue_free()
 	_layers.clear()
 	_cat = CharacterCatalog.data()
+	if appearance.uses_sheet() and CharacterCatalog.has(appearance.get_item("sheet")):
+		_build_sheet(appearance.get_item("sheet"))
+		return
 	var fw: int = _cat.get("frame", [64, 96])[0]
 	var fh: int = _cat.get("frame", [64, 96])[1]
 	var piv: Array = _cat.get("pivot", [32, 92])
@@ -77,8 +80,24 @@ func _build() -> void:
 	_restack()
 	_apply_frame()
 
+## A full-body hand-made sheet: one sprite, its own frame size and animation table.
+func _build_sheet(id: String) -> void:
+	_cat = CharacterCatalog.sheets()
+	var piv: Array = _cat.get("pivot", [48, 92])
+	var s := Sprite2D.new()
+	s.texture = CharacterCatalog.texture(id, "main")
+	s.centered = false
+	s.offset = Vector2(-piv[0], -piv[1])
+	s.hframes = int(_cat.get("cols", 9))
+	s.vframes = int(_cat.get("rows", 4))
+	add_child(s)
+	_layers.append({"sprite": s, "slot": "sheet", "part": "main", "missing": false})
+	_apply_frame()
+
 ## z order from the catalog order table for the current direction.
 func _restack() -> void:
+	if appearance and appearance.uses_sheet():
+		return
 	var order := CharacterCatalog.order(dir)
 	for l in _layers:
 		var entry: String = l.slot
@@ -114,7 +133,7 @@ func _apply_frame() -> void:
 		return
 	var key := "jog" if anim == "jog" else anim
 	var fr := frames_of("walk" if anim == "jog" else anim)
-	var fps: float = _cat.get("fps", {}).get(key, 6.0)
+	var fps: float = CharacterCatalog.data().get("fps", {}).get(key, 6.0)
 	var idx := int(_t * fps)
 	if anim == "interact" and idx >= fr.size():
 		idx = fr.size() - 1

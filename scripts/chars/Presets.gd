@@ -17,7 +17,16 @@ static func _mk(name: String, its: Dictionary, cols: Dictionary) -> CharacterApp
 	a.enforce_rules()
 	return a
 
+## The director's hand-made sheet for this character if there is one, else the layered look.
 static func make(id: String) -> CharacterAppearance:
+	if CharacterCatalog.has("sheet_" + id):
+		var a := CharacterAppearance.new()
+		a.display_name = CharacterCatalog.item("sheet_" + id).label
+		a.items = {"sheet": "sheet_" + id}
+		return a
+	return make_layered(id)
+
+static func make_layered(id: String) -> CharacterAppearance:
 	match id:
 		"player_m":
 			return _mk("You (he)", {"hair": "hair_messy", "top": "top_tee", "outer": "outer_zip_hoodie", "bottom": "bottom_cargo",

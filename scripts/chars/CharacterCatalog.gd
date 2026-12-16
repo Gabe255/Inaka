@@ -4,6 +4,8 @@ class_name CharacterCatalog
 extends RefCounted
 
 const PATH := "res://assets/characters/catalog.json"
+const SHEETS := "res://assets/characters/sheets/sheets.json"     # full-body hand-made sheets (fixed outfits)
+static var _sheets: Dictionary = {}
 static var _data: Dictionary = {}
 static var _items: Dictionary = {}
 static var _tex: Dictionary = {}
@@ -18,7 +20,21 @@ static func data() -> Dictionary:
 				_data = d
 		for it in _data.get("items", []):
 			_items[it.id] = it
+		var sf := FileAccess.open(SHEETS, FileAccess.READ)
+		if sf:
+			var sd = JSON.parse_string(sf.get_as_text())
+			if sd is Dictionary:
+				_sheets = sd
+				for it in sd.get("items", []):
+					_items[it.id] = it
 	return _data
+
+static func sheets() -> Dictionary:
+	data()
+	return _sheets
+
+static func is_sheet(id: String) -> bool:
+	return item(id).get("slot", "") == "sheet"
 
 static func item(id: String) -> Dictionary:
 	data()
