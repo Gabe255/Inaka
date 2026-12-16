@@ -54,6 +54,7 @@ func _clear() -> void:
 		if c != hud:
 			c.queue_free()
 	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear()
+	rain = null
 
 func build(id: String, at: Vector2, face := "down") -> void:
 	_clear()
@@ -84,7 +85,17 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.limit_left = int(bounds.position.x); cam.limit_top = int(bounds.position.y)
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
 	cam.zoom = Vector2.ONE * float(Settings.get_v("zoom", 1.0))
-	player.add_child(cam)
+	if id == "street":
+		player.add_child(cam)
+	else:
+		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
+		cam.limit_left = -100000; cam.limit_top = -100000; cam.limit_right = 100000; cam.limit_bottom = 100000
+		cam.position = bounds.get_center()
+		var vs := get_viewport_rect().size
+		var z := minf(vs.x / bounds.size.x, vs.y / bounds.size.y)
+		cam.zoom = Vector2(z, z)
+		cam.position_smoothing_enabled = false
+		add_child(cam)
 	cam.make_current()
 	cam.reset_smoothing.call_deferred()
 	_update_time()
@@ -277,10 +288,10 @@ func _npc(id: String, pos: Vector2, face: String) -> Actor3Q:
 
 # ------------------------------------------------------------------------------------------ room 102
 func _room() -> void:
-	bounds = Rect2(-200, -120, 880, 700)
-	paint(0, 4, 14, 13, "wood_a")
-	for y in range(4, 14, 2): paint(0, y, 14, y, "wood_b")
-	paint(1, 5, 4, 6, "kitchen_tile")
+	bounds = Rect2(-24, -8, 496, 484)
+	paint(0, 4, 13, 13, "wood_a")
+	for y in range(4, 14, 2): paint(0, y, 13, y, "wood_b")
+	paint(0, 5, 4, 6, "kitchen_tile")
 	paint(6, 13, 8, 13, "doorstep")
 	var back := Sprite2D.new(); back.texture = load(ART + "room102_back.png"); back.centered = false
 	back.position = Vector2(-16, 0); back.z_index = -15; add_child(back)
@@ -288,19 +299,19 @@ func _room() -> void:
 	bl.position = back.position; lights_root.add_child(bl)
 	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; add_child(dark)
 	decal("rug", Vector2(232, 330), -12)
-	prop("kitchen", Vector2(92, 196))
-	prop("bookshelf", Vector2(250, 176))
-	prop("desk", Vector2(372, 196))
-	prop("plant", Vector2(444, 196))
+	prop("kitchen", Vector2(78, 196))
+	prop("bookshelf", Vector2(318, 176))
+	prop("desk", Vector2(398, 196))
+	prop("plant", Vector2(28, 430))
 	prop("kotatsu", Vector2(232, 340))
 	prop("bed", Vector2(372, 424))
 	wall(Rect2(-40, 0, 40, 500)); wall(Rect2(448, 0, 40, 500)); wall(Rect2(0, 120, 448, 36))
 	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
 	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Vector2(583, 348), "down"), 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
-	spot(Vector2(372, 206), "Desk", "Use laptop", func(): say(["Your laptop wakes up. Messages from home, a lo-fi playlist.", "(Phone and laptop apps arrive next milestone.)"]))
-	spot(Vector2(92, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
-	spot(Vector2(250, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
+	spot(Vector2(398, 206), "Desk", "Use laptop", func(): say(["Your laptop wakes up. Messages from home, a lo-fi playlist.", "(Phone and laptop apps arrive next milestone.)"]))
+	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
+	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
 
 # ------------------------------------------------------------------------------------------ actions
@@ -390,7 +401,7 @@ func _process(delta: float) -> void:
 	for s in occluders:
 		var sz: Vector2 = s.texture.get_size()
 		var r := Rect2(s.global_position + s.offset, sz)
-		var hide := r.intersects(pr) and player.global_position.y < s.global_position.y
+		var hide: bool = r.intersects(pr) and player.global_position.y < s.global_position.y
 		s.modulate.a = move_toward(s.modulate.a, 0.42 if hide else 1.0, delta * 4.0)
 	# nearest interactable in front of the player
 	focus = null
@@ -410,8 +421,8 @@ func _process(delta: float) -> void:
 	else:
 		prompt.visible = false
 	touch_btn.visible = Settings.device == "touch" and (focus != null or dialog.visible)
-	if Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
-	if Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
+	if area == "street" and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
+	if area == "street" and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
 
 func _zoom(d: float) -> void:
 	var z := clampf(cam.zoom.x + d, 1.0, 2.0)
