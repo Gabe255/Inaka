@@ -11,7 +11,7 @@ static func ids() -> Array:
 static func make_hd() -> CharacterAppearance:
 	var a := CharacterAppearance.new()
 	a.display_name = "You (he) · mix & match"
-	a.items = {"body": "hd_body_m", "shoes": "hd_shoes_sneakers", "top": "hd_top_tee", "outer": "hd_outer_zip_hoodie",
+	a.items = {"body": "hd_body_m", "shoes": "hd_shoes_sneakers", "top": "hd_top_tee", "outer": "hd_outer_zip_hoodie", "bottom": "hd_bottom_baggy",
 		"hair": "hd_hair_messy", "head": "hd_head_headphones"}
 	return a
 

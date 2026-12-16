@@ -69,8 +69,11 @@ func _build() -> void:
 		var missing := not CharacterCatalog.has(id)
 		if not missing and CharacterCatalog.family(id) != fam:
 			continue
+		var legless := slot == "body" and CharacterCatalog.item(appearance.get_item("bottom")).get("hides_legs", false)
 		for part in ["main", "front", "detail"]:
 			var tex: Texture2D = CharacterCatalog.placeholder() if missing and part == "main" else CharacterCatalog.texture(id, part) if not missing else null
+			if legless and part == "main" and CharacterCatalog.item(id).get("files", {}).has("nolegs"):
+				tex = CharacterCatalog.texture(id, "nolegs")
 			if tex == null:
 				continue
 			var s := Sprite2D.new()

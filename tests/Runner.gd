@@ -199,14 +199,17 @@ func test_hd_layers() -> void:
 	eq(a.family(), "hd", "mix & match look uses the hand-drawn set")
 	var spr := LayeredSprite.new(); add_child(spr)
 	spr.set_appearance(a)
-	eq(spr.layer_count(), 6, "6 hand-drawn layers")
+	eq(spr.layer_count(), 7, "7 hand-drawn layers")
+	var body_tex := ""
+	for l in spr._layers: if l.slot == "body": body_tex = l.sprite.texture.resource_path
+	ok(body_tex.ends_with("_nolegs.png"), "pants hide the body's legs")
 	spr.face("down"); spr.play("walk"); spr._t = 0.0; spr._apply_frame()
 	eq(spr.current_frame(), 2, "hd layers use the 9-column sheet frames")
 	var z := {}
 	for l in spr._layers: z[l.slot] = l.sprite.z_index
 	ok(z["outer"] > z["top"] and z["top"] > z["body"] and z["hair"] > z["outer"], "body < tee < hoodie < hair")
 	a.items.erase("outer"); spr.set_appearance(a)
-	eq(spr.layer_count(), 5, "taking the hoodie off removes one layer")
+	eq(spr.layer_count(), 6, "taking the hoodie off removes one layer")
 	var mixed := CharacterPresets.make_hd(); mixed.items["bottom"] = "bottom_cargo"; mixed.fill_required()
 	ok(not mixed.items.has("bottom"), "code-drawn pieces never mix into the hand-drawn set")
 	ok(CharacterAppearance.from_dict(CharacterPresets.make_hd().to_dict()).family() == "hd", "mix & match look saves and loads")

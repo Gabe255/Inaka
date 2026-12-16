@@ -19,6 +19,7 @@ FW, FH, COLS, STAND_H = 96, 96, 9, 86
 LAYERS = {
     "hd_body_m": ("body", "body", "Body (masc)", "body_m", 1.0),
     "hd_shoes_sneakers": ("shoes", "feet", "Sneakers", "shoes_sneakers", 1.0),
+    "hd_bottom_baggy": ("bottom", "legs", "Black baggy pants", "bottom_baggy", 1.22),
     "hd_top_tee": ("top", "torso", "White tee", "top_tee", 1.0),
     "hd_outer_zip_hoodie": ("outer", "torso", "Black zip hoodie", "outer_zip_hoodie", 1.08),
     "hd_hair_messy": ("hair", "head", "Messy black hair", "hair_messy_b", 1.10),
@@ -113,7 +114,7 @@ def fit_cell(layer, anchor, L, s, drop=0.0):
     elif anchor == "torso":
         bx0, by0, bx1, by1 = L["box"]
         x = (bx0 + bx1) / 2 - crop.width / 2; y = L["neck"] + (L["feet"][2] - L["neck"]) * drop - crop.height
-    elif anchor == "feet":
+    elif anchor in ("feet", "legs"):
         fx0, fx1, fy = L["feet"]
         x = (fx0 + fx1) / 2 - crop.width / 2; y = fy - crop.height + 2
     else:
@@ -152,6 +153,9 @@ def main():
             target = ref["torso_w"] * kw
         elif anchor == "feet":
             target = (ref["feet"][1] - ref["feet"][0]) * kw
+        elif anchor == "legs":   # scale by height: waist (45% neck->feet) to the soles
+            th = (ref["feet"][2] - ref["neck"]) * 0.57 * kw
+            target = th * (lb[2] - lb[0]) / (lb[3] - lb[1])
         else:
             target = lb[2] - lb[0]
         s = target / (lb[2] - lb[0])
@@ -168,9 +172,23 @@ def main():
                 for orow in {0: [0], 1: [2, 1], 2: [3]}[r]:
                     sheet.alpha_composite(fr.transpose(Image.FLIP_LEFT_RIGHT) if orow == 1 else fr, (c * FW, orow * FH))
         sheet.save(os.path.join(OUT, iid + ".png"))
+        if anchor == "body":   # variant without legs, used under pants so bare legs never poke out
+            nl = Image.new("RGBA", sheet.size, (0, 0, 0, 0))
+            for r in range(3):
+                for c in range(COLS):
+                    L = marks[r][c]; bx0, by0, bx1, by1 = L["box"]
+                    waist = L["neck"] + (L["feet"][2] - L["neck"]) * 0.40
+                    cut = round(FH - 4 - (by1 - waist) * s_out)
+                    for orow in {0: [0], 1: [2, 1], 2: [3]}[r]:
+                        fr = sheet.crop((c * FW, orow * FH, c * FW + FW, orow * FH + FH))
+                        a = fr.getchannel("A"); a.paste(0, (0, max(0, cut), FW, FH)); fr.putalpha(a)
+                        nl.alpha_composite(fr, (c * FW, orow * FH))
+            nl.save(os.path.join(OUT, iid + "_nolegs.png"))
         part = "front" if slot in ("hair", "head") else "main"
-        items.append({"id": iid, "slot": slot, "label": label, "family": "hd",
-                      "files": {part: "res://assets/characters/hd/%s.png" % iid}, "tint": "#ffffff", "palettes": [], "excludes": [],
+        files = {part: "res://assets/characters/hd/%s.png" % iid}
+        if anchor == "body": files["nolegs"] = "res://assets/characters/hd/%s_nolegs.png" % iid
+        items.append({"id": iid, "slot": slot, "label": label, "family": "hd", "hides_legs": slot == "bottom",
+                      "files": files, "tint": "#ffffff", "palettes": [], "excludes": [],
                       "license": "director-supplied layer art (art_src/layers/%s.png), fitted by tools/fit_layers.py" % fname})
         print(iid, "scale %.2f" % s)
     with open(os.path.join(OUT, "hd.json"), "w") as f:
