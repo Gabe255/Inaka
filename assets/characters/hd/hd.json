@@ -1,0 +1,83 @@
+{
+ "schema": 1,
+ "items": [
+  {
+   "id": "hd_body_m",
+   "slot": "body",
+   "label": "Body (masc)",
+   "family": "hd",
+   "files": {
+    "main": "res://assets/characters/hd/hd_body_m.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/body_m.png), fitted by tools/fit_layers.py"
+  },
+  {
+   "id": "hd_shoes_sneakers",
+   "slot": "shoes",
+   "label": "Sneakers",
+   "family": "hd",
+   "files": {
+    "main": "res://assets/characters/hd/hd_shoes_sneakers.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/shoes_sneakers.png), fitted by tools/fit_layers.py"
+  },
+  {
+   "id": "hd_top_tee",
+   "slot": "top",
+   "label": "White tee",
+   "family": "hd",
+   "files": {
+    "main": "res://assets/characters/hd/hd_top_tee.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/top_tee.png), fitted by tools/fit_layers.py"
+  },
+  {
+   "id": "hd_outer_zip_hoodie",
+   "slot": "outer",
+   "label": "Black zip hoodie",
+   "family": "hd",
+   "files": {
+    "main": "res://assets/characters/hd/hd_outer_zip_hoodie.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/outer_zip_hoodie.png), fitted by tools/fit_layers.py"
+  },
+  {
+   "id": "hd_hair_messy",
+   "slot": "hair",
+   "label": "Messy black hair",
+   "family": "hd",
+   "files": {
+    "front": "res://assets/characters/hd/hd_hair_messy.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/hair_messy_b.png), fitted by tools/fit_layers.py"
+  },
+  {
+   "id": "hd_head_headphones",
+   "slot": "head",
+   "label": "Headphones",
+   "family": "hd",
+   "files": {
+    "front": "res://assets/characters/hd/hd_head_headphones.png"
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "director-supplied layer art (art_src/layers/head_headphones.png), fitted by tools/fit_layers.py"
+  }
+ ]
+}

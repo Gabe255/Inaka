@@ -19,7 +19,7 @@ var preset_btn: OptionButton
 var first_focus: Control
 
 func _ready() -> void:
-	look = CharacterPresets.make("player_m")
+	look = CharacterPresets.make("player_m_hd")
 	_ui()
 	_refresh()
 	first_focus.grab_focus.call_deferred()
@@ -184,9 +184,13 @@ func _to_layers() -> void:
 
 func _cycle(slot: String, step: int) -> void:
 	_to_layers()
-	var opts := CharacterCatalog.items_for(slot)
-	if not CharacterCatalog.required().has(slot):
+	var fam := look.family()
+	var opts := CharacterCatalog.items_for(slot, fam)
+	if (fam == "hd" and slot != "body") or (fam != "hd" and not CharacterCatalog.required().has(slot)):
 		opts.push_front("")
+	if opts.is_empty():
+		status.text = "No %s pieces drawn for this set yet." % slot
+		return
 	var i := opts.find(look.get_item(slot))
 	var id: String = opts[posmod(i + step, opts.size())]
 	if id == "":

@@ -56,6 +56,9 @@ func _build() -> void:
 	if appearance.uses_sheet() and CharacterCatalog.has(appearance.get_item("sheet")):
 		_build_sheet(appearance.get_item("sheet"))
 		return
+	var fam := appearance.family()
+	if fam == "hd":
+		_cat = CharacterCatalog.sheets()
 	var fw: int = _cat.get("frame", [64, 96])[0]
 	var fh: int = _cat.get("frame", [64, 96])[1]
 	var piv: Array = _cat.get("pivot", [32, 92])
@@ -64,6 +67,8 @@ func _build() -> void:
 		if id == "":
 			continue
 		var missing := not CharacterCatalog.has(id)
+		if not missing and CharacterCatalog.family(id) != fam:
+			continue
 		for part in ["main", "front", "detail"]:
 			var tex: Texture2D = CharacterCatalog.placeholder() if missing and part == "main" else CharacterCatalog.texture(id, part) if not missing else null
 			if tex == null:

@@ -4,7 +4,8 @@ class_name CharacterCatalog
 extends RefCounted
 
 const PATH := "res://assets/characters/catalog.json"
-const SHEETS := "res://assets/characters/sheets/sheets.json"     # full-body hand-made sheets (fixed outfits)
+const SHEETS := "res://assets/characters/sheets/sheets.json"
+const HD := "res://assets/characters/hd/hd.json"              # hand-drawn mix & match layers (same frames as sheets)     # full-body hand-made sheets (fixed outfits)
 static var _sheets: Dictionary = {}
 static var _data: Dictionary = {}
 static var _items: Dictionary = {}
@@ -27,7 +28,16 @@ static func data() -> Dictionary:
 				_sheets = sd
 				for it in sd.get("items", []):
 					_items[it.id] = it
+		var hf := FileAccess.open(HD, FileAccess.READ)
+		if hf:
+			var hd = JSON.parse_string(hf.get_as_text())
+			if hd is Dictionary:
+				for it in hd.get("items", []):
+					_items[it.id] = it
 	return _data
+
+static func family(id: String) -> String:
+	return str(item(id).get("family", "proc"))
 
 static func sheets() -> Dictionary:
 	data()
@@ -50,11 +60,13 @@ static func slots() -> Array:
 static func required() -> Array:
 	return data().get("required", [])
 
-static func items_for(slot: String) -> Array:
+static func items_for(slot: String, fam := "proc") -> Array:
+	data()
 	var out := []
-	for it in data().get("items", []):
-		if it.slot == slot:
-			out.append(it.id)
+	for id in _items:
+		var it: Dictionary = _items[id]
+		if it.slot == slot and str(it.get("family", "proc")) == fam:
+			out.append(id)
 	return out
 
 static func order(dir: String) -> Array:

@@ -69,8 +69,17 @@ static func from_dict(d: Dictionary) -> CharacterAppearance:
 func uses_sheet() -> bool:
 	return get_item("sheet") != ""
 
+## "hd" = the hand-drawn layer set, "proc" = the code-drawn set. Layers of different sets never mix.
+func family() -> String:
+	return CharacterCatalog.family(get_item("body")) if get_item("body") != "" else "proc"
+
 func fill_required() -> void:
 	if uses_sheet():
+		return
+	if family() == "hd":
+		for s in items.keys():
+			if CharacterCatalog.family(get_item(s)) != "hd":
+				items.erase(s)
 		return
 	for s in CharacterCatalog.required():
 		if get_item(s) == "":

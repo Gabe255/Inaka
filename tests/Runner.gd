@@ -160,6 +160,7 @@ func test_character_catalog_valid() -> void:
 
 func test_character_presets_and_layers() -> void:
 	for id in CharacterPresets.ids():
+		if id == "player_m_hd": continue
 		ok(CharacterPresets.make(id).uses_sheet(), "%s uses the director's sheet" % id)
 		var a := CharacterPresets.make_layered(id)
 		for s in CharacterCatalog.required():
@@ -193,8 +194,28 @@ func test_character_presets_and_layers() -> void:
 	spr.queue_free()
 
 
+func test_hd_layers() -> void:
+	var a := CharacterPresets.make_hd()
+	eq(a.family(), "hd", "mix & match look uses the hand-drawn set")
+	var spr := LayeredSprite.new(); add_child(spr)
+	spr.set_appearance(a)
+	eq(spr.layer_count(), 6, "6 hand-drawn layers")
+	spr.face("down"); spr.play("walk"); spr._t = 0.0; spr._apply_frame()
+	eq(spr.current_frame(), 2, "hd layers use the 9-column sheet frames")
+	var z := {}
+	for l in spr._layers: z[l.slot] = l.sprite.z_index
+	ok(z["outer"] > z["top"] and z["top"] > z["body"] and z["hair"] > z["outer"], "body < tee < hoodie < hair")
+	a.items.erase("outer"); spr.set_appearance(a)
+	eq(spr.layer_count(), 5, "taking the hoodie off removes one layer")
+	var mixed := CharacterPresets.make_hd(); mixed.items["bottom"] = "bottom_cargo"; mixed.fill_required()
+	ok(not mixed.items.has("bottom"), "code-drawn pieces never mix into the hand-drawn set")
+	ok(CharacterAppearance.from_dict(CharacterPresets.make_hd().to_dict()).family() == "hd", "mix & match look saves and loads")
+	spr.queue_free()
+
+
 func test_cast_sheets() -> void:
 	for id in CharacterPresets.ids():
+		if id == "player_m_hd": continue
 		var it := CharacterCatalog.item("sheet_" + id)
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")

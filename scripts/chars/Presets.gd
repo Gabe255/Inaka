@@ -5,7 +5,15 @@ extends RefCounted
 const BASE := {"body": "body_a", "face": "face_soft", "eyes": "eyes_iris"}
 
 static func ids() -> Array:
-	return ["player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi"]
+	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi"]
+
+## Mix & match look built from the hand-drawn layer set.
+static func make_hd() -> CharacterAppearance:
+	var a := CharacterAppearance.new()
+	a.display_name = "You (he) · mix & match"
+	a.items = {"body": "hd_body_m", "shoes": "hd_shoes_sneakers", "top": "hd_top_tee", "outer": "hd_outer_zip_hoodie",
+		"hair": "hd_hair_messy", "head": "hd_head_headphones"}
+	return a
 
 static func _mk(name: String, its: Dictionary, cols: Dictionary) -> CharacterAppearance:
 	var a := CharacterAppearance.new()
@@ -19,6 +27,8 @@ static func _mk(name: String, its: Dictionary, cols: Dictionary) -> CharacterApp
 
 ## The director's hand-made sheet for this character if there is one, else the layered look.
 static func make(id: String) -> CharacterAppearance:
+	if id == "player_m_hd":
+		return make_hd()
 	if CharacterCatalog.has("sheet_" + id):
 		var a := CharacterAppearance.new()
 		a.display_name = CharacterCatalog.item("sheet_" + id).label
@@ -27,6 +37,8 @@ static func make(id: String) -> CharacterAppearance:
 	return make_layered(id)
 
 static func make_layered(id: String) -> CharacterAppearance:
+	if id == "player_m_hd":
+		return make_hd()
 	match id:
 		"player_m":
 			return _mk("You (he)", {"hair": "hair_messy", "top": "top_tee", "outer": "outer_zip_hoodie", "bottom": "bottom_cargo",
