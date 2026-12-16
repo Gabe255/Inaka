@@ -19,7 +19,10 @@ const DATA := {
 		"spots": [
 			{"x": 150, "w": 80, "prompt": "Vending machines", "do": "drink"},
 			{"x": 500, "w": 45, "prompt": "Your door", "go": "room", "spawn": 150},
-			{"x": 665, "w": 55, "prompt": "Cherry tree", "lines": ["Petals keep landing on your shoulders.", "The whole street smells like spring."]},
+			{"x": 665, "w": 55, "prompt": "Cherry tree", "lines": ["Petals keep landing on your shoulders.", "The whole street smells like spring."],
+				"seasons": {"Summer": ["Thick green leaves. The cicadas in it are LOUD.", "It throws a nice patch of shade over the sidewalk."],
+					"Autumn": ["The leaves have gone orange and red.", "Fumi sweeps them up every morning and they come right back."],
+					"Winter": ["Bare branches with a little snow on them.", "Hard to believe it'll be pink again in a few weeks."]}},
 			{"x": 830, "w": 45, "prompt": "Path to the shrine", "go": "shrine", "spawn": 120},
 			{"x": 1170, "w": 60, "prompt": "Dan-Bini corner store", "do": "store"},
 		],
@@ -76,10 +79,19 @@ const PICS := {"room": "room_sunset"}
 ## who is where, and when (hours, wrapping past midnight)
 const PEOPLE := [
 	{"id": "fumi", "scene": "home_street", "x": 590, "from": 0.0, "to": 24.0, "until_flag": "met_fumi", "face": -1},
+	# after the introduction: sweeping the front step in the morning, running the bathhouse afternoon to late
+	{"id": "fumi", "scene": "home_street", "x": 560, "from": 7.0, "to": 11.0, "after_flag": "met_fumi", "face": 1},
+	{"id": "fumi", "scene": "ramen_street", "x": 1010, "from": 15.0, "to": 23.5, "after_flag": "met_fumi", "face": -1},
 	{"id": "hana", "scene": "cafe", "x": 330, "from": 8.0, "to": 20.0, "face": 1},
 	{"id": "ren", "scene": "ramen_street", "x": 380, "from": 17.0, "to": 25.0, "face": 1},
 	{"id": "mika", "scene": "home_street", "x": 1265, "from": 21.0, "to": 28.0, "face": -1},
 ]
+
+## A spot's lines for the current season ("seasons" overrides the default spring text).
+static func spot_lines(t: Dictionary) -> Array:
+	var by: Dictionary = t.get("seasons", {})
+	return by.get(Game.season(), t.get("lines", ["..."]))
+
 
 static func pic(id: String) -> String:
 	return PICS.get(id, id)
@@ -90,6 +102,8 @@ static func people_in(id: String) -> Array:
 		if p["scene"] != id:
 			continue
 		if p.has("until_flag") and Game.flags.get(p["until_flag"], false):
+			continue
+		if p.has("after_flag") and not Game.flags.get(p["after_flag"], false):
 			continue
 		var h := Game.hour
 		if h < p["from"]:

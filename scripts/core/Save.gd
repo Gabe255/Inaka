@@ -1,0 +1,124 @@
+extends Node
+## Save slots: local JSON, versioned, written atomically (temp file, then swap) with a .bak of the previous save.
+## Slot 0 is the autosave; 1-3 are manual. A damaged save is never deleted: load() falls back to the backup and
+## reports it, so the UI can tell the player. Systems contribute their own section through the providers list,
+## so new features add data without touching the others (unknown sections are kept as-is on re-save).
+
+signal saved(slot: int)
+signal load_failed(slot: int, reason: String)
+
+const VERSION := 1
+const DIR := "user://saves/"
+var providers := {}      # section name -> {"save": Callable() -> Dictionary, "load": Callable(Dictionary)}
+var _extra := {}         # sections from a newer build or an unloaded system: preserved on save
+var last_error := ""
+var _busy := false
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	register("clock", Clock.to_dict, Clock.from_dict)
+	register("story", _story_save, _story_load)
+
+
+func register(section: String, save_fn: Callable, load_fn: Callable) -> void:
+	providers[section] = {"save": save_fn, "load": load_fn}
+
+
+func path(slot: int) -> String:
+	return DIR + ("auto" if slot == 0 else "slot%d" % slot) + ".json"
+
+
+func exists(slot: int) -> bool:
+	return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")
+
+
+## Writes every registered section. Returns false (and sets last_error) if the write failed; the old save stays intact.
+func save(slot: int) -> bool:
+	if _busy:
+		return false   # never two saves interleaved
+	_busy = true
+	var data := _extra.duplicate(true)
+	for s in providers:
+		data[s] = providers[s]["save"].call()
+	data["version"] = VERSION
+	data["saved_at"] = Time.get_datetime_string_from_system()
+	data["summary"] = "%s  ·  %s" % [Clock.date_text(), Clock.clock_text()]
+	var p := path(slot)
+	var tmp := p + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		last_error = "Couldn't write the save (%s)." % error_string(FileAccess.get_open_error())
+		_busy = false
+		return false
+	f.store_string(JSON.stringify(data))
+	f.close()
+	# check the temp file reads back before replacing anything
+	var check = JSON.parse_string(FileAccess.get_file_as_string(tmp))
+	if not check is Dictionary:
+		last_error = "The save didn't verify; your previous save is untouched."
+		DirAccess.remove_absolute(tmp)
+		_busy = false
+		return false
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p + ".bak")
+		DirAccess.rename_absolute(p, p + ".bak")
+	DirAccess.rename_absolute(tmp, p)
+	_busy = false
+	saved.emit(slot)
+	return true
+
+
+## Reads a slot without applying it (for the load menu). {} when missing or unreadable.
+func peek(slot: int) -> Dictionary:
+	var d = _read(path(slot))
+	if d == null:
+		d = _read(path(slot) + ".bak")
+	return d if d is Dictionary else {}
+
+
+## Loads and applies a slot. Returns "ok", "recovered" (main file damaged, backup used) or "" on failure.
+func load_slot(slot: int) -> String:
+	var status := "ok"
+	var d = _read(path(slot))
+	if d == null:
+		d = _read(path(slot) + ".bak")
+		status = "recovered"
+	if not d is Dictionary:
+		last_error = "This save can't be read, and neither can its backup. Nothing was changed or deleted."
+		load_failed.emit(slot, last_error)
+		return ""
+	d = migrate(d)
+	_extra = {}
+	for k in d:
+		if providers.has(k):
+			providers[k]["load"].call(d[k])
+		elif not k in ["version", "saved_at", "summary"]:
+			_extra[k] = d[k]
+	return status
+
+
+func _read(p: String):
+	if not FileAccess.file_exists(p):
+		return null
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if d is Dictionary else null
+
+
+## Upgrades older save versions in place; unrelated fields are left alone.
+func migrate(d: Dictionary) -> Dictionary:
+	var v := int(d.get("version", 1))
+	# (version 1 is the first schema; future migrations go here: if v < 2: ...; v = 2)
+	d["version"] = maxi(v, VERSION)
+	return d
+
+
+func _story_save() -> Dictionary:
+	return {"flags": Game.flags, "hearts": Game.hearts, "seen": Game.seen, "look": Game.look}
+
+
+func _story_load(d: Dictionary) -> void:
+	Game.flags = d.get("flags", {})
+	Game.hearts = d.get("hearts", {})
+	Game.seen = d.get("seen", {})
+	Game.look = d.get("look", Game.look)

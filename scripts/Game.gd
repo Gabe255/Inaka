@@ -1,53 +1,58 @@
 extends Node
 ## Time, weather, story flags and friendships. One game hour = 45 real seconds.
 
+## Time lives in Clock (scripts/core/Clock.gd); these are thin legacy views onto it so older code keeps working.
 const HOUR_SECONDS := 45.0
-const SEASONS := ["Spring", "Summer", "Fall", "Winter"]
-const DAYS_PER_SEASON := 7
+const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 
-var hour := 17.4
-var day := 1
 var look := "boy"
 var flags := {}
-var hearts := {}          # person id -> hearts (0..10)
-var talked_today := {}    # person id -> true
-var rain_from := 20.4
-var rain_to := 23.2
-var paused := true
+var hearts := {}          # person id -> closeness (0..10); grows with new shared moments, never decays
+var seen := {}            # person id -> [conversation keys already shared] (no daily-talk grind)
+
+## legacy hour: reading gives the clock's hour; writing a later time advances the clock (signals fire once),
+## writing an earlier one (tests) just sets the time of day.
+var hour: float:
+	get: return Clock.hour_f()
+	set(v):
+		var delta := int(round(v * 60.0)) - Clock.minute_of_day()
+		if delta > 0:
+			Clock.advance(delta)
+		else:
+			Clock.set_hour(v)
+var day: int:
+	get: return Clock.day_index() + 1
+var paused: bool:
+	get: return Clock.paused
+	set(v): Clock.paused = v
+
+## legacy test override: setting rain_from / rain_to pins a rain window for today instead of the forecast
+var _rain_pin := false
+var _rain_from := 99.0
+var _rain_to := 99.0
+var rain_from: float:
+	get: return _rain_from
+	set(v): _rain_from = v; _rain_pin = true
+var rain_to: float:
+	get: return _rain_to
+	set(v): _rain_to = v; _rain_pin = true
+
 
 func season() -> String:
-	return SEASONS[int((day - 1) / DAYS_PER_SEASON) % 4]
+	return Clock.season()
 
 func raining() -> bool:
-	return hour >= rain_from and hour < rain_to
-
-func _process(d: float) -> void:
-	if paused:
-		return
-	hour += d / HOUR_SECONDS
-	if hour >= 24.0:
-		hour -= 24.0
-		rain_from -= 24.0
-		rain_to -= 24.0
+	if _rain_pin:
+		return hour >= _rain_from and hour < _rain_to
+	return Clock.raining()
 
 func clock_text() -> String:
-	var h := int(hour)
-	var m := int((hour - h) * 60.0) / 10 * 10
-	var hh := h % 12
-	if hh == 0:
-		hh = 12
-	return "%d:%02d %s" % [hh, m, "AM" if h < 12 else "PM"]
+	return Clock.clock_text()
 
+## Sleep to a wake hour. Crosses midnight at most once (asleep at 1 AM, up at 8 AM = same date).
 func sleep_until(wake: float) -> void:
-	day += 1
-	hour = wake
-	talked_today.clear()
-	if randf() < 0.35:
-		rain_from = randf_range(wake + 1.0, 22.0)
-		rain_to = rain_from + randf_range(1.5, 4.0)
-	else:
-		rain_from = 99.0
-		rain_to = 99.0
+	_rain_pin = false
+	Clock.sleep_until(wake)
 
 ## weights for the day / sunset / night pictures
 func blend() -> Vector3:
@@ -76,11 +81,15 @@ func people_tint() -> Color:
 	c.a = 1.0
 	return c
 
-func add_heart(id: String) -> bool:
-	if talked_today.get(id, false):
+## Closeness grows only from a *new* shared moment (first meeting, a conversation not had before, events).
+## Repeating yesterday's chat gives nothing, and staying away takes nothing.
+func share_moment(id: String, key: String) -> bool:
+	var got: Array = seen.get(id, [])
+	if key in got:
 		return false
-	talked_today[id] = true
-	hearts[id] = mini(10, hearts.get(id, 0) + 1)
+	got.append(key)
+	seen[id] = got
+	hearts[id] = mini(10, int(hearts.get(id, 0)) + 1)
 	return true
 
 func objective() -> String:

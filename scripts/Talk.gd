@@ -36,12 +36,16 @@ const FIRST := {
 
 const AGAIN := {
 	"hana": [
-		["Hana: You came back! Okay, sit, sit. I'm testing a sakura latte. You're the guinea pig.", "Hana: Well? Be honest. ...Okay, be nice AND honest."],
+		["@Spring", "Hana: You came back! Okay, sit, sit. I'm testing a sakura latte. You're the guinea pig.", "Hana: Well? Be honest. ...Okay, be nice AND honest."],
+		["@Summer", "Hana: It's so hot the milk foam gives up. I'm making iced everything today.", "Hana: Try the yuzu tonic. If you hate it, lie to me."],
+		["@Autumn", "Hana: Chestnut season! I put chestnut in a latte. Science doesn't know yet.", "Hana: ...It's good. I'm a genius. Write that down."],
+		["@Winter", "Hana: Your nose is red. Sit by the heater, I'll make you a hot cocoa. On me.", "Hana: The window fogs up and I draw little faces in it. Don't tell the boss."],
 		["Hana: I drew the street from the window again. Look, that's you walking by. Tiny you!", "Hana: Don't laugh, you're just a blob right now. A cute blob."],
 		["Hana: Sometimes I think about moving to a big studio downtown...", "Hana: But then who'd make your coffee? Exactly."],
 	],
 	"ren": [
-		["Ren: The usual? ...You have a usual now. Congrats.", "Ren: Rain's coming tonight. Good ramen weather."],
+		["Ren: The usual? ...You have a usual now. Congrats.", "Ren: Long day? Sit. The broth's been going since this morning."],
+		["@rain", "Ren: Rain again. Good ramen weather.", "Ren: Everybody comes in dripping and leaves warm. Best nights."],
 		["Ren: I was up on the roof late last night. Writing a song. It's bad.", "Ren: ...Maybe I'll play it for you. When it's less bad."],
 		["Ren: People come here tired. They leave a little less tired. That's the whole job.", "Ren: Kind of nice, right?"],
 	],
@@ -55,18 +59,36 @@ const AGAIN := {
 	],
 }
 
+## A line set can start with a condition tag: "@Spring" / "@Summer" / "@Autumn" / "@Winter" (season) or "@rain".
+static func _fits(entry: Array) -> bool:
+	if entry.is_empty() or not String(entry[0]).begins_with("@"):
+		return true
+	var tag := String(entry[0]).substr(1)
+	if tag == "rain":
+		return Game.raining()
+	return tag == Game.season()
+
+
 static func lines_for(id: String) -> Array:
 	var key := "met_" + id
 	if not Game.flags.get(key, false):
 		Game.flags[key] = true
-		Game.add_heart(id)
+		Game.share_moment(id, "first")
 		return FIRST.get(id, ["..."])
-	var tiers: Array = AGAIN.get(id, [["..."]])
-	var h: int = Game.hearts.get(id, 0)
-	var opts: Array = tiers.slice(0, clampi(h, 1, tiers.size()))
-	var pick: Array = opts[randi() % opts.size()]
-	var out := pick.duplicate()
-	if Game.add_heart(id):
+	var all: Array = AGAIN.get(id, [["..."]])
+	var opts := []
+	for i in all.size():
+		if _fits(all[i]):
+			opts.append(i)
+	if opts.is_empty():
+		return ["..."]
+	# prefer something you haven't talked about yet; otherwise a familiar chat (no closeness for repeats)
+	var fresh := opts.filter(func(i): return not ("again_%d" % i) in Game.seen.get(id, []))
+	var i: int = (fresh if not fresh.is_empty() else opts)[randi() % (fresh if not fresh.is_empty() else opts).size()]
+	var out: Array = all[i].duplicate()
+	if not out.is_empty() and String(out[0]).begins_with("@"):
+		out.pop_front()
+	if Game.share_moment(id, "again_%d" % i):
 		out.append("(You and %s are getting closer.)" % NAMES.get(id, id))
 	return out
 

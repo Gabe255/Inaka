@@ -29,10 +29,15 @@ func setup(id: String) -> Figure:
 	_h = 0.97 if id in ["hana", "mika", "girl"] else (0.92 if id == "fumi" else 1.0)
 	return self
 
+var _last_key := Vector3.INF
 func _process(d: float) -> void:
 	_t += d * (9.0 if walking else 2.0)
 	scale = Vector2(face * _h, _h) * 1.38
-	queue_redraw()
+	# redraw only when the pose actually changes (walk phase, or the slow idle breath in small steps)
+	var key := Vector3(snappedf(_t, 0.25 if walking else 0.5), 1.0 if walking else 0.0, face)
+	if key != _last_key:
+		_last_key = key
+		queue_redraw()
 
 func _r(rect: Rect2, c: Color, rad := 4.0) -> void:
 	var sb := StyleBoxFlat.new()

@@ -31,11 +31,8 @@ func setup(scene_id: String, spawn_x: float, m: Node) -> void:
 		add_child(s)
 		pics[k] = s
 	for p in Scenes.people_in(id):
-		var f := Figure.new().setup(p["id"])
-		f.position = Vector2(p["x"], data["ground"])
-		f.face = p.get("face", 1)
-		add_child(f)
-		people.append({"node": f, "info": p})
+		_add_person(p, false)
+	Clock.minute_changed.connect(_on_minute)
 	player = Figure.new().setup(Game.look)
 	player.position = Vector2(spawn_x, data["ground"])
 	player.face = 1.0 if spawn_x < W / 2 else -1.0
@@ -60,7 +57,7 @@ func _make_weather() -> void:
 	add_child(rain_tint)
 	rain = CPUParticles2D.new()
 	rain.texture = load("res://assets/fx/rain.png")
-	rain.amount = 420
+	rain.amount = 170   # was 420: same look with bigger drops, a third of the CPU
 	rain.lifetime = 0.8
 	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	rain.emission_rect_extents = Vector2(W * 0.6, 10)
@@ -103,7 +100,7 @@ func _refresh_light() -> void:
 	if data["indoor"]:
 		tint = tint.lerp(Color(1, 0.92, 0.86), 0.55)
 	for p in people:
-		p["node"].modulate = tint
+		p["node"].modulate = Color(tint, p["node"].modulate.a)   # keep any fade in progress
 	player.modulate = tint
 	if petals:
 		petals.modulate = tint
@@ -218,7 +215,34 @@ func _use(t: Dictionary) -> void:
 	elif t.has("do"):
 		main.action(t["do"])
 	else:
-		main.say(t.get("lines", ["..."]))
+		main.say(Scenes.spot_lines(t))
+
+func _add_person(p: Dictionary, fade: bool) -> void:
+	var f := Figure.new().setup(p["id"])
+	f.position = Vector2(p["x"], data["ground"])
+	f.face = p.get("face", 1)
+	add_child(f)
+	if player:
+		move_child(f, player.get_index())   # people stand behind the player
+	people.append({"node": f, "info": p})
+	if fade:
+		f.modulate.a = 0.0
+		create_tween().tween_property(f, "modulate:a", 1.0, 0.9)
+
+
+## Schedules follow the live clock: people turn up and head off while you stay in a place,
+## instead of only being decided when the scene loads.
+func _on_minute(_t: int) -> void:
+	if Clock.minute_of_day() % 5 != 0:
+		return
+	var want: Array = Scenes.people_in(id)
+	for p in people.duplicate():
+		if not want.has(p["info"]):
+			remove_person(p["info"]["id"])
+	for w in want:
+		if not people.any(func(p): return p["info"] == w):
+			_add_person(w, true)
+
 
 func remove_person(pid: String) -> void:
 	for p in people.duplicate():

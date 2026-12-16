@@ -10,7 +10,10 @@ config/icon="res://assets/ui/icon.png"
 
 [autoload]
 
+Clock="*res://scripts/core/Clock.gd"
+Settings="*res://scripts/core/Settings.gd"
 Game="*res://scripts/Game.gd"
+Save="*res://scripts/core/Save.gd"
 
 [display]
 
