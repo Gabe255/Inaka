@@ -1238,6 +1238,108 @@
      0
     ]
    ]
+  },
+  "iwall_cafe": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Caf\u00e9 wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
+  },
+  "iwall_mart": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Mart wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
+  },
+  "iwall_ramen": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Ramen wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
+  },
+  "iwall_arcade": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Arcade wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
+  },
+  "iwall_furniture": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Showroom wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
+  },
+  "iwall_library": {
+   "size": [
+    704,
+    160
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Library wall",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/interiors.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

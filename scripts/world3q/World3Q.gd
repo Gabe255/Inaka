@@ -539,15 +539,10 @@ func _new_interior(id: String) -> void:
 	paint(9, 14, 11, 14, "doorstep")
 	_area_border(672, 480)
 	wall(Rect2(0, 0, 672, 40))
-	var bg := ColorRect.new()
-	bg.color = Color("#282433")
-	bg.position = Vector2(-800, -800)
-	bg.size = Vector2(2300, 2100)
-	bg.z_index = -40
-	add_child(bg)
-	for x in [128, 384, 640]: prop("low_wall", Vector2(x, 34))
-	prop("plant", Vector2(42, 82))
-	prop("plant", Vector2(630, 82))
+	_iwall({"ramen_inside": "iwall_ramen", "arcade_inside": "iwall_arcade", "furniture": "iwall_furniture", "library": "iwall_library"}[id])
+	if id != "arcade_inside":
+		prop("plant", Vector2(42, 82))
+		prop("plant", Vector2(630, 82))
 	match id:
 		"ramen_inside":
 			prop("kitchen", Vector2(510, 125))
@@ -588,6 +583,22 @@ func _new_interior(id: String) -> void:
 			spot(Vector2(300, 166), "Fiction shelf", "Read", func(): _hobby("reading"), 55)
 			spot(Vector2(470, 166), "Art books", "Read", func(): _hobby("art"), 55)
 			_exit_to(Vector2(336, 456), "community", Vector2(871, 405), "down")
+
+## Shop interior frame: drawn back wall (with night-lit lamps and windows), cut side walls and a
+## front wall with the doorway, so rooms read as rooms instead of floors floating in the dark.
+func _iwall(art: String) -> void:
+	bounds = Rect2(-24, -150, 720, 670)
+	var back := Sprite2D.new(); back.texture = load(ART + art + ".png"); back.centered = false
+	back.position = Vector2(-16, -136); back.z_index = -15; add_child(back)
+	var lit := Sprite2D.new(); lit.texture = load(ART + art + "_lit.png"); lit.centered = false
+	lit.position = back.position; lights_root.add_child(lit)
+	var dark := Color("#3b3446")
+	for r in [Rect2(-800, -800, 2300, 664), Rect2(-800, -136, 784, 1400), Rect2(688, -136, 800, 1400),
+			Rect2(-800, 496, 2300, 800), Rect2(-16, 480, 304, 16), Rect2(384, 480, 304, 16)]:
+		var c := ColorRect.new(); c.color = dark; c.position = r.position; c.size = r.size; c.z_index = -40; add_child(c)
+	for r in [Rect2(-16, 24, 4, 456), Rect2(684, 24, 4, 456), Rect2(-16, 480, 304, 3), Rect2(384, 480, 304, 3)]:
+		var e := ColorRect.new(); e.color = dark.lightened(0.25); e.position = r.position; e.size = r.size; e.z_index = -39; add_child(e)
+	var light := ColorRect.new(); light.color = Color(1.0, 0.9, 0.7, 0.07); light.position = Vector2(0, 24); light.size = Vector2(672, 80); light.z_index = -14; add_child(light)
 
 func _draw_home_decor() -> void:
 	for sprite in home_decor:
@@ -674,15 +685,7 @@ func _shop(store: bool) -> void:
 	else:
 		paint(0, 12, 20, 14, "paver_a")
 	paint(9, 14, 11, 14, "doorstep")
-	var bg := ColorRect.new()
-	bg.color = Color("#282433")
-	bg.position = Vector2(-800, -800)
-	bg.size = Vector2(2300, 2100)
-	bg.z_index = -40
-	add_child(bg)
-	# Top wall and sides are temporary reusable fixtures, not final store artwork.
-	for x in [128, 384, 640]:
-		prop("low_wall", Vector2(x, 34))
+	_iwall("iwall_mart" if store else "iwall_cafe")
 	wall(Rect2(0, -32, 672, 68))
 	wall(Rect2(-32, 0, 32, 480))
 	wall(Rect2(672, 0, 32, 480))
