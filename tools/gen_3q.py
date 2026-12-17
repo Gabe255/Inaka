@@ -8,7 +8,7 @@ Outputs assets/world3q/:
   world3q.json     manifest: per prop size, collision footprint (relative to origin), interaction point, license
 Signage uses Unifont-JP glyphs rendered into pixels (fictional names only).
 """
-import json, os, random
+import json, os, random, sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "world3q")
@@ -90,15 +90,31 @@ def tiles():
         c = Canvas(T, T); r = random.Random(i * 31)
         asph = hx("#4b4e59")
         def asphalt():
+            # fine aggregate grain in three tones, slightly lighter wear band
             c.rect(0, 0, T - 1, T - 1, asph)
-            for _ in range(36):
-                x, y = r.randrange(T), r.randrange(T); c.px(x, y, mul(asph, r.choice([0.88, 1.1, 1.18])))
-        def paver(base="#b9b3a7", alt="#aca699"):
-            c.rect(0, 0, T - 1, T - 1, hx("#8d877c"))
-            for (x0, y0, x1, y1) in ((1, 1, 14, 14), (17, 1, 30, 14), (1, 17, 14, 30), (17, 17, 30, 30)):
-                col = hx(base) if (x0 + y0) % 32 == 2 else hx(alt)
-                c.box(x0, y0, x1, y1, col, 1.06, 0.92, 0.86)
-                for _ in range(4): c.px(r.randrange(x0 + 2, x1 - 1), r.randrange(y0 + 2, y1 - 1), mul(col, 0.93))
+            for _ in range(150):
+                x, y = r.randrange(T), r.randrange(T)
+                c.px(x, y, mul(asph, r.choice([0.86, 0.92, 1.08, 1.14, 1.22])))
+            for _ in range(10):
+                x, y = r.randrange(T - 1), r.randrange(T)
+                c.px(x, y, mul(asph, 0.78)); c.px(x + 1, y, mul(asph, 1.25))
+        def paver(base="#bdb5a6", alt="#b0a898"):
+            # Japanese interlocking sidewalk bricks: 16x8, rows offset, lit top edge, shaded bottom edge
+            grout = hx("#7f776c")
+            c.rect(0, 0, T - 1, T - 1, grout)
+            for row in range(4):
+                y0 = row * 8; off = 0 if row % 2 == 0 else 8
+                for bx in range(-1, 3):
+                    x0 = bx * 16 + off
+                    col = hx(base) if (bx + row) % 3 else hx(alt)
+                    col = mul(col, r.choice([0.97, 1.0, 1.03]))
+                    xa, xb = max(0, x0 + 1), min(T - 1, x0 + 15)
+                    if xb <= xa: continue
+                    c.rect(xa, y0 + 1, xb, y0 + 7, col)
+                    c.line([(xa, y0 + 1), (xb, y0 + 1)], mul(col, 1.1))
+                    c.line([(xa, y0 + 7), (xb, y0 + 7)], mul(col, 0.86))
+                    for _ in range(3):
+                        c.px(r.randrange(xa, xb + 1), r.randrange(y0 + 2, y0 + 7), mul(col, r.choice([0.9, 1.07])))
         if name in ("asphalt", "asphalt_crack", "road_line", "crosswalk", "manhole", "drain"):
             asphalt()
             if name == "asphalt_crack":
@@ -129,9 +145,14 @@ def tiles():
             paver(); asphalt_strip = (0, 0, T - 1, 3)
             c.rect(*asphalt_strip, asph); c.rect(0, 4, T - 1, 9, hx("#d2cdc1")); c.line([(0, 10), (T, 10)], hx("#8c877d"))
         elif name in ("grass", "grass_flowers"):
-            g = hx("#7fa769"); c.rect(0, 0, T - 1, T - 1, g)
-            for _ in range(60):
-                x, y = r.randrange(T), r.randrange(T); c.px(x, y, mul(g, r.choice([0.84, 1.12, 0.92]))); c.px(x, y - 1, mul(g, 1.18)) if r.random() < .3 else None
+            g = hx("#7aa364"); c.rect(0, 0, T - 1, T - 1, g)
+            for _ in range(40):          # soft clumps of light and shade
+                x, y = r.randrange(T), r.randrange(T)
+                for dx in range(-1, 2): c.px(x + dx, y, mul(g, 0.9))
+            for _ in range(70):          # blades: dark base, lit tip
+                x, y = r.randrange(T), r.randrange(1, T)
+                c.px(x, y, mul(g, 0.8)); c.px(x, y - 1, mul(g, 1.16))
+            for _ in range(8): c.px(r.randrange(T), r.randrange(T), hx("#a9c97c"))
             if name == "grass_flowers":
                 for _ in range(5):
                     x, y = r.randrange(2, 30), r.randrange(2, 30); col = r.choice([hx("#fff6d8"), hx("#f7b6c8"), hx("#ffe17a")])
@@ -154,8 +175,11 @@ def tiles():
             for y in range(1, T, 2): c.line([(0, y), (T, y)], mul(b, 0.95))
             c.rect(0, 0, T - 1, 2, hx("#3c5a46"))
         elif name == "gravel":
-            c.rect(0, 0, T - 1, T - 1, hx("#a59d90"))
-            for _ in range(70): c.px(r.randrange(T), r.randrange(T), r.choice([hx("#bdb6a9"), hx("#8c8478"), hx("#cfc8bb")]))
+            c.rect(0, 0, T - 1, T - 1, hx("#a39b8e"))
+            for _ in range(55):          # pebbles: lit top-left, shaded bottom-right
+                x, y = r.randrange(T - 1), r.randrange(T - 1)
+                col = r.choice([hx("#bdb6a9"), hx("#cfc8bb"), hx("#b3a99a")])
+                c.px(x, y, col); c.px(x + 1, y + 1, mul(col, 0.72))
         sheet.paste(c.im, ((i % cols) * T, (i // cols) * T))
     sheet.save(os.path.join(OUT, "tiles.png"))
 
@@ -501,6 +525,7 @@ def skyline():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     tiles()
+    if "--tiles-only" in sys.argv: sys.exit(0)
     for fn in (apartment, cafe, danbini, house, vending, pole, lamp, tree, bench, bikes, planter, low_wall, mirror, bins,
                aframe, puddle, room, furniture, skyline):
         fn()

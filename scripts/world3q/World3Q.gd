@@ -192,7 +192,11 @@ func paint(x0: int, y0: int, x1: int, y1: int, name: String) -> void:
 			ground.set_cell(Vector2i(x, y), 0, tile(name))
 
 ## Place a sprite with its feet at `pos`; add its collision footprint; optional night light layer.
+## Older art replaced by the full-resolution Sakura Heights versions (same size and footprint).
+const ART_ALIAS := {"tree_sakura": "heights_cherry"}
+
 func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
+	name = ART_ALIAS.get(name, name)
 	var m: Dictionary = man.props[name]
 	var s := Sprite2D.new()
 	s.texture = load(ART + name + "." + str(m.get("ext", "png")))

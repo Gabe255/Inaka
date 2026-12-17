@@ -42,7 +42,9 @@ func _ready() -> void:
 	p.global_position = Vector2(980, 700)
 	await _secs(0.6)
 	var tree: Sprite2D = null
-	for s in w.occluders: if s.texture.resource_path.ends_with("tree_sakura.png"): tree = s
+	for s in w.occluders:
+		if s.texture.resource_path.get_file().get_basename() in ["tree_sakura", "heights_cherry"]:
+			if tree == null or s.global_position.distance_to(p.global_position) < tree.global_position.distance_to(p.global_position): tree = s
 	ok(tree != null and tree.modulate.a < 0.6, "tree fades when you're behind it")
 	await _shot("street_tree_occlusion")
 	# interaction prompt at the vending machine
