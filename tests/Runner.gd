@@ -222,13 +222,16 @@ func test_cast_sheets() -> void:
 		var it := CharacterCatalog.item("sheet_" + id)
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
-		eq(Vector2i(t.get_size()), Vector2i(96 * 9, 96 * 4), "%s sheet is 9x4 frames of 96" % id)
+		var fr: Array = CharacterCatalog.sheets().get("frame", [96, 112])
+		var fw: int = fr[0]
+		var fh: int = fr[1]
+		eq(Vector2i(t.get_size()), Vector2i(fw * 9, fh * 4), "%s sheet is 9x4 frames of %dx%d" % [id, fw, fh])
 		# every frame has a character in it, feet near the baseline
 		var img := t.get_image()
 		for row in 4:
 			for col in 9:
-				var used := img.get_region(Rect2i(col * 96, row * 96, 96, 96)).get_used_rect()
-				ok(used.size.y > 40 and used.end.y >= 88 and used.end.y <= 96, "%s r%d c%d has a sprite on the baseline (%s)" % [id, row, col, used])
+				var used := img.get_region(Rect2i(col * fw, row * fh, fw, fh)).get_used_rect()
+				ok(used.size.y > 40 and used.end.y >= fh - 8 and used.end.y <= fh, "%s r%d c%d has a sprite on the baseline (%s)" % [id, row, col, used])
 	var spr := LayeredSprite.new(); add_child(spr)
 	spr.set_appearance(CharacterPresets.make("hana"))
 	eq(spr.layer_count(), 1, "sheet look is one layer")

@@ -15,8 +15,11 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "art_src", "cast")
 OUT = os.path.join(ROOT, "assets", "characters", "sheets")
-FW, FH = 96, 96
+FW, FH = 96, 112
 STAND_H = 86            # standing height in output pixels (feet at FH-4)
+# Pixel-art sheets: size of one drawn art pixel in the source image. Sampling on that grid
+# keeps the drawing intact instead of squeezing it to STAND_H.
+ART_PIXEL = {"player_m": 4.75}
 COLS = 9
 
 def is_halo(r, g, b, a):
@@ -168,7 +171,7 @@ def _build(cid, chunky):
         rows.append((row, g))
     # one scale per character: front idle height -> STAND_H
     idle = rows[0][1][0]["main"]
-    s = STAND_H / (idle[3] - idle[1] + 1)
+    s = 1.0 / ART_PIXEL[cid] if chunky and cid in ART_PIXEL else STAND_H / (idle[3] - idle[1] + 1)
     sheet = Image.new("RGBA", (FW * COLS, FH * 4), (0, 0, 0, 0))
     report = []
     for r, (row, groups) in enumerate(rows):
