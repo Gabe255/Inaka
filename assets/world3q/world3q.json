@@ -69,7 +69,7 @@
    ],
    "interact": null,
    "lit": true,
-   "label": "Café Komorebi",
+   "label": "Caf\u00e9 Komorebi",
    "occluder": false,
    "license": "original, procedural (tools/gen_3q.py)",
    "doors": [
@@ -742,7 +742,7 @@
    ],
    "interact": null,
    "lit": true,
-   "label": "Café Komorebi",
+   "label": "Caf\u00e9 Komorebi",
    "occluder": false,
    "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark",
    "doors": [
@@ -836,7 +836,7 @@
    ],
    "interact": null,
    "lit": true,
-   "label": "Café Komorebi",
+   "label": "Caf\u00e9 Komorebi",
    "occluder": false,
    "license": "Original INAKA artwork (tools/heights.py)",
    "doors": [
@@ -922,6 +922,276 @@
    "label": "Garden",
    "occluder": false,
    "license": "Original INAKA artwork (tools/heights.py)"
+  },
+  "detail_pot_pink": {
+   "size": [
+    26,
+    34
+   ],
+   "foot": [
+    -8,
+    -4,
+    16,
+    4
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Flower pot",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_pot_yellow": {
+   "size": [
+    26,
+    34
+   ],
+   "foot": [
+    -8,
+    -4,
+    16,
+    4
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Flower pot",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_pot_blue": {
+   "size": [
+    26,
+    34
+   ],
+   "foot": [
+    -8,
+    -4,
+    16,
+    4
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Flower pot",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_watering_can": {
+   "size": [
+    30,
+    22
+   ],
+   "foot": [
+    -8,
+    -3,
+    16,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Watering can",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_boxes": {
+   "size": [
+    40,
+    34
+   ],
+   "foot": [
+    -18,
+    -6,
+    36,
+    6
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Moving boxes",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_mailbox": {
+   "size": [
+    22,
+    46
+   ],
+   "foot": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Mailbox",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_umbrella_stand": {
+   "size": [
+    22,
+    40
+   ],
+   "foot": [
+    -8,
+    -3,
+    16,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Umbrella stand",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_stone_lantern": {
+   "size": [
+    30,
+    52
+   ],
+   "foot": [
+    -8,
+    -4,
+    16,
+    4
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Stone lantern",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_cone": {
+   "size": [
+    18,
+    26
+   ],
+   "foot": [
+    -6,
+    -3,
+    12,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Cone",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_bucket": {
+   "size": [
+    20,
+    20
+   ],
+   "foot": [
+    -6,
+    -3,
+    12,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Bucket",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_petals": {
+   "size": [
+    48,
+    24
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_leaves": {
+   "size": [
+    40,
+    22
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "frames": 1,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_cat": {
+   "size": [
+    32,
+    20
+   ],
+   "foot": [
+    -10,
+    -3,
+    20,
+    3
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Sleeping cat",
+   "occluder": false,
+   "frames": 2,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_sparrow": {
+   "size": [
+    16,
+    14
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Sparrow",
+   "occluder": false,
+   "frames": 3,
+   "license": "Original INAKA artwork (tools/details.py)"
+  },
+  "detail_butterfly": {
+   "size": [
+    10,
+    10
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "",
+   "occluder": false,
+   "frames": 2,
+   "license": "Original INAKA artwork (tools/details.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

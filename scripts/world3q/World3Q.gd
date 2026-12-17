@@ -63,6 +63,7 @@ var journey_minutes := 0
 var journey_view: Control
 var journey_tween: Tween
 const Atmosphere = preload("res://scripts/world3q/Atmosphere.gd")
+const Details = preload("res://scripts/world3q/Details.gd")
 var ambience: AudioStreamPlayer
 var rain_audio: AudioStreamPlayer
 var effect_audio: AudioStreamPlayer
@@ -161,6 +162,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	atmospheric_fx = Atmosphere.new()
 	add_child(atmospheric_fx)
 	atmospheric_fx.setup(player, bounds, id in OUTDOOR, track_wet_shoes)
+	var details := Details.new()
+	add_child(details)
+	details.setup(self, id, id in OUTDOOR)
 	track_wet_shoes = false
 	cam.reset_smoothing.call_deferred()
 	_update_time()
@@ -227,7 +231,45 @@ func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
 		lights_root.add_child(l)
 	if m.occluder:
 		occluders.append(s)
+	_ground_shadow(name, pos, m)
+	if name == "lamp":
+		var pool := Sprite2D.new()
+		pool.texture = _banded_ellipse(Vector2i(232, 92), Color(1.0, 0.78, 0.46), [0.34, 0.22, 0.12])
+		pool.position = pos + Vector2(0, -2)
+		lights_root.add_child(pool)
 	return s
+
+const NO_SHADOW := ["puddle", "rug", "skyline", "room102_back"]
+var _ellipse_cache := {}
+
+## Stepped (pixel-art) ellipse: concentric bands of decreasing alpha, no smooth gradient.
+func _banded_ellipse(size: Vector2i, col: Color, alphas: Array) -> ImageTexture:
+	var key := "%s|%s|%s" % [size, col, alphas]
+	if _ellipse_cache.has(key): return _ellipse_cache[key]
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size) / 2.0
+	for y in size.y:
+		for x in size.x:
+			var d := Vector2((x + 0.5 - c.x) / c.x, (y + 0.5 - c.y) / c.y).length()
+			if d >= 1.0: continue
+			var band := mini(int(d * alphas.size()), alphas.size() - 1)
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, float(alphas[band])))
+	var tex := ImageTexture.create_from_image(img)
+	_ellipse_cache[key] = tex
+	return tex
+
+## Soft contact shadow under anything that stands on the ground.
+func _ground_shadow(name: String, pos: Vector2, m: Dictionary) -> void:
+	if name in NO_SHADOW: return
+	var w: float = m.size[0]
+	var building: bool = m.size[1] > 200 and w > 250
+	var sw := int(clampf(w * (0.96 if building else 0.7), 18, 520))
+	var sh := 14 if building else int(clampf(w * 0.16, 6, 22))
+	var sd := Sprite2D.new()
+	sd.texture = _banded_ellipse(Vector2i(sw, sh), Color(0.12, 0.09, 0.16), [0.30, 0.20, 0.10])
+	sd.position = pos + Vector2(0, -1)
+	sd.z_index = -15
+	add_child(sd)
 
 func decal(name: String, pos: Vector2, z := -10) -> Sprite2D:
 	var m: Dictionary = man.props[name]
