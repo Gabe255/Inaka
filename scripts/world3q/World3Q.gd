@@ -7,6 +7,9 @@ extends Node2D
 const ART := "res://assets/world3q/"
 const T := 32
 
+const Heights = preload("res://scripts/world3q/Heights.gd")
+const Footpaths = preload("res://scripts/world3q/Footpaths.gd")
+var paths: Footpaths
 var man: Dictionary
 var area := "street"
 var ground: TileMapLayer
@@ -87,7 +90,7 @@ func _ready() -> void:
 	_hud()
 	_setup_audio()
 	var start := "street"
-	var at := Vector2(583, 352)
+	var at := Heights.ARRIVALS.room102
 	if Game.flags.has("w3q_area"):
 		start = Game.flags["w3q_area"]
 		at = Vector2(Game.flags.get("w3q_x", at.x), Game.flags.get("w3q_y", at.y))
@@ -98,6 +101,7 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
+	paths = null
 	pending_spot.clear()
 	focus = null
 	for c in get_children():
@@ -110,7 +114,7 @@ func _clear() -> void:
 func build(id: String, at: Vector2, face := "down") -> void:
 	if id not in AREAS:
 		id = "street"
-		at = Vector2(583, 352)
+		at = Heights.ARRIVALS.room102
 	_clear()
 	area = id
 	tint = CanvasModulate.new(); add_child(tint)
@@ -135,7 +139,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	var look := CharacterAppearance.from_dict(Game.appearance) if not Game.appearance.is_empty() else CharacterPresets.make("player_f" if Game.look == "girl" else "player_m")
 	player = Player3Q.new()
 	player.setup(look)
-	player.position = at
+	player.position = paths.recover(at) if paths else at
 	player.busy = _transit
 	ysort.add_child(player)
 	player.spr.face(face)
@@ -246,116 +250,9 @@ func spot(pos: Vector2, label: String, verb: String, fn: Callable, r := 46.0) ->
 
 # ------------------------------------------------------------------------------------------ the street
 func _street() -> void:
-	var W := 2560
-	bounds = Rect2(0, -140, W, 1000)
-	# ground rows (32px): back lots, upper sidewalk, curb, road, curb, lower sidewalk, garden strip
-	paint(0, -5, 79, 9, "grass")
-	# Individual front yards and alleys, rather than a continuous uniform back lot.
-	paint(10, 4, 27, 9, "paver_b")
-	paint(30, 4, 43, 9, "paver_a")
-	paint(46, 4, 61, 9, "paver_b")
-	paint(65, 4, 75, 9, "grass")
-	paint(0, 10, 79, 12, "paver_a")
-	for x in range(0, 80, 3): paint(x, 11, x, 11, "paver_b")
-	paint(0, 13, 79, 13, "curb_top")
-	paint(0, 14, 79, 19, "asphalt")
-	for x in range(2, 80, 4): paint(x, 16, x, 16, "road_line")
-	for x in [7, 23, 41, 58, 73]: paint(x, 15, x, 15, "asphalt_crack")
-	paint(70, 14, 72, 19, "crosswalk")
-	paint(4, 14, 5, 19, "crosswalk")
-	for x in [12, 37, 63]: paint(x, 18, x, 18, "manhole")
-	for x in [5, 30, 55]: paint(x, 13, x, 13, "drain")
-	paint(0, 20, 79, 20, "curb_bottom")
-	paint(0, 21, 79, 23, "paver_a")
-	for x in range(1, 80, 4): paint(x, 22, x, 22, "paver_b")
-	paint(0, 24, 79, 26, "grass")
-	for x in range(2, 80, 5): paint(x, 25, x, 25, "grass_flowers")
-	paint(26, 21, 34, 23, "petals_paver")
-	# Southern garden: two walkable pockets connected to the sidewalk.
-	paint(35, 24, 46, 26, "paver_b")
-	paint(67, 24, 71, 26, "paver_a")
-	paint(4, 24, 12, 26, "gravel")
-	paint(48, 24, 57, 26, "grass_flowers")
-	# skyline behind everything
-	var sky := Sprite2D.new(); sky.texture = load(ART + "skyline.png"); sky.centered = false
-	sky.position = Vector2(0, -140); sky.z_index = -19; add_child(sky)
-	var skyl := Sprite2D.new(); skyl.texture = load(ART + "skyline_lit.png"); skyl.centered = false
-	skyl.position = sky.position
-	skyl.z_index = -18
-	distant_windows = skyl
-	add_child(skyl)
-	# buildings: front feet line at y = 320
-	var B := 320.0
-	# Rear gardens sit behind the continuous collision boundary.
-	for x in [22, 347, 939, 1435, 1950, 2360, 2515]:
-		prop("heights_garden", Vector2(x, 315), x % 2 == 0)
-	prop("heights_mori", Vector2(170, B))
-	prop("heights_flats", Vector2(620, B))
-	prop("heights_tea", Vector2(1190, B))
-	prop("heights_mart", Vector2(1710, B))
-	prop("heights_mori", Vector2(2150, B), true)
-	wall(Rect2(0, 270, W, 52))                       # back of the sidewalk (gaps between buildings are fenced lots)
-	wall(Rect2(-20, -140, 20, 1040)); wall(Rect2(W, -140, 20, 1040))
-	# upper sidewalk props
-	prop("vending", Vector2(905, 334))
-	prop("bikes", Vector2(965, 340))
-	prop("planter", Vector2(398, 344)); prop("planter", Vector2(820, 344))
-	prop("aframe", Vector2(1040, 366))
-	prop("bins", Vector2(1950, 338))
-	prop("lamp", Vector2(760, 412)); prop("lamp", Vector2(1460, 412)); prop("lamp", Vector2(2300, 412))
-	# lower sidewalk: poles (with cables), tree, bench, mirror, garden wall
-	var poles := [Vector2(240, 690), Vector2(1100, 690), Vector2(1900, 690), Vector2(2480, 690)]
-	for p in poles: prop("pole", p)
-	prop("heights_cherry", Vector2(980, 752))
-	prop("bench", Vector2(1380, 744))
-	prop("mirror", Vector2(2210, 690))
-	prop("planter", Vector2(1640, 756))
-	prop("heights_cherry", Vector2(390, 778))
-	prop("heights_cherry", Vector2(1810, 778))
-	prop("planter", Vector2(1175, 795))
-	prop("planter", Vector2(1475, 795))
-	prop("bench", Vector2(1270, 797))
-	spot(Vector2(1270, 810), "Garden bench", "Sit", func(): _sit_at(Vector2(1270, 804)), 45)
-	for k in 10:
-		if k != 8: prop("low_wall", Vector2(128 + k * 256, 838))
-	wall(Rect2(0, 860, W, 32))
-	for i in poles.size() - 1:
-		for k in 3:
-			var ln := Line2D.new()
-			var a: Vector2 = poles[i] + Vector2(-14 + k * 11, -276)
-			var b: Vector2 = poles[i + 1] + Vector2(-14 + k * 11, -276)
-			for s in 17:
-				var t := s / 16.0
-				ln.add_point(a.lerp(b, t) + Vector2(0, sin(t * PI) * (26 + k * 4)))
-			ln.width = 1.0; ln.default_color = Color(0.14, 0.13, 0.2, 0.85); ln.z_index = 30
-			ln.antialiased = false
-			add_child(ln)
-	for p in [Vector2(520, 560), Vector2(1560, 520), Vector2(1250, 730), Vector2(2050, 380)]:
-		var pd := decal("puddle", p, -9); puddles.append(pd)
-	# interactions
-	var ap_x: float = 620 - 240
-	for i in 3:
-		var dx := ap_x + 63 + i * 140
-		if i == 1:
-			spot(Vector2(dx, 326), "Room 102", "Go home", func(): go("room102", Vector2(240, 410), "up"))
-		else:
-			spot(Vector2(dx, 326), "Room 10%d" % (i + 1), "Knock", func(): say(["No answer. Someone's TV is on, quietly."]))
-	spot(Vector2(905, 340), "Vending machine", "Buy a drink (¥120)", _vend)
-	spot(Vector2(1289, 326), "Café Komorebi", "Enter", func(): _enter_cafe())
-	spot(Vector2(1846, 326), "Dan-Bini", "Enter", func(): go("danbini", Vector2(336, 440), "up"))
-	spot(Vector2(70, 550), "Minami Station", "Walk to station", func(): go("station", Vector2(1470, 490), "left"), 65)
-	spot(Vector2(2200, 816), "Shopping Lane", "Walk south", func(): go("shopping", Vector2(760, 100), "down"), 65)
-	spot(Vector2(2490, 550), "Hoshino Park", "Walk to park", func(): go("park", Vector2(72, 490), "right"), 65)
-	spot(Vector2(980, 760), "Cherry tree", "Look", _tree_line)
-	spot(Vector2(1380, 748), "Bench", "Sit", func(): _sit_at(Vector2(1380, 740)))
-	spot(Vector2(2210, 700), "Traffic mirror", "Look", func(): say(["A round orange mirror. You see yourself, tiny and curved, and the street behind you."]))
-	spot(Vector2(170, 326), "Mori house", "Look", func(): say(["A wooden house with a neat little name plate: 森."]))
-	# Outdoor cast; shop workers appear inside their shops.
-	var daichi := _npc("daichi", Vector2(1300, 372), "down")
-	spot(daichi.position, "Daichi", "Talk", func(): _talk("daichi", daichi), 56)
-	var fumi := _npc("fumi", Vector2(715, 365), "down")
-	spot(fumi.position, "Grandma Fumi", "Talk", func(): _talk("fumi", fumi), 56)
-	_make_rain()
+	Heights.new().build(self)
+	paths = Footpaths.new()
+	paths.setup(self, bounds)
 
 func _make_rain() -> void:
 	# rain (screen space, cheap: 140 particles; reduced-weather setting halves it)
@@ -406,7 +303,7 @@ func _room() -> void:
 	prop("bed", Vector2(372, 424))
 	wall(Rect2(-40, 0, 40, 500)); wall(Rect2(448, 0, 40, 500)); wall(Rect2(0, 120, 448, 36))
 	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
-	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Vector2(583, 348), "down"), 50)
+	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Heights.ARRIVALS.room102, "down"), 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
 	spot(Vector2(398, 206), "Desk", "Memory Lane", func(): _open_shop("memories"))
 	spot(Vector2(210, 170), "Window", "Look outside", _window_view, 45)
@@ -445,7 +342,7 @@ func _new_outdoor(id: String) -> void:
 			_sign("BAKERY", Vector2(310, 705))
 			spot(Vector2(1300, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
 			spot(Vector2(310, 725), "Bakery window", "Browse", func(): _open_shop("bakery"), 60)
-			_exit_to(Vector2(760, 75), "street", Vector2(2200, 780), "up")
+			_exit_to(Vector2(760, 75), "street", Heights.ARRIVALS.shopping, "up")
 			_exit_to(Vector2(1470, 490), "community", Vector2(100, 650), "right")
 		"community":
 			paint(0, 12, 47, 20, "paver_a")
@@ -654,7 +551,7 @@ func _shop(store: bool) -> void:
 		if Clock.hour_f() >= 21.0 or Clock.hour_f() < 4.0:
 			var mika := _npc("mika", Vector2(512, 102), "down")
 			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
-		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1846, 360), "down"), 50)
+		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Heights.ARRIVALS.danbini, "down"), 50)
 	else:
 		prop("kitchen", Vector2(520, 100))
 		prop("desk", Vector2(510, 200))
@@ -668,7 +565,7 @@ func _shop(store: bool) -> void:
 		spot(Vector2(410, 118), "Shift board", "Help at café", func(): _open_shop("work_cafe"), 45)
 		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
 		spot(Vector2(330, 328), "Table seat", "Sit", func(): _sit_at(Vector2(330, 323)))
-		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1289, 360), "down"), 50)
+		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Heights.ARRIVALS.cafe, "down"), 50)
 
 func _park() -> void:
 	bounds = Rect2(0, 0, 1536, 960)
@@ -694,7 +591,7 @@ func _park() -> void:
 		prop("lamp", p)
 	prop("vending", Vector2(145, 585))
 	spot(Vector2(145, 599), "Vending machine", "Get a drink", _vend)
-	spot(Vector2(72, 490), "Sakura Heights", "Walk home", func(): go("street", Vector2(2440, 550), "left"), 55)
+	spot(Vector2(72, 490), "Sakura Heights", "Walk home", func(): go("street", Heights.ARRIVALS.park, "left"), 55)
 	spot(Vector2(1470, 490), "Ramen Street", "Walk east", func(): go("ramen", Vector2(70, 490), "right"), 65)
 	spot(Vector2(760, 880), "River Walk", "Follow the path", func(): go("river", Vector2(760, 100), "down"), 65)
 	spot(Vector2(220, 490), "Bus stop", "Timetable", func(): _open_shop("bus"), 42)
@@ -741,7 +638,7 @@ func _district(id: String) -> void:
 			prop("danbini", Vector2(1210, 380))
 			spot(Vector2(845, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
 			spot(Vector2(300, 560), "Bus shelter", "Timetable", func(): _open_shop("bus"), 60)
-			_exit_to(Vector2(1470, 490), "street", Vector2(100, 550), "right")
+			_exit_to(Vector2(1470, 490), "street", Heights.ARRIVALS.station, "right")
 		"ramen":
 			paint(0, 18, 47, 22, "asphalt")
 			prop("ren_ramen", Vector2(440, 380))
@@ -918,7 +815,7 @@ func _board(route: Dictionary) -> void:
 	journey_destination = route.to
 	journey_minutes = int(route.minutes)
 	player.busy = true
-	player.target = null
+	player.cancel_route()
 	prompt.hide()
 	touch_btn.hide()
 	# An optional moving-window view; skip immediately, no required artificial wait.
@@ -1019,7 +916,7 @@ func go(id: String, at: Vector2, face := "down") -> void:
 	_transit = true
 	track_wet_shoes = area in OUTDOOR and id not in OUTDOOR and Clock.raining()
 	pending_spot.clear()
-	player.target = null
+	player.cancel_route()
 	player.velocity = Vector2.ZERO
 	player.busy = true
 	prompt.hide()
@@ -1034,7 +931,7 @@ func go(id: String, at: Vector2, face := "down") -> void:
 	tw.parallel().tween_property(transition_caption, "modulate:a", 1.0, duration)
 	tw.tween_callback(func():
 		build(id, at, face)
-		Game.flags["w3q_x"] = at.x; Game.flags["w3q_y"] = at.y
+		Game.flags["w3q_x"] = player.position.x; Game.flags["w3q_y"] = player.position.y
 		if not Save.save(0): toast_msg("Could not autosave. Your session is still active."))
 	tw.tween_property(fade, "color:a", 0.0, duration)
 	tw.parallel().tween_property(transition_caption, "modulate:a", 0.0, duration)
@@ -1069,7 +966,7 @@ func _start_cinema(id: String, actor: Actor3Q = null) -> void:
 	cinema_actor = actor
 	cinema_clock_paused = Clock.paused
 	Clock.paused = true
-	player.target = null
+	player.cancel_route()
 	player.velocity = Vector2.ZERO
 	player.busy = true
 	if player.sitting: player.sit(false)
@@ -1187,7 +1084,7 @@ func _tree_line() -> void:
 	say([lines.get(Clock.season(), "")])
 
 func _sit_at(p: Vector2) -> void:
-	player.target = null
+	player.cancel_route()
 	player.global_position = p
 	player.spr.face("down")
 	player.sit(true)
@@ -1196,7 +1093,7 @@ func _sit_at(p: Vector2) -> void:
 func _sleep() -> void:
 	if _transit or journey_active: return
 	_transit = true
-	player.target = null
+	player.cancel_route()
 	player.velocity = Vector2.ZERO
 	player.busy = true
 	prompt.hide()
@@ -1356,17 +1253,29 @@ func _unhandled_input(e: InputEvent) -> void:
 				if player.global_position.distance_to(it.pos) < it.r: _use(it)
 				else:
 					pending_spot = it.duplicate()
-					player.target = it.pos + Vector2(0, 24)
+					navigate(it.pos, it.r)
 				get_viewport().set_input_as_handled()
 				return
 		if player.sitting: player.sit(false)
-		player.target = wp
+		navigate(wp)
 		get_viewport().set_input_as_handled()
+
+func navigate(goal: Vector2, reach := 0.0) -> void:
+	player.cancel_route()
+	if paths:
+		var waypoints := paths.route(player.position,goal,reach)
+		if waypoints.is_empty():
+			pending_spot.clear()
+			toast_msg("There’s no clear path there.")
+			return
+		player.follow(waypoints)
+	else:
+		player.target = goal + Vector2.DOWN * minf(reach,24)
 
 func _use(it: Dictionary) -> void:
 	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or shop_panel.visible: return
 	pending_spot.clear()
-	player.target = null
+	player.cancel_route()
 	it.fn.call()
 
 # ------------------------------------------------------------------------------------------ time of day
@@ -1688,7 +1597,7 @@ func _make_shop_panel() -> void:
 
 func _open_shop(mode: String) -> void:
 	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or player == null: return
-	player.target = null
+	player.cancel_route()
 	player.velocity = Vector2.ZERO
 	player.busy = true
 	pending_spot.clear()

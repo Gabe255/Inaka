@@ -14,8 +14,8 @@ func _ready() -> void:
 	Clock.paused = true
 	await get_tree().create_timer(0.6).timeout
 	check(w.area == "street", "street loads")
-	for entry in [["Room 102", 583], ["Café Komorebi", 1289], ["Dan-Bini", 1846]]:
-		w.player.position = Vector2(entry[1], 350)
+	for entry in [["Room 102", 583, 350], ["Café Komorebi", 1289, 254], ["Dan-Bini", 2072, 926]]:
+		w.player.position = Vector2(entry[1], entry[2])
 		w.player.spr.face("up")
 		await get_tree().physics_frame
 		await get_tree().process_frame
@@ -26,7 +26,7 @@ func _ready() -> void:
 	_use_label(w, "Room 102")
 	await get_tree().create_timer(0.75).timeout
 	check(w.area == "room102", "enter Room 102")
-	w.build("street", Vector2(1289,350), "up")
+	w.build("street", Vector2(1289,254), "up")
 	_use_label(w, "Café Komorebi")
 	await get_tree().create_timer(0.75).timeout
 	check(w.area == "cafe", "cafe enters during opening hours")
