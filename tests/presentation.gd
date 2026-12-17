@@ -25,6 +25,8 @@ func _ready() -> void:
 	add_child(w)
 	await get_tree().create_timer(0.8).timeout
 	check(w.cam.zoom.x == 1.75, "closer default")
+	check(w.controls.get_child(0).icon != null, "illustrated toolbar")
+	check(not w.zoom_controls.visible, "minimal mode hides zoom controls")
 	await capture("walk")
 	w.zoom_controls.get_child(1).pressed.emit()
 	check(w.cam.zoom.x == 2.0, "zoom button")

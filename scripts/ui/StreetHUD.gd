@@ -1,0 +1,178 @@
+extends Control
+const Porch = preload("res://scripts/ui/Porch.gd")
+const INK := Color("#47313b")
+const ICON := "res://assets/ui/pocket_"
+var clock := Label.new()
+var date := Label.new()
+var weather := TextureRect.new()
+var plaque := Panel.new()
+var actions := HBoxContainer.new()
+var zoom := HBoxContainer.new()
+var prompt := Label.new()
+var use: Button
+var stick := Vector2.ZERO
+var stick_id := -1
+var centre := Vector2(140,604)
+var radius := 88.0
+var touch := false
+var world: Node
+var points := {}
+var separation := 0.0
+var pinching := false
+var location := Label.new()
+var mode := "minimal"
+
+func _button(bar: Control, title: String, action: Callable, icon := "") -> Button:
+	var b := Button.new()
+	b.focus_mode = FOCUS_NONE
+	b.custom_minimum_size = Vector2(76,76)
+	b.tooltip_text = title
+	if icon != "":
+		b.icon = load(ICON + icon + ".png")
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.texture_filter = TEXTURE_FILTER_NEAREST
+	else:
+		b.text = title
+		b.add_theme_font_size_override("font_size",28)
+	for state in ["normal","hover","pressed"]:
+		var panel := Porch.surface(Porch.PAPER if state=="normal" else Porch.HONEY,INK,23)
+		panel.set_content_margin_all(6)
+		panel.set_border_width_all(3)
+		panel.shadow_color = Color("#5b384bc0")
+		b.add_theme_stylebox_override(state,panel)
+		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",INK)
+	bar.add_child(b)
+	b.pressed.connect(action)
+	return b
+
+func setup(w: Node) -> void:
+	world = w
+	size = Vector2(1344,756)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = TEXTURE_FILTER_NEAREST
+	var plate := Porch.surface(Porch.PAPER, INK, 22)
+	plate.set_border_width_all(3)
+	plate.shadow_color = Color("#633f4ca0")
+	plaque.add_theme_stylebox_override("panel",plate)
+	plaque.size = Vector2(258,84)
+	plaque.position = Vector2(20,18)
+	add_child(plaque)
+	plaque.add_child(weather)
+	weather.position = Vector2(7,7)
+	for label in [clock,date,location]:
+		label.mouse_filter = MOUSE_FILTER_IGNORE
+		label.add_theme_color_override("font_color",INK)
+		label.add_theme_font_size_override("font_size",28 if label==clock else 18)
+		plaque.add_child(label)
+	clock.position = Vector2(88,8)
+	date.position = Vector2(89,46)
+	location.position = Vector2(0,90)
+	location.add_theme_stylebox_override("normal",Porch.surface(Porch.PINE, INK))
+	location.add_theme_color_override("font_color",Porch.PAPER)
+	for bar in [actions,zoom]:
+		bar.add_theme_constant_override("separation",10)
+		add_child(bar)
+	actions.position = Vector2(988,18)
+	zoom.position = Vector2(1160,118)
+	_button(actions,"Camera",w._camera,"camera")
+	_button(actions,"Phone",w._open_shop.bind("phone"),"phone")
+	_button(actions,"Bag",w._open_shop.bind("bag"),"bag")
+	_button(actions,"Menu",w._open_shop.bind("pause"),"menu")
+	_button(zoom,"−",w._zoom.bind(-0.25))
+	_button(zoom,"+",w._zoom.bind(0.25))
+	prompt.add_theme_font_size_override("font_size",19)
+	prompt.add_theme_stylebox_override("normal",Porch.surface(Color("#263740f2"),Porch.HONEY,18))
+	prompt.add_theme_color_override("font_color",Porch.PAPER)
+	prompt.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(prompt)
+	prompt.hide()
+	use = _button(self,"A",_use)
+	use.custom_minimum_size = Vector2(106,106)
+	use.position = Vector2(1198,588)
+	use.hide()
+	radius *= clampf(float(Settings.get_v("touch_size",1.0)),0.72,1.35)
+	use.modulate.a = float(Settings.get_v("touch_opacity",0.8))
+	visibility_changed.connect(reset)
+
+func _use() -> void:
+	if world.focus: world._use(world.focus)
+
+func refresh() -> void:
+	clock.text = Clock.clock_text()
+	date.text = "%s %d   ·   Y%d" % [Clock.season(),Clock.day_of_season(),Clock.year()]
+	var kind := Clock.weather_now()
+	if kind == "light_rain": kind = "rain"
+	if kind == "clear" and (Clock.hour_i()<6 or Clock.hour_i()>=19): kind = "moon"
+	weather.texture = load(ICON + kind + ".png")
+	weather.tooltip_text = Clock.weather_now().capitalize()
+	location.text = world.Districts.title(world.area) + "   ·   ¥%d" % world.Commerce.wallet(Game.flags)
+
+func update_mode(outdoors: bool) -> void:
+	mode = Settings.get_v("hud_mode","minimal")
+	plaque.visible = mode != "ambient"
+	location.visible = mode == "full"
+	zoom.visible = outdoors and mode == "full"
+	for i in 3: actions.get_child(i).visible = mode != "ambient"
+	actions.position.x = 1246 if mode=="ambient" else 988
+	var active := Settings.device=="touch" or stick_id>=0
+	if touch != active:
+		touch = active
+		queue_redraw()
+	use.visible = touch and world.focus != null
+
+func reset() -> void:
+	stick_id = -1
+	stick = Vector2.ZERO
+	points.clear()
+	pinching = false
+	queue_redraw()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: reset()
+
+func _draw() -> void:
+	if not touch: return
+	var opacity := float(Settings.get_v("touch_opacity",0.8))
+	draw_circle(centre,radius,Color(0.10,0.16,0.2,0.38*opacity))
+	draw_arc(centre,radius,0,TAU,48,Color(1,0.94,0.78,0.7*opacity),4)
+	draw_circle(centre+stick*radius*0.67,radius*0.39,Color(1,0.91,0.69,opacity))
+
+# Track world taps on release so a second finger can turn a tap into a pinch.
+# UI events are left to Godot; only take a finger after an unhandled press.
+func start_touch(e: InputEventScreenTouch) -> void:
+	if e.position.distance_to(centre)<radius*1.35 and stick_id<0:
+		stick_id = e.index
+		stick = ((e.position-centre)/radius).limit_length()
+		world.player.cancel_route()
+		world.pending_spot.clear()
+		queue_redraw()
+	else:
+		points[e.index] = e.position
+		if points.size()==2:
+			pinching = true
+			separation = points.values()[0].distance_to(points.values()[1])
+	get_viewport().set_input_as_handled()
+
+func _input(e: InputEvent) -> void:
+	if not visible or not (e is InputEventScreenTouch or e is InputEventScreenDrag): return
+	if e.index == stick_id:
+		if e is InputEventScreenDrag:
+			stick = ((e.position-centre)/radius).limit_length()
+		elif not e.pressed:
+			stick_id = -1
+			stick = Vector2.ZERO
+		queue_redraw()
+	elif points.has(e.index):
+		if e is InputEventScreenDrag and pinching and points.size()==2:
+			points[e.index] = e.position
+			var gap: float = points.values()[0].distance_to(points.values()[1])
+			if absf(gap-separation)>45 and world.area in world.OUTDOOR:
+				world._zoom(0.25 if gap>separation else -0.25)
+				separation = gap
+		elif e is InputEventScreenTouch and not e.pressed:
+			var tapped: bool = not e.canceled and not pinching and points[e.index].distance_to(e.position)<26
+			points.erase(e.index)
+			if points.is_empty(): pinching = false
+			if tapped: world._tap(e.position)
+	else: return
+	get_viewport().set_input_as_handled()

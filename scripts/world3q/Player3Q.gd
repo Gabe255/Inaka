@@ -2,6 +2,7 @@
 class_name Player3Q
 extends Actor3Q
 
+var analog := Vector2.ZERO
 var route: Array[Vector2] = []
 
 func cancel_route() -> void:
@@ -14,6 +15,7 @@ func follow(points: PackedVector2Array) -> void:
 
 func _physics_process(delta: float) -> void:
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if v.length() < analog.length(): v = analog
 	if v.length() > 0.1:
 		cancel_route()
 		if sitting:

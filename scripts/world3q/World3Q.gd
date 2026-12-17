@@ -27,15 +27,15 @@ var interactables: Array = []      # {pos, label, verb, fn, r}
 var occluders: Array = []          # Sprite2D
 var npcs: Array = []
 var hud: CanvasLayer
-var clock_lbl: Label
+var overlay := preload("res://scripts/ui/StreetHUD.gd").new()
 var prompt: Label
 const Porch = preload("res://scripts/ui/Porch.gd")
 const Conversation = preload("res://scripts/ui/Conversation.gd")
 const SmallTalk = preload("res://scripts/world3q/SmallTalk.gd")
 var dialog: Conversation
 var dialogue_paused := false
-var controls := HBoxContainer.new()
-var zoom_controls := HBoxContainer.new()
+var controls := overlay.actions
+var zoom_controls := overlay.zoom
 var dialog_lines: Array = []
 var toast: Label
 var fade: ColorRect
@@ -158,6 +158,12 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.zoom = Vector2.ONE * clampf(float(Settings.get_v("zoom", 1.75)), 1.0, 2.5)
 	if id in OUTDOOR:
 		cam.position.y = -50
+		cam.drag_horizontal_enabled = true
+		cam.drag_vertical_enabled = true
+		cam.drag_left_margin = 0.045
+		cam.drag_right_margin = 0.045
+		cam.drag_top_margin = 0.045
+		cam.drag_bottom_margin = 0.045
 		player.add_child(cam)
 	else:
 		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
@@ -1150,9 +1156,13 @@ func _process(delta: float) -> void:
 					n.target = pts[i]
 		for it in interactables:
 			if it.has("actor"): it.pos = it.actor.global_position
-	controls.visible = not (_transit or journey_active or dialog.visible or shop_panel.visible or not cinema_id.is_empty())
-	clock_lbl.visible = controls.visible
-	zoom_controls.visible = controls.visible and area in OUTDOOR
+	overlay.visible = not (_transit or journey_active or dialog.visible or shop_panel.visible or not cinema_id.is_empty())
+	if overlay.visible:
+		overlay.update_mode(area in OUTDOOR)
+	player.analog = overlay.stick if overlay.visible else Vector2.ZERO
+	if area in OUTDOOR and cinema_id.is_empty() and not Settings.get_v("reduced_motion",false):
+		var lead := player.velocity.limit_length(118) * 0.19
+		cam.position = cam.position.lerp(Vector2(0,-50)+lead,1.0-exp(-4*delta))
 	if _transit or journey_active or not cinema_id.is_empty(): return
 	if shop_panel.visible: return
 	if not dialog.visible: _sync_people()
@@ -1186,16 +1196,17 @@ func _process(delta: float) -> void:
 			if d.length() < it.r and dist < best:
 				best = dist; focus = it
 	if focus:
-		prompt.text = "%s  %s · %s" % [_key("interact"), focus.verb, focus.label]
+		prompt.text = "%s   %s" % [_key("interact"), focus.verb]
+		if focus.verb in ["Enter","Talk","Walk south","Look","Read"]: prompt.text += "  ·  " + focus.label
 		prompt.visible = true
 		var sp: Vector2 = get_viewport().get_canvas_transform() * (player.global_position + Vector2(0, -94 - 46 / cam.zoom.y))
 		prompt.reset_size()
 		prompt.position = Vector2(clampf(sp.x - prompt.size.x / 2, 12, 1332 - prompt.size.x), maxf(80, sp.y))
 	else:
 		prompt.visible = false
-	touch_btn.visible = Settings.device == "touch" and (focus != null or (dialog.visible and not dialog.choices.visible))
-	if area in OUTDOOR and controls.visible and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
-	if area in OUTDOOR and controls.visible and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
+
+	if area in OUTDOOR and overlay.visible and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
+	if area in OUTDOOR and overlay.visible and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
 
 func _zoom(d: float) -> void:
 	var z := clampf(cam.zoom.x + d, 1.0, 2.5)
@@ -1210,6 +1221,7 @@ func _key(action: String) -> String:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _transit or player == null: return
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION: return
 	if not cinema_id.is_empty():
 		if e.is_action_pressed("cancel"):
 			_finish_cinema()
@@ -1253,21 +1265,32 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif area in OUTDOOR and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_zoom(0.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -0.25)
-	elif (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
-		var wp: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
-		pending_spot.clear()
-		if player.sitting: player.sit(false)
-		for it in interactables:   # tapping a thing walks to it and uses it when close
-			if wp.distance_to(it.pos + Vector2(0, -40)) < 50:
-				if player.global_position.distance_to(it.pos) < it.r: _use(it)
-				else:
-					pending_spot = it.duplicate()
-					navigate(it.pos, it.r)
-				get_viewport().set_input_as_handled()
-				return
-		if player.sitting: player.sit(false)
-		navigate(wp)
+	elif e is InputEventScreenTouch and e.pressed:
+		overlay.start_touch(e)
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
+		_tap(e.position)
 		get_viewport().set_input_as_handled()
+
+func _tap(screen: Vector2) -> void:
+	if not overlay.visible or _transit or shop_panel.visible or dialog.visible or not cinema_id.is_empty(): return
+	var wp: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * screen
+	pending_spot.clear()
+	if player.sitting: player.sit(false)
+	var best := 52.0
+	var chosen := {}
+	for it in interactables:
+		var d := wp.distance_to(it.pos + Vector2(0,-36))
+		if d < best:
+			best = d
+			chosen = it
+	if chosen.is_empty(): navigate(wp)
+	elif player.global_position.distance_to(chosen.pos) < chosen.r: _use(chosen)
+	else:
+		pending_spot = chosen.duplicate()
+		navigate(chosen.pos, chosen.r)
+
+func _camera() -> void:
+	_open_shop("photos")
 
 func navigate(goal: Vector2, reach := 0.0) -> void:
 	player.cancel_route()
@@ -1325,44 +1348,18 @@ func _update_time() -> void:
 	if rain: rain.emitting = wet
 	_update_ambience()
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)
-	clock_lbl.text = "%s · %s   %s   %s" % [Districts.title(area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
+	overlay.refresh()
 
 # ------------------------------------------------------------------------------------------ HUD
-func _hud_button(bar: HBoxContainer, caption: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = caption
-	button.custom_minimum_size = Vector2(60 if bar == zoom_controls else 108, 56)
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(action)
-	bar.add_child(button)
-	return button
-
 func _hud() -> void:
-	hud = CanvasLayer.new(); hud.layer = 10; add_child(hud)
-	clock_lbl = Label.new()
-	clock_lbl.position = Vector2(18, 12)
-	clock_lbl.add_theme_font_size_override("font_size", 20)
-	clock_lbl.add_theme_stylebox_override("normal", Porch.surface(Porch.PINE, Porch.HONEY))
-	clock_lbl.add_theme_color_override("font_color", Porch.PAPER)
-	hud.add_child(clock_lbl)
-	controls.position = Vector2(985, 12)
-	zoom_controls.position = Vector2(1198, 680)
-	for bar in [controls, zoom_controls]:
-		bar.theme = Porch.theme(21)
-		bar.add_theme_constant_override("separation", 8)
-		hud.add_child(bar)
-	_hud_button(controls, "Phone", _open_shop.bind("phone"))
-	wallet_btn = _hud_button(controls, "Bag", _open_shop.bind("bag"))
-	_hud_button(controls, "Menu", _open_shop.bind("pause"))
-	_hud_button(zoom_controls, "−", _zoom.bind(-0.25))
-	_hud_button(zoom_controls, "+", _zoom.bind(0.25))
-	_refresh_wallet()
-	prompt = Label.new()
-	prompt.add_theme_font_size_override("font_size", 17)
-	var ps := StyleBoxFlat.new(); ps.bg_color = Color(0.1, 0.09, 0.18, 0.85); ps.set_corner_radius_all(8); ps.content_margin_left = 10; ps.content_margin_right = 10; ps.content_margin_top = 4; ps.content_margin_bottom = 4
-	prompt.add_theme_stylebox_override("normal", ps)
-	prompt.visible = false
-	hud.add_child(prompt)
+	hud = CanvasLayer.new()
+	hud.layer = 10
+	add_child(hud)
+	hud.add_child(overlay)
+	overlay.setup(self)
+	wallet_btn = controls.get_child(2)
+	touch_btn = overlay.use
+	prompt = overlay.prompt
 	dialog = Conversation.new()
 	dialog.replied.connect(_reply_to_fumi)
 	dialog.visible = false
@@ -1371,15 +1368,6 @@ func _hud() -> void:
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; toast.add_theme_font_size_override("font_size", 18)
 	toast.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2)); toast.add_theme_constant_override("outline_size", 6)
 	toast.modulate.a = 0; hud.add_child(toast)
-	touch_btn = Button.new(); touch_btn.text = "A"; touch_btn.add_theme_font_size_override("font_size", 34)
-	touch_btn.position = Vector2(1210, 560); touch_btn.custom_minimum_size = Vector2(96, 96); touch_btn.focus_mode = Control.FOCUS_NONE
-	touch_btn.modulate.a = float(Settings.get_v("touch_opacity", 0.8))
-	touch_btn.pressed.connect(func():
-		if dialog.visible: _next_line()
-		elif focus: _use(focus))
-	touch_btn.visible = false
-	touch_btn.theme = controls.theme
-	hud.add_child(touch_btn)
 	_make_shop_panel()
 	fade = ColorRect.new(); fade.color = Color(0.06, 0.05, 0.12, 1.0); fade.size = Vector2(1344, 756); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(fade)
@@ -1594,7 +1582,8 @@ func _wardrobe() -> void:
 
 func _refresh_wallet() -> void:
 	if wallet_btn:
-		wallet_btn.tooltip_text = "¥%d" % Commerce.wallet(Game.flags)
+		wallet_btn.tooltip_text = "Bag   ·   ¥%d" % Commerce.wallet(Game.flags)
+		overlay.refresh()
 
 func _make_shop_panel() -> void:
 	shop_panel = PanelContainer.new()
@@ -1640,7 +1629,13 @@ func _pause_menu() -> void:
 	var help := Label.new()
 	help.text = "Walk with WASD, the stick or a tap. Use E or A to interact.\nZoom outdoors with + / − or click the right / left stick."
 	shop_content.add_child(help)
-	for caption in ["Resume", "Day length", "Motion", "Save", "Save and return to title"]:
+	if area in OUTDOOR:
+		var row := HBoxContainer.new()
+		shop_content.add_child(row)
+		for step in [-0.25,0.25]:
+			var adjust := _menu_button(row, "Zoom out" if step < 0 else "Zoom in", _zoom.bind(step))
+			adjust.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for caption in ["Resume", "HUD", "Day length", "Motion", "Save", "Save and return to title"]:
 		var button := Button.new()
 		button.text = caption
 		button.custom_minimum_size.y = 58
@@ -1649,6 +1644,13 @@ func _pause_menu() -> void:
 			"Resume":
 				button.pressed.connect(_close_shop)
 				button.grab_focus()
+			"HUD":
+				button.text = "HUD   ·   " + str(Settings.get_v("hud_mode")).capitalize()
+				button.pressed.connect(func():
+					var modes := ["minimal","full","ambient"]
+					var next: String = modes[(modes.find(Settings.get_v("hud_mode"))+1)%3]
+					Settings.set_v("hud_mode",next)
+					button.text = "HUD   ·   " + next.capitalize())
 			"Day length":
 				button.text = "Day length   ·   " + ("Relaxed" if Clock.hour_seconds >= 90 else "Normal")
 				button.pressed.connect(func():
@@ -1660,6 +1662,7 @@ func _pause_menu() -> void:
 					var reduced := not bool(Settings.get_v("reduced_motion"))
 					Settings.set_v("reduced_motion", reduced)
 					cam.position_smoothing_enabled = area in OUTDOOR and not reduced
+					if reduced and area in OUTDOOR: cam.position = Vector2(0,-50)
 					button.text = "Reduced motion   ·   " + ("On" if reduced else "Off"))
 			"Save":
 				button.pressed.connect(func():

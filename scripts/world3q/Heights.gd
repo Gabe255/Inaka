@@ -131,7 +131,7 @@ func _surfaces() -> void:
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = load("res://assets/world3q/lane_tiles.png")
 	atlas.texture_region_size = Vector2i(32,32)
-	for y in 6:
+	for y in atlas.get_atlas_grid_size().y:
 		for x in 8: atlas.create_tile(Vector2i(x,y))
 	w.ground.tile_set.add_source(atlas,1)
 	var families := ["grass","paver_a","paver_b","asphalt","gravel","grass_flowers"]

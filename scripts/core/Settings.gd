@@ -77,6 +77,7 @@ func rebind(action: String, ev: InputEvent) -> void:
 
 func _input(e: InputEvent) -> void:
 	var k := ""
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION: return
 	if e is InputEventKey or e is InputEventMouseButton:
 		k = "kb"
 	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4):

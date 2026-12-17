@@ -12,6 +12,10 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	Clock.paused = true
 	check(w.bounds.size == Vector2(3840,2560), "expanded district")
+	var valid := true
+	for cell in w.ground.get_used_cells():
+		if w.ground.get_cell_tile_data(cell) == null: valid = false
+	check(valid, "all painted tiles exist")
 	check(w.get("paths") != null, "navigation grid")
 	if w.get("paths") != null:
 		for it in w.interactables:
