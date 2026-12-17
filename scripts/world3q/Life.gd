@@ -31,7 +31,7 @@ static func hobby(flags: Dictionary, id: String, day: int) -> String:
 		count[id] = int(count.get(id, 0)) + 1
 		flags["hobby_days"] = state
 		flags["hobby_count"] = count
-	return {"plant":"You water the plant and straighten a little leaf.","picnic":"A quiet picnic under the trees. Nothing else needs doing.","cat":"The cat blinks slowly and settles beside you.","shell":"A small shell joins your seaside collection."}.get(id,"A quiet moment.")
+	return {"plant":"You water the plant and straighten a little leaf.","picnic":"A quiet picnic under the trees. Nothing else needs doing.","cat":"The cat blinks slowly and settles beside you.","shell":"A small shell joins your seaside collection.","wish":"You make a quiet wish for the days ahead.","fortune":"The note reminds you that small steps count.","history":"You read about the first railway through the neighborhood.","reading":"A few pages of a quiet story.","art":"You find inspiration in an old watercolor."}.get(id,"A quiet moment.")
 static func record_activity(flags: Dictionary, id: String, score: int) -> void:
 	var stats: Dictionary = flags.get("activity_best", {})
 	stats[id] = maxi(int(stats.get(id, 0)), score)

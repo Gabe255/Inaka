@@ -1,5 +1,5 @@
 extends RefCounted
-const NAMES := {"street":"Sakura Heights","room102":"Room 102","cafe":"Café Komorebi","danbini":"Dan-Bini","park":"Hoshino Park","station":"Minami Station","ramen":"Ramen Street","neon":"Neon District","river":"River Walk","coast":"Seaside Town","country":"Hoshino Countryside"}
+const NAMES := {"street":"Sakura Heights","room102":"Room 102","cafe":"Café Komorebi","danbini":"Dan-Bini","park":"Hoshino Park","station":"Minami Station","ramen":"Ramen Street","neon":"Neon District","river":"River Walk","coast":"Seaside Town","country":"Hoshino Countryside","shopping":"Shopping Lane","community":"Community District","shrine":"Hilltop Shrine","ramen_inside":"Ren’s Ramen","arcade_inside":"Neon Arcade","furniture":"Mori Home Goods","library":"Hoshino Library"}
 const JOBS := {
 	"work_cafe":{"label":"Help clean tables","minutes":60,"pay":420,"opens":8,"closes":20},
 	"work_store":{"label":"Restock shelves","minutes":60,"pay":380,"opens":0,"closes":24},

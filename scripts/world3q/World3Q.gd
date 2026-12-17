@@ -41,8 +41,8 @@ var wallet_btn: Button
 var shop_mode := ""
 var shop_was_paused := false
 const Districts = preload("res://scripts/world3q/Districts.gd")
-const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country"]
-const OUTDOOR := ["street", "park", "station", "ramen", "neon", "river", "coast", "country"]
+const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine", "ramen_inside", "arcade_inside", "furniture", "library"]
+const OUTDOOR := ["street", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine"]
 var journey_active := false
 var journey_clock_paused := false
 var journey_destination := ""
@@ -57,6 +57,8 @@ var transition_caption: Label
 var atmospheric_fx: Node2D
 var track_wet_shoes := false
 const Life = preload("res://scripts/world3q/Life.gd")
+const Home = preload("res://scripts/world3q/Home.gd")
+var home_decor: Array[Sprite2D] = []
 var activity_kind := ""
 var activity_round := 0
 var activity_score := 0
@@ -88,7 +90,7 @@ func _clear() -> void:
 		if c != hud and c != ambience and c != rain_audio and c != effect_audio:
 			remove_child(c)
 			c.queue_free()
-	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear()
+	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear(); home_decor.clear()
 	rain = null
 
 func build(id: String, at: Vector2, face := "down") -> void:
@@ -113,6 +115,8 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		"cafe": _shop(false)
 		"danbini": _shop(true)
 		"park": _park()
+		"ramen_inside", "arcade_inside", "furniture", "library": _new_interior(id)
+		"shopping", "community", "shrine": _new_outdoor(id)
 		_: _district(id)
 	var look := CharacterAppearance.from_dict(Game.appearance) if not Game.appearance.is_empty() else CharacterPresets.make("player_f" if Game.look == "girl" else "player_m")
 	player = Player3Q.new()
@@ -299,6 +303,7 @@ func _street() -> void:
 	spot(Vector2(1289, 326), "Café Komorebi", "Enter", func(): _enter_cafe())
 	spot(Vector2(1846, 326), "Dan-Bini", "Enter", func(): go("danbini", Vector2(336, 440), "up"))
 	spot(Vector2(70, 550), "Minami Station", "Walk to station", func(): go("station", Vector2(1470, 490), "left"), 65)
+	spot(Vector2(2200, 760), "Shopping Lane", "Walk south", func(): go("shopping", Vector2(760, 100), "down"), 65)
 	spot(Vector2(2490, 550), "Hoshino Park", "Walk to park", func(): go("park", Vector2(72, 490), "right"), 65)
 	spot(Vector2(980, 760), "Cherry tree", "Look", _tree_line)
 	spot(Vector2(1380, 748), "Bench", "Sit", func(): _sit_at(Vector2(1380, 740)))
@@ -351,7 +356,7 @@ func _room() -> void:
 	var bl := Sprite2D.new(); bl.texture = load(ART + "room102_back_lit.png"); bl.centered = false
 	bl.position = back.position; lights_root.add_child(bl)
 	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; add_child(dark)
-	decal("rug", Vector2(232, 330), -12)
+	_draw_home_decor()
 	prop("kitchen", Vector2(78, 196))
 	prop("bookshelf", Vector2(318, 176))
 	prop("desk", Vector2(398, 196))
@@ -368,12 +373,196 @@ func _room() -> void:
 	spot(Vector2(112, 235), "Kitchen counter", "Cook", func(): _start_activity("cook"), 45)
 	spot(Vector2(260, 190), "Record player", "Music", func(): _open_shop("music"), 40)
 	spot(Vector2(425, 270), "Wardrobe", "Change outfit", _wardrobe, 45)
+	spot(Vector2(185, 260), "Apartment", "Decorate", func(): _open_shop("decorate"), 45)
 	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
 
 
 # ------------------------------------------------------------------------------------------ neighborhood expansion
+
+# Additional areas use reusable original art until environment-specific tiles arrive.
+func _area_border(w: int, h: int) -> void:
+	wall(Rect2(-32, 0, 32, h))
+	wall(Rect2(w, 0, 32, h))
+	wall(Rect2(0, -32, w, 32))
+	wall(Rect2(0, h, w, 32))
+
+func _new_outdoor(id: String) -> void:
+	bounds = Rect2(0, 0, 1536, 960)
+	paint(0, 0, 47, 29, "grass" if id == "shrine" else "gravel")
+	_area_border(1536, 960)
+	match id:
+		"shopping":
+			paint(20, 0, 27, 29, "paver_a")
+			paint(0, 12, 47, 18, "paver_b")
+			paint(0, 24, 47, 27, "asphalt")
+			prop("house", Vector2(300, 320))
+			prop("danbini", Vector2(1200, 320))
+			prop("cafe", Vector2(310, 690))
+			_sign("MORI HOME GOODS", Vector2(1200, 335))
+			_sign("BAKERY", Vector2(310, 705))
+			spot(Vector2(1200, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
+			spot(Vector2(310, 725), "Bakery window", "Browse", func(): _open_shop("bakery"), 60)
+			_exit_to(Vector2(760, 75), "street", Vector2(2200, 720), "up")
+			_exit_to(Vector2(1470, 490), "community", Vector2(100, 650), "right")
+		"community":
+			paint(0, 12, 47, 20, "paver_a")
+			paint(21, 0, 26, 29, "paver_b")
+			paint(4, 21, 17, 27, "grass_flowers")
+			prop("apartment", Vector2(740, 335))
+			prop("tree_sakura", Vector2(240, 710))
+			prop("tree_sakura", Vector2(1250, 710))
+			_sign("HOSHINO LIBRARY", Vector2(740, 350))
+			spot(Vector2(740, 370), "Library", "Enter", func(): go("library", Vector2(336, 440), "up"), 65)
+			spot(Vector2(1180, 560), "Community noticeboard", "Read", func(): say(["Art circle: everyone welcome. No experience needed.","A weekend neighborhood cleanup, with tea afterward."]), 55)
+			_exit_to(Vector2(70, 490), "neon", Vector2(1420, 490), "left")
+			_exit_to(Vector2(70, 650), "shopping", Vector2(1420, 490), "left")
+		"shrine":
+			paint(20, 3, 27, 29, "paver_a")
+			paint(12, 8, 35, 14, "gravel")
+			prop("house", Vector2(768, 375))
+			_sign("HILLTOP SHRINE", Vector2(768, 390))
+			for p in [Vector2(250, 260), Vector2(1270, 260), Vector2(380, 760), Vector2(1150, 760)]:
+				prop("tree_sakura", p)
+			spot(Vector2(768, 420), "Shrine", "Quiet wish", func(): _hobby("wish"), 65)
+			spot(Vector2(1020, 500), "Fortune notes", "Read", func(): _hobby("fortune"), 55)
+			_exit_to(Vector2(760, 880), "park", Vector2(1380, 140), "down")
+	for p in [Vector2(550, 540), Vector2(1050, 540)]:
+		prop("bench", p)
+		_park_seat(p)
+	_make_rain()
+
+func _enter_ramen() -> void:
+	if Clock.hour_f() < 11 or Clock.hour_f() >= 22:
+		say(["The ramen shop opens at 11 AM and closes at 10 PM."])
+		return
+	go("ramen_inside", Vector2(336, 440), "up")
+
+func _new_interior(id: String) -> void:
+	bounds = Rect2(-24, -24, 720, 520)
+	paint(0, 0, 20, 14, "kitchen_tile" if id == "ramen_inside" else "wood_a")
+	paint(9, 14, 11, 14, "doorstep")
+	_area_border(672, 480)
+	wall(Rect2(0, 0, 672, 40))
+	var bg := ColorRect.new()
+	bg.color = Color("#282433")
+	bg.position = Vector2(-800, -800)
+	bg.size = Vector2(2300, 2100)
+	bg.z_index = -40
+	add_child(bg)
+	for x in [128, 384, 640]: prop("low_wall", Vector2(x, 34))
+	prop("plant", Vector2(42, 82))
+	prop("plant", Vector2(630, 82))
+	match id:
+		"ramen_inside":
+			prop("kitchen", Vector2(510, 125))
+			prop("desk", Vector2(510, 225))
+			for p in [Vector2(135, 210), Vector2(300, 290)]:
+				prop("kotatsu", p)
+				prop("bench", p + Vector2(0, 62))
+				_park_seat(p + Vector2(0, 62))
+			spot(Vector2(510, 249), "Ramen counter", "Order", func(): _open_shop("ramen"), 55)
+			spot(Vector2(410, 142), "Shift board", "Help with orders", func(): _open_shop("work_ramen"), 50)
+			_exit_to(Vector2(336, 456), "ramen", Vector2(440, 440), "down")
+		"arcade_inside":
+			paint(0, 2, 20, 12, "tatami")
+			for x in [135, 270, 405, 540]: prop("vending", Vector2(x, 140))
+			prop("desk", Vector2(530, 310))
+			spot(Vector2(135, 158), "Lost Signal", "Play", func(): _start_activity("arcade"), 55)
+			spot(Vector2(270, 158), "ECLIPSE display", "Inspect", func(): _hidden("arcade"), 55)
+			spot(Vector2(405, 158), "Music cabinet", "Play", func(): _start_activity("music"), 55)
+			spot(Vector2(540, 158), "Vending", "Buy drink", _vend, 55)
+			_exit_to(Vector2(336, 456), "neon", Vector2(360, 450), "down")
+		"furniture":
+			prop("bed", Vector2(150, 180))
+			prop("bookshelf", Vector2(325, 155))
+			prop("desk", Vector2(530, 170))
+			decal("rug", Vector2(170, 315), -12)
+			prop("plant", Vector2(350, 300))
+			spot(Vector2(530, 195), "Furniture counter", "Browse", func(): _open_shop("furniture_shop"), 65)
+			spot(Vector2(170, 345), "Rugs", "Browse", func(): _open_shop("furniture_shop"), 55)
+			_exit_to(Vector2(336, 456), "shopping", Vector2(1200, 390), "down")
+		"library":
+			for x in [130, 300, 470]: prop("bookshelf", Vector2(x, 145))
+			prop("desk", Vector2(540, 310))
+			for p in [Vector2(160, 340), Vector2(310, 340)]:
+				prop("bench", p)
+				_park_seat(p)
+			spot(Vector2(130, 166), "Local history", "Read", func(): _hobby("history"), 55)
+			spot(Vector2(300, 166), "Fiction shelf", "Read", func(): _hobby("reading"), 55)
+			spot(Vector2(470, 166), "Art books", "Read", func(): _hobby("art"), 55)
+			_exit_to(Vector2(336, 456), "community", Vector2(740, 405), "down")
+
+func _draw_home_decor() -> void:
+	for sprite in home_decor:
+		if is_instance_valid(sprite): sprite.queue_free()
+	home_decor.clear()
+	for slot in Home.SLOTS:
+		var id := Home.equipped(Game.flags, slot)
+		if id.is_empty(): continue
+		var item: Dictionary = Home.ITEMS[id]
+		var sprite := Sprite2D.new()
+		sprite.texture = load(ART + item.art + ".png")
+		sprite.position = Home.SLOTS[slot]
+		sprite.scale = Vector2.ONE * float(item.scale)
+		sprite.modulate = Color(item.tint)
+		sprite.z_index = -12 if slot == "rug" else 2
+		if slot == "rug": add_child(sprite)
+		else: ysort.add_child(sprite)
+		home_decor.append(sprite)
+
+func _render_home_menu(message: String) -> void:
+	var heading := Label.new()
+	heading.text = ("Room 102 · Decorate" if shop_mode == "decorate" else "Mori Home Goods") + "  ·  ¥%d" % Commerce.wallet(Game.flags)
+	heading.add_theme_font_size_override("font_size", 25)
+	shop_content.add_child(heading)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	shop_content.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	_life_label(rows, message if not message.is_empty() else "Choose a piece. Owned items can be swapped anytime at home.")
+	var first: Button = null
+	for id in Home.ITEMS:
+		var item: Dictionary = Home.ITEMS[id]
+		var button: Button
+		if shop_mode == "furniture_shop":
+			button = _menu_button(rows, item.label + (" · Owned" if Home.owns(Game.flags,id) else " · ¥%d" % item.price), _purchase_decor.bind(id))
+			button.disabled = Home.owns(Game.flags,id) or Commerce.wallet(Game.flags) < int(item.price)
+		elif Home.owns(Game.flags,id):
+			button = _menu_button(rows, item.label + (" · Placed" if Home.equipped(Game.flags,item.slot) == id else " · Place"), _equip_decor.bind(id))
+		else: continue
+		if first == null and not button.disabled: first = button
+	if shop_mode == "decorate":
+		_menu_button(rows, "Clear shelf decoration", _clear_shelf)
+	var close := _menu_button(shop_content, "Close", _close_shop)
+	shop_panel.reset_size()
+	if first: first.grab_focus()
+	else: close.grab_focus()
+
+func _purchase_decor(id: String) -> void:
+	if shop_mode != "furniture_shop": return
+	var message := Home.buy(Game.flags,id)
+	_refresh_wallet()
+	_render_shop(message + _commerce_save_note())
+
+func _equip_decor(id: String) -> void:
+	if area != "room102" or shop_mode != "decorate": return
+	if Home.equip(Game.flags,id):
+		_draw_home_decor()
+		_render_shop("Placed." + _commerce_save_note())
+
+func _clear_shelf() -> void:
+	if area != "room102": return
+	Home.clear_slot(Game.flags,"shelf")
+	_draw_home_decor()
+	_render_shop("Shelf cleared." + _commerce_save_note())
+
+
 func _enter_cafe() -> void:
 	if Clock.hour_f() < 8.0 or Clock.hour_f() >= 20.0:
 		say(["The café is closed. Open 8 AM–8 PM."])
@@ -466,6 +655,7 @@ func _park() -> void:
 	spot(Vector2(520, 720), "Picnic lawn", "Have a picnic", func(): _hobby("picnic"), 50)
 	spot(Vector2(1370, 620), "Friendly cat", "Say hello", func(): _hobby("cat"), 45)
 	spot(Vector2(760, 105), "Park overlook", "Look", func(): _hidden("overlook"))
+	spot(Vector2(1410, 100), "Hilltop Shrine", "Follow steps", func(): go("shrine", Vector2(760, 840), "up"), 65)
 	if Clock.hour_f() < 11.0 or Clock.hour_f() >= 22.0:
 		var ren := _npc("ren", Vector2(870, 650), "left")
 		spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
@@ -511,7 +701,7 @@ func _district(id: String) -> void:
 			_sign("REN'S RAMEN", Vector2(440, 390))
 			prop("vending", Vector2(650, 420))
 			prop("aframe", Vector2(520, 445))
-			spot(Vector2(440, 410), "Ramen counter", "Order", func(): _open_shop("ramen"), 60)
+			spot(Vector2(440, 410), "Ren’s ramen", "Enter", func(): _enter_ramen(), 60)
 			if Clock.hour_f() >= 11.0 and Clock.hour_f() < 22.0:
 				var ren := _npc("ren", Vector2(560, 405), "down")
 				spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 50)
@@ -525,11 +715,12 @@ func _district(id: String) -> void:
 			prop("house", Vector2(1250, 380))
 			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
 			_sign("RECORDS & BOOKS", Vector2(800, 392))
-			spot(Vector2(360, 415), "Arcade window", "Look", func(): _hidden("arcade"), 60)
-			spot(Vector2(500, 425), "Lost Signal cabinet", "Play free game", func(): _start_activity("arcade"), 45)
+			spot(Vector2(360, 415), "Arcade", "Enter", func(): go("arcade_inside", Vector2(336, 440), "up"), 60)
+			spot(Vector2(510, 425), "Arcade display", "Look", func(): _hidden("arcade"), 45)
 			spot(Vector2(1250, 410), "Karaoke lounge", "Practice melody", func(): _start_activity("music"), 60)
 			spot(Vector2(800, 415), "Record shop", "Browse window", func(): say(["A sleeve with a hand-drawn moon. Someone recommends it in a little handwritten note."]), 60)
 			_exit_to(Vector2(70, 490), "ramen", Vector2(1420, 490), "left")
+			_exit_to(Vector2(1470, 490), "community", Vector2(100, 490), "right")
 		"river", "coast":
 			var water := ColorRect.new()
 			water.color = Color("#446e84") if id == "river" else Color("#507f97")
@@ -614,7 +805,7 @@ func _render_neighborhood_menu(message: String) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rows.add_child(l)
 		var note := Label.new()
-		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk\nTrain: Station ↔ Coast / Countryside"
+		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk / Shrine\nSakura Heights — Shopping Lane — Community — Neon\nTrain: Station ↔ Coast / Countryside"
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rows.add_child(note)
 		first = _menu_button(rows, "Memory Lane", func(): _open_shop("memories"))
@@ -1363,6 +1554,9 @@ func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	if shop_mode in ["decorate", "furniture_shop"]:
+		_render_home_menu(message)
+		return
 	if shop_mode in Life.MENUS:
 		_render_life_menu(message)
 		return
