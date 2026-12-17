@@ -3,6 +3,9 @@ extends RefCounted
 const STARTING_YEN := 2500
 const STACK_LIMIT := 99
 const ITEMS := {
+	"ramen": {"name":"Shoyu ramen","price":650},
+	"miso_ramen": {"name":"Miso ramen","price":700},
+	"gyoza": {"name":"Gyoza","price":320},
 	"coffee": {"name": "Canned coffee", "price": 120},
 	"tea": {"name": "Barley tea", "price": 120},
 	"soda": {"name": "Peach soda", "price": 140},
@@ -17,10 +20,11 @@ const ITEMS := {
 	"sakura": {"name": "Sakura pastry", "price": 240},
 }
 static func title(mode: String) -> String:
-	return {"bag": "My bag", "cafe": "Café Komorebi", "store": "Dan-Bini", "snacks": "Snack shelf", "drinks": "Drink shelf", "vending": "Vending machine"}.get(mode, "Shop")
+	return {"ramen":"Ren’s ramen", "bag": "My bag", "cafe": "Café Komorebi", "store": "Dan-Bini", "snacks": "Snack shelf", "drinks": "Drink shelf", "vending": "Vending machine"}.get(mode, "Shop")
 
 static func stock(mode: String, season: String, hour: float) -> Array:
 	match mode:
+		"ramen": return ["ramen", "miso_ramen", "gyoza"]
 		"cafe": return ["drip", "cafe_tea", "melon_bread", "cake", "sakura"] if season == "Spring" else ["drip", "cafe_tea", "melon_bread", "cake"]
 		"vending": return ["coffee", "corn_soup", "milk_tea"] if season == "Winter" or hour < 9.0 else ["coffee", "tea", "soda"]
 		"snacks": return ["crackers", "melon_bread", "onigiri"]

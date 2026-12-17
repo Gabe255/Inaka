@@ -40,7 +40,15 @@ var shop_content: VBoxContainer
 var wallet_btn: Button
 var shop_mode := ""
 var shop_was_paused := false
-const AREAS := ["street", "room102", "cafe", "danbini", "park"]
+const Districts = preload("res://scripts/world3q/Districts.gd")
+const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country"]
+const OUTDOOR := ["street", "park", "station", "ramen", "neon", "river", "coast", "country"]
+var journey_active := false
+var journey_clock_paused := false
+var journey_destination := ""
+var journey_minutes := 0
+var journey_view: Control
+var journey_tween: Tween
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -89,6 +97,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		"cafe": _shop(false)
 		"danbini": _shop(true)
 		"park": _park()
+		_: _district(id)
 	var look := CharacterAppearance.from_dict(Game.appearance) if not Game.appearance.is_empty() else CharacterPresets.make("player_f" if Game.look == "girl" else "player_m")
 	player = Player3Q.new()
 	player.setup(look)
@@ -102,7 +111,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.limit_left = int(bounds.position.x); cam.limit_top = int(bounds.position.y)
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
 	cam.zoom = Vector2.ONE * float(Settings.get_v("zoom", 1.0))
-	if id in ["street", "park"]:
+	if id in OUTDOOR:
 		player.add_child(cam)
 	else:
 		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
@@ -117,6 +126,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.reset_smoothing.call_deferred()
 	_update_time()
 	Game.flags["w3q_area"] = id
+	Districts.visit(Game.flags, id)
 
 func _tileset() -> TileSet:
 	var ts := TileSet.new()
@@ -265,6 +275,7 @@ func _street() -> void:
 	spot(Vector2(905, 340), "Vending machine", "Buy a drink (¥120)", _vend)
 	spot(Vector2(1289, 326), "Café Komorebi", "Enter", func(): _enter_cafe())
 	spot(Vector2(1846, 326), "Dan-Bini", "Enter", func(): go("danbini", Vector2(336, 440), "up"))
+	spot(Vector2(70, 550), "Minami Station", "Walk to station", func(): go("station", Vector2(1470, 490), "left"), 65)
 	spot(Vector2(2490, 550), "Hoshino Park", "Walk to park", func(): go("park", Vector2(72, 490), "right"), 65)
 	spot(Vector2(980, 760), "Cherry tree", "Look", _tree_line)
 	spot(Vector2(1380, 748), "Bench", "Sit", func(): _sit_at(Vector2(1380, 740)))
@@ -375,6 +386,7 @@ func _shop(store: bool) -> void:
 		spot(Vector2(135, 208), "Snack shelf", "Browse", func(): _open_shop("snacks"))
 		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): _open_shop("drinks"))
 		spot(Vector2(512, 166), "Checkout", "Shop", func(): _open_shop("store"))
+		spot(Vector2(600, 110), "Shift board", "Stock shelves", func(): _open_shop("work_store"), 45)
 		if Clock.hour_f() >= 21.0 or Clock.hour_f() < 4.0:
 			var mika := _npc("mika", Vector2(512, 102), "down")
 			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
@@ -389,6 +401,7 @@ func _shop(store: bool) -> void:
 		var hana := _npc("hana", Vector2(515, 260), "down")
 		spot(hana.position, "Hana", "Talk", func(): _talk("hana", hana), 56)
 		spot(Vector2(510, 218), "Counter", "Order", func(): _open_shop("cafe"))
+		spot(Vector2(410, 118), "Shift board", "Help at café", func(): _open_shop("work_cafe"), 45)
 		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
 		spot(Vector2(330, 328), "Table seat", "Sit", func(): _sit_at(Vector2(330, 323)))
 		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1289, 360), "down"), 50)
@@ -418,14 +431,273 @@ func _park() -> void:
 	prop("vending", Vector2(145, 585))
 	spot(Vector2(145, 599), "Vending machine", "Get a drink", _vend)
 	spot(Vector2(72, 490), "Sakura Heights", "Walk home", func(): go("street", Vector2(2440, 550), "left"), 55)
+	spot(Vector2(1470, 490), "Ramen Street", "Walk east", func(): go("ramen", Vector2(70, 490), "right"), 65)
+	spot(Vector2(760, 880), "River Walk", "Follow the path", func(): go("river", Vector2(760, 100), "down"), 65)
+	spot(Vector2(110, 490), "Bus stop", "Timetable", func(): _open_shop("bus"), 42)
 	spot(Vector2(1110, 725), "Blossom garden", "Look", _tree_line)
-	spot(Vector2(760, 105), "Park overlook", "Look", func(): say(["A quiet view of the rooftops. Somewhere beyond them, a train passes."]))
+	spot(Vector2(760, 105), "Park overlook", "Look", func(): _hidden("overlook"))
 	var ren := _npc("ren", Vector2(870, 650), "left")
 	spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
 	_make_rain()
 
 func _park_seat(p: Vector2) -> void:
 	spot(p + Vector2(0, 15), "Park bench", "Sit", func(): _sit_at(p + Vector2(0, 14)))
+
+
+
+# ------------------------------------------------------------------------------------------ connected districts
+# All layouts use the same world-space foot anchors, tile atlas and actor depth sort.
+func _district(id: String) -> void:
+	bounds = Rect2(0, 0, 1536, 960)
+	paint(0, 0, 47, 29, "grass" if id in ["river", "coast", "country"] else "gravel")
+	paint(0, 12, 47, 17, "paver_a")
+	paint(21, 3, 26, 26, "paver_b")
+	wall(Rect2(-32, 0, 32, 960))
+	wall(Rect2(1536, 0, 32, 960))
+	wall(Rect2(0, -32, 1536, 32))
+	wall(Rect2(0, 960, 1536, 32))
+	for p in [Vector2(260, 390), Vector2(760, 390), Vector2(1240, 390), Vector2(380, 700), Vector2(1180, 700)]:
+		prop("lamp", p)
+	for p in [Vector2(385, 640), Vector2(1180, 640)]:
+		prop("bench", p)
+		_park_seat(p)
+	match id:
+		"station":
+			paint(3, 5, 44, 8, "asphalt")
+			paint(3, 6, 44, 6, "road_line")
+			paint(3, 9, 44, 11, "paver_a")
+			wall(Rect2(96, 160, 1344, 128))
+			_sign("MINAMI STATION", Vector2(768, 335))
+			prop("house", Vector2(310, 380))
+			prop("danbini", Vector2(1210, 380))
+			spot(Vector2(768, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
+			spot(Vector2(300, 560), "Bus shelter", "Timetable", func(): _open_shop("bus"), 60)
+			_exit_to(Vector2(1470, 490), "street", Vector2(100, 550), "right")
+		"ramen":
+			paint(0, 18, 47, 22, "asphalt")
+			prop("cafe", Vector2(440, 380))
+			prop("house", Vector2(1120, 380))
+			_sign("REN'S RAMEN", Vector2(440, 390))
+			prop("vending", Vector2(650, 420))
+			prop("aframe", Vector2(520, 445))
+			spot(Vector2(440, 410), "Ramen counter", "Order", func(): _open_shop("ramen"), 60)
+			spot(Vector2(1120, 410), "Help wanted", "Kitchen shift", func(): _open_shop("work_ramen"), 60)
+			_exit_to(Vector2(70, 490), "park", Vector2(1420, 490), "left")
+			_exit_to(Vector2(1470, 490), "neon", Vector2(100, 490), "right")
+		"neon":
+			paint(0, 18, 47, 22, "asphalt")
+			prop("danbini", Vector2(360, 380))
+			prop("cafe", Vector2(800, 380))
+			prop("house", Vector2(1250, 380))
+			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
+			_sign("RECORDS & BOOKS", Vector2(800, 392))
+			spot(Vector2(360, 415), "Arcade window", "Look", func(): _hidden("arcade"), 60)
+			spot(Vector2(800, 415), "Record shop", "Browse window", func(): say(["A sleeve with a hand-drawn moon. Someone recommends it in a little handwritten note."]), 60)
+			_exit_to(Vector2(70, 490), "ramen", Vector2(1420, 490), "left")
+		"river", "coast":
+			var water := ColorRect.new()
+			water.color = Color("#446e84") if id == "river" else Color("#507f97")
+			water.position = Vector2(0, 730)
+			water.size = Vector2(1536, 230)
+			water.z_index = -18
+			water.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(water)
+			for y in range(752, 950, 32):
+				var wave := ColorRect.new()
+				wave.position = Vector2((y * 7) % 180, y)
+				wave.size = Vector2(1350, 2)
+				wave.color = Color(0.65, 0.82, 0.83, 0.35)
+				wave.z_index = -17
+				add_child(wave)
+			wall(Rect2(0, 730, 1536, 230))
+			paint(0, 21, 47, 22, "gravel")
+			for p in [Vector2(180, 330), Vector2(520, 270), Vector2(1070, 310), Vector2(1400, 350)]:
+				prop("tree_sakura", p)
+			spot(Vector2(760, 710), "Waterfront", "Watch the water", func(): _hidden("water"), 55)
+			if id == "river":
+				_exit_to(Vector2(760, 75), "park", Vector2(760, 840), "up")
+			else:
+				spot(Vector2(70, 490), "Seaside station", "Return train", func(): _open_shop("train"), 60)
+		"country":
+			for p in [Vector2(220, 270), Vector2(510, 300), Vector2(1040, 320), Vector2(1320, 290), Vector2(310, 820), Vector2(1270, 830)]:
+				prop("tree_sakura", p)
+			prop("house", Vector2(780, 345))
+			_sign("HOSHINO COUNTRYSIDE", Vector2(780, 360))
+			spot(Vector2(780, 395), "Old house mailbox", "Read letter", func(): _hidden("letter"), 55)
+			spot(Vector2(70, 490), "Country station", "Return train", func(): _open_shop("train"), 60)
+	_make_rain()
+
+func _sign(caption: String, p: Vector2) -> void:
+	var l := Label.new()
+	l.text = caption
+	l.position = p - Vector2(135, 24)
+	l.size = Vector2(270, 26)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_color_override("font_outline_color", Color("#211c2e"))
+	l.add_theme_constant_override("outline_size", 5)
+	l.z_index = 2
+	ysort.add_child(l)
+
+func _exit_to(p: Vector2, dest: String, at: Vector2, face: String) -> void:
+	spot(p, Districts.title(dest), "Walk", func(): go(dest, at, face), 65)
+
+func _hidden(id: String) -> void:
+	var detail: Dictionary = Districts.moment(id, Clock.hour_f(), Clock.season(), Clock.raining())
+	if detail.has("memory"):
+		Districts.remember(Game.flags, detail.memory)
+		_commerce_save_note()
+	say(detail.lines)
+
+# ------------------------------------------------------------------------------------------ map, jobs, transit
+func _render_neighborhood_menu(message: String) -> void:
+	var heading := Label.new()
+	heading.text = {"map": "Michi · Neighborhood", "train": "RailGo · Train tickets", "bus": "Bus timetable", "memories": "Memory Lane"}.get(shop_mode, "Optional part-time shift")
+	heading.add_theme_font_size_override("font_size", 25)
+	shop_content.add_child(heading)
+	var summary := Label.new()
+	summary.text = message if not message.is_empty() else "You are in %s · ¥%d" % [Districts.title(area), Commerce.wallet(Game.flags)]
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shop_content.add_child(summary)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	shop_content.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	var first: Button = null
+	if shop_mode == "map":
+		for id in AREAS:
+			var l := Label.new()
+			var visited: Array = Game.flags.get("districts_visited", [])
+			l.text = ("%s · " % ("Here" if id == area else "Visited" if id in visited else "Explore")) + Districts.title(id)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rows.add_child(l)
+		var note := Label.new()
+		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk\nTrain: Station ↔ Coast / Countryside"
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(note)
+		first = _menu_button(rows, "Memory Lane", func(): _open_shop("memories"))
+	elif shop_mode == "memories":
+		var entries: Array = Game.flags.get("hidden_memories", [])
+		if entries.is_empty():
+			var l := Label.new()
+			l.text = "Some days leave a little memory."
+			rows.add_child(l)
+		for id in entries:
+			var l := Label.new()
+			l.text = Districts.memory_name(id)
+			rows.add_child(l)
+	elif shop_mode in ["train", "bus"]:
+		for route in Districts.routes(area, shop_mode):
+			var label := "%s · ¥%d · %d min" % [Districts.title(route.to), route.fare, route.minutes]
+			var btn := _menu_button(rows, label, _board.bind(route))
+			btn.disabled = Commerce.wallet(Game.flags) < int(route.fare)
+			if first == null and not btn.disabled: first = btn
+	else:
+		var job: Dictionary = Districts.JOBS.get(shop_mode, {})
+		if not job.is_empty():
+			first = _menu_button(rows, "%s · %d min · +¥%d" % [job.label, job.minutes, job.pay], _work_shift.bind(shop_mode))
+			first.disabled = not Districts.can_work(Game.flags, shop_mode, Clock.day_index(), Clock.hour_f())
+			var l := Label.new()
+			l.text = "Optional. No penalty for skipping. One paid shift per location per day."
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rows.add_child(l)
+	var close := _menu_button(shop_content, "Close", _close_shop)
+	shop_panel.reset_size()
+	if first and not first.disabled: first.grab_focus()
+	else: close.grab_focus()
+
+func _menu_button(parent: Control, caption: String, callback: Callable) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.custom_minimum_size = Vector2(0, 46)
+	b.pressed.connect(callback)
+	parent.add_child(b)
+	return b
+
+func _work_shift(id: String) -> void:
+	if shop_mode != id or not shop_panel.visible: return
+	if not Districts.can_work(Game.flags, id, Clock.day_index(), Clock.hour_f()): return
+	var job: Dictionary = Districts.JOBS[id]
+	Districts.complete_work(Game.flags, id, Clock.day_index())
+	Clock.advance(int(job.minutes))
+	_refresh_wallet()
+	_render_shop("Shift complete. Earned ¥%d." % job.pay + _commerce_save_note())
+
+func _board(route: Dictionary) -> void:
+	if journey_active or not shop_panel.visible or shop_mode not in ["train", "bus"]: return
+	if not Districts.routes(area, shop_mode).has(route): return
+	if not Districts.pay_fare(Game.flags, route): return
+	var vehicle := shop_mode
+	_close_shop()
+	_refresh_wallet()
+	journey_active = true
+	journey_clock_paused = Clock.paused
+	Clock.paused = true
+	journey_destination = route.to
+	journey_minutes = int(route.minutes)
+	player.busy = true
+	player.target = null
+	prompt.hide()
+	touch_btn.hide()
+	# An optional moving-window view; skip immediately, no required artificial wait.
+	journey_view = Control.new()
+	journey_view.size = Vector2(1344, 756)
+	hud.add_child(journey_view)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("#211e30")
+	backdrop.size = Vector2(1344, 756)
+	journey_view.add_child(backdrop)
+	var window := Control.new()
+	window.position = Vector2(142, 120)
+	window.size = Vector2(1060, 400)
+	window.clip_contents = true
+	journey_view.add_child(window)
+	var sky := ColorRect.new()
+	sky.color = Color("#7b91aa") if Clock.hour_f() < 19 else Color("#343b63")
+	sky.size = window.size
+	window.add_child(sky)
+	var scenery := Control.new()
+	window.add_child(scenery)
+	for i in range(8):
+		var hill := ColorRect.new()
+		hill.color = Color("#536e68") if i % 2 == 0 else Color("#657b71")
+		hill.position = Vector2(i * 280, 160 + (i % 3) * 26)
+		hill.size = Vector2(285, 240)
+		scenery.add_child(hill)
+		var tree := ColorRect.new()
+		tree.color = Color("#334e49")
+		tree.position = Vector2(i * 280 + 80, 210)
+		tree.size = Vector2(30, 190)
+		scenery.add_child(tree)
+	var headline := Label.new()
+	headline.text = "%s to %s · %d game minutes" % [vehicle.capitalize(), Districts.title(journey_destination), journey_minutes]
+	headline.position = Vector2(142, 54)
+	headline.add_theme_font_size_override("font_size", 28)
+	journey_view.add_child(headline)
+	var skip := Button.new()
+	skip.text = "Arrive now"
+	skip.position = Vector2(1050, 610)
+	skip.custom_minimum_size = Vector2(180, 56)
+	skip.pressed.connect(_finish_journey)
+	journey_view.add_child(skip)
+	skip.grab_focus()
+	journey_tween = create_tween()
+	journey_tween.tween_property(scenery, "position:x", -1100.0, 5.0)
+	journey_tween.tween_callback(_finish_journey)
+
+func _finish_journey() -> void:
+	if not journey_active: return
+	journey_active = false
+	if journey_tween and journey_tween.is_valid(): journey_tween.kill()
+	if is_instance_valid(journey_view): journey_view.queue_free()
+	Clock.advance(journey_minutes)
+	Clock.paused = journey_clock_paused
+	Districts.remember(Game.flags, "ticket_" + journey_destination)
+	go(journey_destination, Vector2(100, 490) if journey_destination != "park" else Vector2(130, 490), "right")
 
 
 # ------------------------------------------------------------------------------------------ actions
@@ -469,7 +741,7 @@ func _sleep() -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.6)
 	tw.tween_callback(func():
 		Clock.sleep_until(7.0)
-		Save.save(0)
+		_commerce_save_note()
 		_update_time())
 	tw.tween_interval(0.6)
 	tw.tween_property(fade, "color:a", 0.0, 0.8)
@@ -505,7 +777,7 @@ func _talk(id: String, who: Actor3Q) -> void:
 # ------------------------------------------------------------------------------------------ per frame
 func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player): return
-	if area in ["street", "park"]:
+	if area in OUTDOOR:
 		for n in npcs:
 			if n.has_meta("patrol") and not n.busy:
 				var pts: Array = n.get_meta("patrol")
@@ -515,7 +787,7 @@ func _process(delta: float) -> void:
 					n.target = pts[i]
 		for it in interactables:
 			if it.has("actor"): it.pos = it.actor.global_position
-	if _transit:
+	if _transit or journey_active:
 		return
 	if shop_panel.visible: return
 	if not pending_spot.is_empty() and not dialog.visible:
@@ -550,8 +822,8 @@ func _process(delta: float) -> void:
 	else:
 		prompt.visible = false
 	touch_btn.visible = Settings.device == "touch" and (focus != null or dialog.visible)
-	if area in ["street", "park"] and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
-	if area in ["street", "park"] and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
+	if area in OUTDOOR and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
+	if area in OUTDOOR and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
 
 func _zoom(d: float) -> void:
 	var z := clampf(cam.zoom.x + d, 1.0, 2.0)
@@ -566,6 +838,11 @@ func _key(action: String) -> String:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _transit or player == null: return
+	if journey_active:
+		if e.is_action_pressed("cancel") or e.is_action_pressed("interact"):
+			_finish_journey()
+			get_viewport().set_input_as_handled()
+		return
 	if shop_panel.visible:
 		if e.is_action_pressed("cancel"):
 			_close_shop()
@@ -575,7 +852,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()
 		return
-	if e.is_action_pressed("inventory"):
+	if e.is_action_pressed("phone"):
+		_open_shop("map")
+		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("inventory"):
 		_open_shop("bag")
 		get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("interact") and focus:
@@ -601,7 +881,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _use(it: Dictionary) -> void:
-	if _transit or dialog.visible or shop_panel.visible: return
+	if _transit or journey_active or dialog.visible or shop_panel.visible: return
 	pending_spot.clear()
 	player.target = null
 	it.fn.call()
@@ -620,15 +900,15 @@ func _update_time() -> void:
 	elif h < 18.5: c = day.lerp(dusk, (h - 16.5) / 2.0)
 	elif h < 20: c = dusk.lerp(night, (h - 18.5) / 1.5)
 	else: c = night
-	var wet := Clock.raining() and area in ["street", "park"]
+	var wet := Clock.raining() and area in OUTDOOR
 	if wet: c = c * Color(0.82, 0.86, 0.95)
-	if area in ["room102", "cafe", "danbini"]: c = c.lerp(Color(1, 0.95, 0.88), 0.55)   # warm lamp light indoors
+	if area not in OUTDOOR: c = c.lerp(Color(1, 0.95, 0.88), 0.55)   # warm lamp light indoors
 	tint.color = c
-	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in ["street", "park"] else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
+	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
 	if rain: rain.emitting = wet
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)
-	clock_lbl.text = "%s · %s   %s   %s" % [{"street": "Sakura Heights", "room102": "Room 102", "cafe": "Café Komorebi", "danbini": "Dan-Bini", "park": "Hoshino Park"}.get(area, area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
+	clock_lbl.text = "%s · %s   %s   %s" % [Districts.title(area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
 
 # ------------------------------------------------------------------------------------------ HUD
 func _hud() -> void:
@@ -648,6 +928,13 @@ func _hud() -> void:
 	wallet_btn.focus_mode = Control.FOCUS_NONE
 	wallet_btn.pressed.connect(func(): _open_shop("bag"))
 	hud.add_child(wallet_btn)
+	var map_button := Button.new()
+	map_button.text = "Map"
+	map_button.position = Vector2(970, 10)
+	map_button.custom_minimum_size = Vector2(90, 44)
+	map_button.focus_mode = Control.FOCUS_NONE
+	map_button.pressed.connect(func(): _open_shop("map"))
+	hud.add_child(map_button)
 	_refresh_wallet()
 	var hint := Label.new()
 	hint.text = "Move: WASD / stick / tap    Jog: Shift / RB    Use: E / Ⓐ    Zoom: + −    Title: F10 / Start"
@@ -714,7 +1001,7 @@ func _make_shop_panel() -> void:
 	shop_panel.hide()
 
 func _open_shop(mode: String) -> void:
-	if _transit or dialog.visible or player == null: return
+	if _transit or journey_active or dialog.visible or player == null: return
 	player.target = null
 	player.velocity = Vector2.ZERO
 	player.busy = true
@@ -732,6 +1019,9 @@ func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	if shop_mode in ["map", "train", "bus", "work_cafe", "work_store", "work_ramen", "memories"]:
+		_render_neighborhood_menu(message)
+		return
 	var heading := Label.new()
 	heading.text = "%s    ·    ¥%d" % [Commerce.title(shop_mode), Commerce.wallet(Game.flags)]
 	heading.add_theme_font_size_override("font_size", 25)
