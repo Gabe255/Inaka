@@ -34,6 +34,11 @@ var focus = null
 var bounds := Rect2()
 var _transit := false
 var pending_spot: Dictionary = {}
+const Commerce = preload("res://scripts/world3q/Commerce.gd")
+var shop_panel: PanelContainer
+var shop_content: VBoxContainer
+var wallet_btn: Button
+var shop_mode := ""
 const AREAS := ["street", "room102", "cafe", "danbini", "park"]
 
 func _ready() -> void:
@@ -366,9 +371,9 @@ func _shop(store: bool) -> void:
 			prop("bookshelf", Vector2(x, 190))
 			prop("bookshelf", Vector2(x, 330))
 		prop("vending", Vector2(605, 260))
-		spot(Vector2(135, 208), "Snack shelf", "Browse", func(): say(["Rice crackers, melon bread and seasonal snacks."]))
-		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): say(["Barley tea, canned coffee and peach soda."]))
-		spot(Vector2(512, 166), "Checkout", "Ask about stock", func(): say(["Browse as long as you like. Purchases will use the shared inventory system when it is added."]))
+		spot(Vector2(135, 208), "Snack shelf", "Browse", func(): _open_shop("snacks"))
+		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): _open_shop("drinks"))
+		spot(Vector2(512, 166), "Checkout", "Shop", func(): _open_shop("store"))
 		if Clock.hour_f() >= 21.0 or Clock.hour_f() < 4.0:
 			var mika := _npc("mika", Vector2(512, 102), "down")
 			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
@@ -382,7 +387,7 @@ func _shop(store: bool) -> void:
 			prop("bench", Vector2(x, 310))
 		var hana := _npc("hana", Vector2(515, 260), "down")
 		spot(hana.position, "Hana", "Talk", func(): _talk("hana", hana), 56)
-		spot(Vector2(510, 218), "Counter", "View menu", func(): say(["Today's menu: drip coffee, tea, melon bread and cake.", "Ordering with inventory is a later milestone."]))
+		spot(Vector2(510, 218), "Counter", "Order", func(): _open_shop("cafe"))
 		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
 		spot(Vector2(330, 328), "Table seat", "Sit", func(): _sit_at(Vector2(330, 323)))
 		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Vector2(1289, 360), "down"), 50)
@@ -441,10 +446,7 @@ func go(id: String, at: Vector2, face := "down") -> void:
 		if is_instance_valid(player): player.busy = false)
 
 func _vend() -> void:
-	player.do_interact()
-	var drinks := ["canned coffee (hot)", "peach soda", "barley tea", "melon cream soda"]
-	if Clock.season() == "Winter" or Clock.hour_f() < 9: drinks = ["canned coffee (hot)", "corn soup", "milk tea (hot)"]
-	say(["Clunk. You got a %s." % drinks[Clock.day_index() % drinks.size()]])
+	_open_shop("vending")
 
 func _tree_line() -> void:
 	var lines := {"Spring": "Petals drift onto your shoulders. Some stick to your bag.", "Summer": "Thick green leaves. Cicadas somewhere above.",
@@ -514,6 +516,7 @@ func _process(delta: float) -> void:
 			if it.has("actor"): it.pos = it.actor.global_position
 	if _transit:
 		return
+	if shop_panel.visible: return
 	if not pending_spot.is_empty() and not dialog.visible:
 		if player.global_position.distance_to(pending_spot.pos) < pending_spot.r:
 			var selected := pending_spot.duplicate()
@@ -562,6 +565,11 @@ func _key(action: String) -> String:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _transit or player == null: return
+	if shop_panel.visible:
+		if e.is_action_pressed("cancel"):
+			_close_shop()
+			get_viewport().set_input_as_handled()
+		return
 	if dialog.visible:
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()
@@ -589,7 +597,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _use(it: Dictionary) -> void:
-	if _transit or dialog.visible: return
+	if _transit or dialog.visible or shop_panel.visible: return
 	pending_spot.clear()
 	player.target = null
 	it.fn.call()
@@ -630,6 +638,13 @@ func _hud() -> void:
 	var back := Button.new(); back.text = "Title"; back.position = Vector2(1250, 10); back.focus_mode = Control.FOCUS_NONE
 	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/Main.tscn"))
 	hud.add_child(back)
+	wallet_btn = Button.new()
+	wallet_btn.position = Vector2(1070, 10)
+	wallet_btn.custom_minimum_size = Vector2(160, 44)
+	wallet_btn.focus_mode = Control.FOCUS_NONE
+	wallet_btn.pressed.connect(func(): _open_shop("bag"))
+	hud.add_child(wallet_btn)
+	_refresh_wallet()
 	var hint := Label.new()
 	hint.text = "Move: WASD / stick / tap    Jog: Shift / RB    Use: E / Ⓐ    Zoom: + −    Title: F10 / Start"
 	hint.position = Vector2(18, 722); hint.add_theme_font_size_override("font_size", 14)
@@ -663,9 +678,113 @@ func _hud() -> void:
 		elif focus: _use(focus))
 	touch_btn.visible = false
 	hud.add_child(touch_btn)
+	_make_shop_panel()
 	fade = ColorRect.new(); fade.color = Color(0.06, 0.05, 0.12, 1.0); fade.size = Vector2(1344, 756); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(fade)
 	create_tween().tween_property(fade, "color:a", 0.0, 0.5)
+
+
+# ------------------------------------------------------------------------------------------ local commerce
+func _refresh_wallet() -> void:
+	if wallet_btn:
+		wallet_btn.text = "¥%d · Bag" % Commerce.wallet(Game.flags)
+
+func _make_shop_panel() -> void:
+	shop_panel = PanelContainer.new()
+	shop_panel.position = Vector2(372, 100)
+	shop_panel.custom_minimum_size = Vector2(600, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#282235")
+	style.border_color = Color("#ba9baa")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
+	style.content_margin_top = 18
+	style.content_margin_bottom = 18
+	shop_panel.add_theme_stylebox_override("panel", style)
+	shop_content = VBoxContainer.new()
+	shop_content.add_theme_constant_override("separation", 6)
+	shop_panel.add_child(shop_content)
+	hud.add_child(shop_panel)
+	shop_panel.hide()
+
+func _open_shop(mode: String) -> void:
+	if _transit or dialog.visible or player == null: return
+	player.target = null
+	player.velocity = Vector2.ZERO
+	player.busy = true
+	pending_spot.clear()
+	prompt.hide()
+	touch_btn.hide()
+	shop_mode = mode
+	shop_panel.show()
+	_render_shop()
+
+func _render_shop(message := "") -> void:
+	for child in shop_content.get_children():
+		shop_content.remove_child(child)
+		child.queue_free()
+	var heading := Label.new()
+	heading.text = "%s    ·    ¥%d" % [Commerce.title(shop_mode), Commerce.wallet(Game.flags)]
+	heading.add_theme_font_size_override("font_size", 25)
+	shop_content.add_child(heading)
+	var status := Label.new()
+	status.text = message if not message.is_empty() else ("Choose an item. No purchase is required." if shop_mode != "bag" else "Items you own.")
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shop_content.add_child(status)
+	var first: Button = null
+	var items: Array = Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()) if shop_mode != "bag" else Commerce.owned(Game.flags)
+	if items.is_empty():
+		var empty := Label.new()
+		empty.text = "Your bag is empty."
+		shop_content.add_child(empty)
+	for entry in items:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(0, 46)
+		var id: String = entry
+		var info: Dictionary = Commerce.ITEMS[id]
+		if shop_mode == "bag":
+			button.text = "%s  ×%d  ·  Use" % [info.name, Commerce.count(Game.flags, id)]
+			button.pressed.connect(_consume.bind(id))
+		else:
+			button.text = "%s  ·  ¥%d" % [info.name, info.price]
+			button.disabled = not Commerce.can_buy(Game.flags, id)
+			button.pressed.connect(_buy.bind(id))
+		shop_content.add_child(button)
+		if first == null and not button.disabled: first = button
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(0, 48)
+	close.pressed.connect(_close_shop)
+	shop_content.add_child(close)
+	shop_panel.reset_size()
+	if first: first.grab_focus()
+	else: close.grab_focus()
+
+func _buy(id: String) -> void:
+	if not shop_panel.visible or shop_mode == "bag": return
+	if id not in Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()): return
+	var result: String = Commerce.buy(Game.flags, id)
+	_refresh_wallet()
+	_render_shop(result + _commerce_save_note())
+
+func _consume(id: String) -> void:
+	if not shop_panel.visible or shop_mode != "bag": return
+	var result: String = Commerce.consume(Game.flags, id)
+	_refresh_wallet()
+	_render_shop(result + _commerce_save_note())
+
+func _commerce_save_note() -> String:
+	Game.flags["w3q_area"] = area
+	Game.flags["w3q_x"] = player.global_position.x
+	Game.flags["w3q_y"] = player.global_position.y
+	return "" if Save.save(0) else " (Autosave failed; changes remain in memory.)"
+
+func _close_shop() -> void:
+	shop_panel.hide()
+	shop_mode = ""
+	if is_instance_valid(player): player.busy = false
 
 var _on_done = null
 func say(lines: Array, done = null) -> void:
