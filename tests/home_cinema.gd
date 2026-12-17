@@ -37,4 +37,7 @@ func _ready() -> void:
 	world._finish_cinema()
 	check(world.cinema_id.is_empty() and not world.player.busy and Clock.paused,"skip restores state")
 	print("HOME AND CINEMA RESULT: ", fails, " failures")
+	world.queue_free()
+	# Let the audio mixer release stopped streams before engine shutdown.
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(1 if fails else 0)

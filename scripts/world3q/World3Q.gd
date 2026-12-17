@@ -13,6 +13,7 @@ var ground: TileMapLayer
 var ysort: Node2D
 var lights: CanvasLayer
 var lights_root: Node2D
+var distant_windows: Sprite2D
 var tint: CanvasModulate
 var player: Player3Q
 var cam: Camera2D
@@ -212,6 +213,7 @@ func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
 		l.offset = s.offset
 		l.position = pos
 		l.flip_h = flip
+		l.use_parent_material = true
 		lights_root.add_child(l)
 	if m.occluder:
 		occluders.append(s)
@@ -241,7 +243,7 @@ func _street() -> void:
 	var W := 2560
 	bounds = Rect2(0, -140, W, 1000)
 	# ground rows (32px): back lots, upper sidewalk, curb, road, curb, lower sidewalk, garden strip
-	paint(0, -5, 79, 9, "gravel")
+	paint(0, -5, 79, 9, "grass")
 	# Individual front yards and alleys, rather than a continuous uniform back lot.
 	paint(10, 4, 27, 9, "paver_b")
 	paint(30, 4, 43, 9, "paver_a")
@@ -270,34 +272,40 @@ func _street() -> void:
 	paint(48, 24, 57, 26, "grass_flowers")
 	# skyline behind everything
 	var sky := Sprite2D.new(); sky.texture = load(ART + "skyline.png"); sky.centered = false
-	sky.position = Vector2(0, -140); sky.z_index = -30; add_child(sky)
+	sky.position = Vector2(0, -140); sky.z_index = -19; add_child(sky)
 	var skyl := Sprite2D.new(); skyl.texture = load(ART + "skyline_lit.png"); skyl.centered = false
-	skyl.position = sky.position; lights_root.add_child(skyl)
+	skyl.position = sky.position
+	skyl.z_index = -18
+	distant_windows = skyl
+	add_child(skyl)
 	# buildings: front feet line at y = 320
 	var B := 320.0
-	prop("sakura_house", Vector2(170, B))
-	prop("sakura_apartment", Vector2(620, B))
-	prop("sakura_cafe", Vector2(1190, B))
-	prop("sakura_danbini", Vector2(1710, B))
-	prop("sakura_house", Vector2(2150, B), true)
+	# Rear gardens sit behind the continuous collision boundary.
+	for x in [22, 347, 939, 1435, 1950, 2360, 2515]:
+		prop("heights_garden", Vector2(x, 315), x % 2 == 0)
+	prop("heights_mori", Vector2(170, B))
+	prop("heights_flats", Vector2(620, B))
+	prop("heights_tea", Vector2(1190, B))
+	prop("heights_mart", Vector2(1710, B))
+	prop("heights_mori", Vector2(2150, B), true)
 	wall(Rect2(0, 270, W, 52))                       # back of the sidewalk (gaps between buildings are fenced lots)
 	wall(Rect2(-20, -140, 20, 1040)); wall(Rect2(W, -140, 20, 1040))
 	# upper sidewalk props
 	prop("vending", Vector2(905, 334))
 	prop("bikes", Vector2(965, 340))
-	prop("planter", Vector2(420, 344)); prop("planter", Vector2(820, 344))
+	prop("planter", Vector2(398, 344)); prop("planter", Vector2(820, 344))
 	prop("aframe", Vector2(1040, 366))
 	prop("bins", Vector2(1950, 338))
 	prop("lamp", Vector2(760, 412)); prop("lamp", Vector2(1460, 412)); prop("lamp", Vector2(2300, 412))
 	# lower sidewalk: poles (with cables), tree, bench, mirror, garden wall
 	var poles := [Vector2(240, 690), Vector2(1100, 690), Vector2(1900, 690), Vector2(2480, 690)]
 	for p in poles: prop("pole", p)
-	prop("tree_sakura", Vector2(980, 752))
+	prop("heights_cherry", Vector2(980, 752))
 	prop("bench", Vector2(1380, 744))
 	prop("mirror", Vector2(2210, 690))
 	prop("planter", Vector2(1640, 756))
-	prop("tree_sakura", Vector2(390, 778))
-	prop("tree_sakura", Vector2(1810, 778))
+	prop("heights_cherry", Vector2(390, 778))
+	prop("heights_cherry", Vector2(1810, 778))
 	prop("planter", Vector2(1175, 795))
 	prop("planter", Vector2(1475, 795))
 	prop("bench", Vector2(1270, 797))
@@ -1376,6 +1384,8 @@ func _update_time() -> void:
 	tint.color = c
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
+	if area == "street" and is_instance_valid(distant_windows):
+		distant_windows.modulate.a = n
 	if rain: rain.emitting = wet
 	_update_ambience()
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)

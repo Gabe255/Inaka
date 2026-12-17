@@ -52,4 +52,7 @@ func _ready() -> void:
 	check(not w.transition_caption.visible, "transition caption dismissed")
 	check("ticket_coast" in Game.flags.hidden_memories, "travel souvenir")
 	print("DISTRICT RESULT: ", fails, " failures")
+	w.queue_free()
+	# Let the audio mixer release stopped streams before engine shutdown.
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(1 if fails else 0)

@@ -791,6 +791,137 @@
    "label": "Mori house",
    "occluder": false,
    "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark"
+  },
+  "heights_flats": {
+   "size": [
+    480,
+    360
+   ],
+   "foot": [
+    -240,
+    -26,
+    480,
+    26
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Sakura Heights",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/heights.py)",
+   "doors": [
+    [
+     -177,
+     0
+    ],
+    [
+     -37,
+     0
+    ],
+    [
+     103,
+     0
+    ]
+   ]
+  },
+  "heights_tea": {
+   "size": [
+    336,
+    288
+   ],
+   "foot": [
+    -168,
+    -24,
+    336,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Café Komorebi",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/heights.py)",
+   "doors": [
+    [
+     99,
+     0
+    ]
+   ]
+  },
+  "heights_mart": {
+   "size": [
+    400,
+    288
+   ],
+   "foot": [
+    -200,
+    -24,
+    400,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Dan-Bini",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/heights.py)",
+   "doors": [
+    [
+     136,
+     0
+    ]
+   ]
+  },
+  "heights_cherry": {
+   "size": [
+    200,
+    236
+   ],
+   "foot": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "Cherry tree",
+   "occluder": true,
+   "license": "Original INAKA artwork (tools/heights.py)"
+  },
+  "heights_mori": {
+   "size": [
+    300,
+    296
+   ],
+   "foot": [
+    -150,
+    -24,
+    300,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Mori house",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/heights.py)"
+  },
+  "heights_garden": {
+   "size": [
+    176,
+    244
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "Garden",
+   "occluder": false,
+   "license": "Original INAKA artwork (tools/heights.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

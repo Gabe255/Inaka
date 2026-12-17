@@ -14,7 +14,20 @@ func _ready() -> void:
 	Clock.paused = true
 	await get_tree().create_timer(0.6).timeout
 	check(w.area == "street", "street loads")
-	w._enter_cafe()
+	for entry in [["Room 102", 583], ["Café Komorebi", 1289], ["Dan-Bini", 1846]]:
+		w.player.position = Vector2(entry[1], 350)
+		w.player.spr.face("up")
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(w.focus != null and w.focus.label == entry[0], "approach " + entry[0])
+		check(not w.player.test_move(w.player.global_transform, Vector2(0,-12)), "clear doorstep " + entry[0])
+		check(w.player.test_move(w.player.global_transform, Vector2(0,-40)), "solid facade " + entry[0])
+	_use_label(w, "Room 102")
+	await get_tree().create_timer(0.75).timeout
+	check(w.area == "room102", "enter Room 102")
+	w.build("street", Vector2(1289,350), "up")
+	_use_label(w, "Café Komorebi")
 	await get_tree().create_timer(0.75).timeout
 	check(w.area == "cafe", "cafe enters during opening hours")
 	check(w.player.global_position.distance_to(Vector2(336, 440)) < 5, "cafe spawn")
@@ -56,6 +69,9 @@ func _ready() -> void:
 	w.build("invalid_area", Vector2.ZERO)
 	check(w.area == "street", "invalid saved area falls back")
 	print("Neighborhood result: ", failures, " failures")
+	w.queue_free()
+	# Let the audio mixer release stopped streams before engine shutdown.
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(1 if failures else 0)
 
 func _use_label(w: Node, label: String) -> void:
