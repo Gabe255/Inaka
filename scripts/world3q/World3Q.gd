@@ -1164,6 +1164,13 @@ func _setup_audio() -> void:
 	effect_audio = AudioStreamPlayer.new()
 	add_child(effect_audio)
 
+func _exit_tree() -> void:
+	# Release audio streams so quitting mid-playback leaks nothing.
+	for p in [ambience, rain_audio, effect_audio]:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+
 func _update_ambience() -> void:
 	if not is_instance_valid(ambience): return
 	var master := float(Settings.get_v("vol_master", 1.0))
