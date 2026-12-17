@@ -14,7 +14,7 @@ var values := {
 	"vol_master": 1.0, "vol_music": 0.8, "vol_ambience": 0.8, "vol_footsteps": 0.8, "vol_ui": 0.8, "vol_dialogue": 0.8,
 	"hud_mode": "minimal",     # minimal / full / ambient
 	"touch_opacity": 0.8, "touch_size": 1.0, "hide_touch_with_pad": true, "deadzone": 0.2,
-	"zoom": 1.0,
+	"zoom": 1.75,
 }
 var device := "kb"
 var _last_switch := 0
@@ -31,8 +31,8 @@ const ACTIONS := {
 	"inventory": [KEY_I, JOY_BUTTON_X],
 	"pause": [KEY_F10, JOY_BUTTON_START],
 	"jog": [KEY_SHIFT, JOY_BUTTON_RIGHT_SHOULDER],
-	"zoom_in": [KEY_EQUAL, KEY_KP_ADD],
-	"zoom_out": [KEY_MINUS, KEY_KP_SUBTRACT],
+	"zoom_in": [KEY_EQUAL, KEY_KP_ADD, JOY_BUTTON_RIGHT_STICK],
+	"zoom_out": [KEY_MINUS, KEY_KP_SUBTRACT, JOY_BUTTON_LEFT_STICK],
 	"studio": [KEY_F2],          # developer entry: Character Studio
 }
 

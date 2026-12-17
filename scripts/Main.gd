@@ -124,76 +124,10 @@ func _unhandled_input(e: InputEvent) -> void:
 # ---------------- title ----------------
 func _show_title() -> void:
 	Game.paused = true
-	var bg := TextureRect.new()
-	bg.texture = load("res://assets/scenes/home_street/sunset.jpg")
-	title_ui = Control.new()
-	title_ui.size = Vector2(1344, 756)
-	title_ui.add_child(bg)
-	var shade := ColorRect.new()
-	shade.color = Color(0.1, 0.05, 0.2, 0.35)
-	shade.size = Vector2(1344, 756)
-	title_ui.add_child(shade)
-	var t := _label(96, Color(1, 0.93, 0.96))
-	t.text = "INAKA"
-	t.add_theme_constant_override("outline_size", 16)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.size = Vector2(1344, 120)
-	t.position = Vector2(0, 150)
-	title_ui.add_child(t)
-	var s := _label(28, Color(1, 0.82, 0.9))
-	s.text = "a cozy city story"
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s.size = Vector2(1344, 40)
-	s.position = Vector2(0, 262)
-	title_ui.add_child(s)
-	var q := _label(26)
-	q.text = "Who are you?"
-	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q.size = Vector2(1344, 40)
-	q.position = Vector2(0, 390)
-	title_ui.add_child(q)
-	var i := 0
-	for opt in [["boy", "Play as him"], ["girl", "Play as her"]]:
-		var b := Button.new()
-		b.text = opt[1]
-		b.add_theme_font_size_override("font_size", 30)
-		b.add_theme_stylebox_override("normal", _panel_style(0.8))
-		b.add_theme_stylebox_override("hover", _panel_style(0.95))
-		b.add_theme_stylebox_override("pressed", _panel_style(1.0))
-		b.size = Vector2(300, 70)
-		b.position = Vector2(352 + i * 340, 450)
-		var look: String = opt[0]
-		b.pressed.connect(func(): _enter_3q(look))
-		title_ui.add_child(b)
-		var f := Figure.new().setup(look)
-		f.position = Vector2(502 + i * 340, 640)
-		title_ui.add_child(f)
-		i += 1
-	# new M1 work, reachable from the title (the legacy story above keeps working)
-	var j := 0
-	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["Continue neighborhood", "res://scenes/Street3Q.tscn"]]:
-		var nb := Button.new()
-		nb.text = opt[0]
-		nb.add_theme_font_size_override("font_size", 20)
-		nb.add_theme_stylebox_override("normal", _panel_style(0.55))
-		nb.add_theme_stylebox_override("hover", _panel_style(0.85))
-		nb.size = Vector2(260, 44)
-		nb.position = Vector2(1344 - 280, 20 + j * 54)
-		var path: String = opt[1]
-		nb.pressed.connect(func():
-			if path.ends_with("Street3Q.tscn") and Save.exists(0):
-				if Save.load_slot(0).is_empty():
-					nb.text = "Save unreadable"
-					return
-			if ResourceLoader.exists(path): get_tree().change_scene_to_file(path))
-		title_ui.add_child(nb)
-		j += 1
-	var legacy := Button.new()
-	legacy.text = "Legacy story demo"
-	legacy.position = Vector2(20, 680)
-	legacy.pressed.connect(func(): _start(Game.look))
-	title_ui.add_child(legacy)
-	ui.add_child(title_ui)
+	var front := preload("res://scripts/ui/FrontDoor.gd").new()
+	title_ui = front
+	ui.add_child(front)
+	front.setup(self)
 	ui.move_child(fade, -1)
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 1.0)

@@ -1,7 +1,7 @@
 extends RefCounted
 const SCENES := {
-	"arrival":{"title":"A new beginning","lines":["The train has gone. A different town, a different rhythm.","Daichi: YO. You actually made it!","Daichi: I was going to make a welcome sign, but then I remembered I can't draw.","Daichi: Sakura Heights is just east. Fumi's waiting for you. See you around!"]},
-	"welcome":{"title":"Sakura Heights","lines":["Fumi: There you are. Welcome to Sakura Heights.","Fumi: Room 102 is yours. Here's the key.","Fumi: Take your time getting settled. There's a lovely café down the street."]},
+	"arrival":{"title":"A new beginning","lines":["The doors slide shut. For a second, all I can hear is rain on the platform.","Daichi: Hey! You still wear those headphones. I spotted you three cars back.","Daichi: I made you a sign. The rain got to it first. Hold on…","Daichi: See? That smudge says “Welcome home.” Come on, Sakura Heights is just east of here."]},
+	"welcome":{"title":"Sakura Heights","lines":["Fumi: There you are. Welcome to Sakura Heights.","Fumi: Here’s the key to 102. Lift the handle a little when you turn it.","Fumi: I put a cup in the cupboard. I can never find mine on moving day."]},
 	"room":{"title":"INAKA","lines":["The room is quiet. Your belongings can wait a little longer.","Somewhere outside, a bicycle bell rings.","For now, this is home."]},
 	"night_music":{"title":"A song after midnight","lines":["Ren: Couldn't sleep either?","Ren: I come here when the city goes quiet. It's easier to hear the melody.","For a while, the neighborhood feels a little smaller."]},
 }

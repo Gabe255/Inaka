@@ -21,3 +21,13 @@ Visually test photos, studio return, audio, weather and mobile/controller intera
 ## Sakura Heights benchmark validation after 5ff90a6
 
 Godot 4.3 stable, GL Compatibility, disposable HOME. All five headless scenes passed (commerce, neighborhood_expansion, districts, life, home_cinema). Three previously leaked audio resources on teardown. Releasing the world and allowing mixer shutdown removed those warnings on rerun. Added focus and physics tests at all three street entrances plus Room 102 entry. See [street captures](SAKURA_HEIGHTS_MAP.md). Editor sandbox socket listener errors occurred during import/export. Web release exported with JSON manifests and loaded into the street via Continue neighborhood in isolated Chromium WebGL 2. Browser refresh persistence, mobile input, controller focus, device performance and full story flow remain unverified.
+
+## Camera, menus and neighborhood conversations
+
+Outdoor framing defaults to 1.75× and keeps existing saved zoom choices. Change it between 1× and 2.5× with the on-screen buttons, keyboard +/−, mouse wheel or right/left stick clicks. Indoors retains room framing. Menu, Esc, F10 and Start open pause during ordinary walking. Save explicitly before closing the tab. Relaxed time gives each game hour 90 real seconds. Dialogue suspends the clock and restores the preceding pause state. Fumi remembers a windowsill preference through the usual save flags. Portraits use crops from the repository sheets.
+
+[Title](presentation/title.png) · [Street](presentation/walk.png) · [Conversation](presentation/talk.png) · [Reply](presentation/reply.png) · [Pause](presentation/pause.png)
+
+Design references include the slow daily routines in [Japanese Rural Life Adventure](https://apps.apple.com/us/app/japanese-rural-life-adventure/id1634749545) and the choice to wander in [A Short Hike](https://www.ashorthike.com/). The street shortcut lets new players explore immediately. Reading and choosing a reply take no game time.
+
+Run tests/presentation.tscn with Godot 4.3 and an empty isolated HOME and XDG_DATA_HOME. With a graphical display the test also writes PNGs to user://. This passed along with commerce, neighborhood_expansion, districts, life and home_cinema. Chromium WebGL reached the updated street via Explore the street. Physical controllers, iOS/Android, browser save persistence and every menu layout still need device checks.

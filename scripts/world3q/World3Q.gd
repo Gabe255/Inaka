@@ -23,8 +23,13 @@ var npcs: Array = []
 var hud: CanvasLayer
 var clock_lbl: Label
 var prompt: Label
-var dialog: PanelContainer
-var dialog_lbl: Label
+const Porch = preload("res://scripts/ui/Porch.gd")
+const Conversation = preload("res://scripts/ui/Conversation.gd")
+const SmallTalk = preload("res://scripts/world3q/SmallTalk.gd")
+var dialog: Conversation
+var dialogue_paused := false
+var controls := HBoxContainer.new()
+var zoom_controls := HBoxContainer.new()
 var dialog_lines: Array = []
 var toast: Label
 var fade: ColorRect
@@ -139,8 +144,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.position_smoothing_speed = 7.0
 	cam.limit_left = int(bounds.position.x); cam.limit_top = int(bounds.position.y)
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
-	cam.zoom = Vector2.ONE * float(Settings.get_v("zoom", 1.0))
+	cam.zoom = Vector2.ONE * clampf(float(Settings.get_v("zoom", 1.75)), 1.0, 2.5)
 	if id in OUTDOOR:
+		cam.position.y = -50
 		player.add_child(cam)
 	else:
 		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
@@ -1207,17 +1213,6 @@ func _sleep() -> void:
 		_transit = false
 		say(["Morning. %s." % Clock.date_text()]))
 
-const NPC_LINES := {
-	"ren": [["It’s quiet here. Good place to think about a song."], ["Come by the ramen stall when it opens. I’m trying something new."]],
-	"daichi": [["You moved in and didn’t even tell me what snacks you brought?", "Come find me in the park sometime."], ["The vending machine stole my coin. We are NOT friends anymore."]],
-	"fumi": [["Settling in, dear? Your room is always there when you need a rest."], ["The park is lovely this time of year. Take the long way home."]],
-	"hana": [["Oh! You're the new person in 102, right? I'm Hana.", "I come here every morning for the coffee. Well, mostly for the coffee."],
-		["Rainy days are the best for café windows. Everything outside looks like a painting."],
-		["If you see Ren, tell him the bread was perfect yesterday. He'll pretend not to care."]],
-	"mika": [["...Hi. Mika. I'm just walking. It helps me think.", "The cat on the keychain? Her name is Mochi. She's not real. Yet."],
-		["The vending machine by Sakura Heights has melon soda again. Important information."]],
-}
-
 func _talk(id: String, who: Actor3Q) -> void:
 	if id == "fumi" and Game.flags.get("intro_pending", false) and not Cinema.seen(Game.flags,"welcome"):
 		_start_cinema("welcome",who)
@@ -1228,16 +1223,14 @@ func _talk(id: String, who: Actor3Q) -> void:
 	if id == "ren" and area == "park" and Clock.hour_f() >= 22.0 and not Cinema.seen(Game.flags,"night_music"):
 		_start_cinema("night_music", who)
 		return
-	var seen: Array = Game.seen.get(id, [])
-	var sets: Array = NPC_LINES[id]
-	var pick := 0
-	for i in sets.size():
-		if not seen.has("w3q_%d" % i):
-			pick = i; break
-		pick = (Clock.day_index() + i) % sets.size()
-	Game.share_moment(id, "w3q_%d" % pick)
-	var lines: Array = []
-	for l in sets[pick]: lines.append("%s: %s" % [id.capitalize(), l])
+	var lines := SmallTalk.visit(id, Clock.raining())
+	if id == "fumi":
+		var reply := int(Game.flags.get("fumi_windowsill", -1))
+		if not Game.flags.has("fumi_windowsill"):
+			lines.append({"question": "Fumi: What would you grow there?"})
+		elif reply >= 0 and reply < SmallTalk.SILL.size() and not Game.flags.get("fumi_recalled", false):
+			lines.append("Fumi: " + SmallTalk.SILL[reply][2])
+			Game.flags["fumi_recalled"] = true
 	say(lines, func(): who.busy = false)
 
 # ------------------------------------------------------------------------------------------ per frame
@@ -1253,8 +1246,10 @@ func _process(delta: float) -> void:
 					n.target = pts[i]
 		for it in interactables:
 			if it.has("actor"): it.pos = it.actor.global_position
-	if _transit or journey_active or not cinema_id.is_empty():
-		return
+	controls.visible = not (_transit or journey_active or dialog.visible or shop_panel.visible or not cinema_id.is_empty())
+	clock_lbl.visible = controls.visible
+	zoom_controls.visible = controls.visible and area in OUTDOOR
+	if _transit or journey_active or not cinema_id.is_empty(): return
 	if shop_panel.visible: return
 	if not dialog.visible: _sync_people()
 	if not pending_spot.is_empty() and not dialog.visible:
@@ -1287,16 +1282,17 @@ func _process(delta: float) -> void:
 	if focus:
 		prompt.text = "%s  %s · %s" % [_key("interact"), focus.verb, focus.label]
 		prompt.visible = true
-		var sp: Vector2 = get_viewport().get_canvas_transform() * (player.global_position + Vector2(0, -112))
-		prompt.position = sp - Vector2(prompt.size.x / 2, 0)
+		var sp: Vector2 = get_viewport().get_canvas_transform() * (player.global_position + Vector2(0, -94 - 46 / cam.zoom.y))
+		prompt.reset_size()
+		prompt.position = Vector2(clampf(sp.x - prompt.size.x / 2, 12, 1332 - prompt.size.x), maxf(80, sp.y))
 	else:
 		prompt.visible = false
-	touch_btn.visible = Settings.device == "touch" and (focus != null or dialog.visible)
-	if area in OUTDOOR and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
-	if area in OUTDOOR and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
+	touch_btn.visible = Settings.device == "touch" and (focus != null or (dialog.visible and not dialog.choices.visible))
+	if area in OUTDOOR and controls.visible and Input.is_action_just_pressed("zoom_in"): _zoom(0.25)
+	if area in OUTDOOR and controls.visible and Input.is_action_just_pressed("zoom_out"): _zoom(-0.25)
 
 func _zoom(d: float) -> void:
-	var z := clampf(cam.zoom.x + d, 1.0, 2.0)
+	var z := clampf(cam.zoom.x + d, 1.0, 2.5)
 	cam.zoom = Vector2(z, z)
 	Settings.set_v("zoom", z)
 
@@ -1327,6 +1323,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if dialog.visible:
+		if dialog.choices.visible:
+			if e.is_action_pressed("cancel"): _next_line()
+			elif e.is_action_pressed("interact"):
+				var button := get_viewport().gui_get_focus_owner()
+				if button and button.get_parent() == dialog.choices: _reply_to_fumi(button.get_index())
+			return
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()
 		return
@@ -1340,8 +1342,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		_use(focus); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("cancel") and player.sitting:
 		player.sit(false)
-	elif e.is_action_pressed("pause"):
-		_return_title()
+	elif e.is_action_pressed("pause") or e.is_action_pressed("cancel"):
+		_open_shop("pause")
+		get_viewport().set_input_as_handled()
+	elif area in OUTDOOR and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom(0.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -0.25)
 	elif (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 		var wp: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
 		pending_spot.clear()
@@ -1392,52 +1397,43 @@ func _update_time() -> void:
 	clock_lbl.text = "%s · %s   %s   %s" % [Districts.title(area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
 
 # ------------------------------------------------------------------------------------------ HUD
+func _hud_button(bar: HBoxContainer, caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(60 if bar == zoom_controls else 108, 56)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	bar.add_child(button)
+	return button
+
 func _hud() -> void:
 	hud = CanvasLayer.new(); hud.layer = 10; add_child(hud)
 	clock_lbl = Label.new()
 	clock_lbl.position = Vector2(18, 12)
 	clock_lbl.add_theme_font_size_override("font_size", 20)
-	clock_lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
-	clock_lbl.add_theme_constant_override("outline_size", 6)
+	clock_lbl.add_theme_stylebox_override("normal", Porch.surface(Porch.PINE, Porch.HONEY))
+	clock_lbl.add_theme_color_override("font_color", Porch.PAPER)
 	hud.add_child(clock_lbl)
-	var back := Button.new(); back.text = "Title"; back.position = Vector2(1250, 10); back.focus_mode = Control.FOCUS_NONE
-	back.pressed.connect(func():
-		if not _transit and not journey_active and not shop_panel.visible and not dialog.visible:
-			_return_title())
-	hud.add_child(back)
-	wallet_btn = Button.new()
-	wallet_btn.position = Vector2(1070, 10)
-	wallet_btn.custom_minimum_size = Vector2(160, 44)
-	wallet_btn.focus_mode = Control.FOCUS_NONE
-	wallet_btn.pressed.connect(func(): _open_shop("bag"))
-	hud.add_child(wallet_btn)
-	var map_button := Button.new()
-	map_button.text = "Phone"
-	map_button.position = Vector2(970, 10)
-	map_button.custom_minimum_size = Vector2(90, 44)
-	map_button.focus_mode = Control.FOCUS_NONE
-	map_button.pressed.connect(func(): _open_shop("phone"))
-	hud.add_child(map_button)
+	controls.position = Vector2(985, 12)
+	zoom_controls.position = Vector2(1198, 680)
+	for bar in [controls, zoom_controls]:
+		bar.theme = Porch.theme(21)
+		bar.add_theme_constant_override("separation", 8)
+		hud.add_child(bar)
+	_hud_button(controls, "Phone", _open_shop.bind("phone"))
+	wallet_btn = _hud_button(controls, "Bag", _open_shop.bind("bag"))
+	_hud_button(controls, "Menu", _open_shop.bind("pause"))
+	_hud_button(zoom_controls, "−", _zoom.bind(-0.25))
+	_hud_button(zoom_controls, "+", _zoom.bind(0.25))
 	_refresh_wallet()
-	var hint := Label.new()
-	hint.text = "Move: WASD / stick / tap    Jog: Shift / RB    Use: E / Ⓐ    Zoom: + −    Title: F10 / Start"
-	hint.position = Vector2(18, 722); hint.add_theme_font_size_override("font_size", 14)
-	hint.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2)); hint.add_theme_constant_override("outline_size", 5)
-	hud.add_child(hint)
 	prompt = Label.new()
 	prompt.add_theme_font_size_override("font_size", 17)
 	var ps := StyleBoxFlat.new(); ps.bg_color = Color(0.1, 0.09, 0.18, 0.85); ps.set_corner_radius_all(8); ps.content_margin_left = 10; ps.content_margin_right = 10; ps.content_margin_top = 4; ps.content_margin_bottom = 4
 	prompt.add_theme_stylebox_override("normal", ps)
 	prompt.visible = false
 	hud.add_child(prompt)
-	dialog = PanelContainer.new()
-	var ds := StyleBoxFlat.new(); ds.bg_color = Color(0.99, 0.96, 0.92, 0.96); ds.set_corner_radius_all(14); ds.border_color = Color("#3b3446"); ds.set_border_width_all(3)
-	ds.content_margin_left = 22; ds.content_margin_right = 22; ds.content_margin_top = 14; ds.content_margin_bottom = 14
-	dialog.add_theme_stylebox_override("panel", ds)
-	dialog.position = Vector2(222, 560); dialog.size = Vector2(900, 120); dialog.custom_minimum_size = Vector2(900, 120)
-	dialog_lbl = Label.new(); dialog_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialog_lbl.add_theme_font_size_override("font_size", 22); dialog_lbl.add_theme_color_override("font_color", Color("#2e2838"))
-	dialog.add_child(dialog_lbl)
+	dialog = Conversation.new()
+	dialog.replied.connect(_reply_to_fumi)
 	dialog.visible = false
 	hud.add_child(dialog)
 	toast = Label.new(); toast.position = Vector2(0, 80); toast.size = Vector2(1344, 30)
@@ -1445,12 +1441,13 @@ func _hud() -> void:
 	toast.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2)); toast.add_theme_constant_override("outline_size", 6)
 	toast.modulate.a = 0; hud.add_child(toast)
 	touch_btn = Button.new(); touch_btn.text = "A"; touch_btn.add_theme_font_size_override("font_size", 34)
-	touch_btn.position = Vector2(1210, 600); touch_btn.custom_minimum_size = Vector2(96, 96); touch_btn.focus_mode = Control.FOCUS_NONE
+	touch_btn.position = Vector2(1210, 560); touch_btn.custom_minimum_size = Vector2(96, 96); touch_btn.focus_mode = Control.FOCUS_NONE
 	touch_btn.modulate.a = float(Settings.get_v("touch_opacity", 0.8))
 	touch_btn.pressed.connect(func():
 		if dialog.visible: _next_line()
 		elif focus: _use(focus))
 	touch_btn.visible = false
+	touch_btn.theme = controls.theme
 	hud.add_child(touch_btn)
 	_make_shop_panel()
 	fade = ColorRect.new(); fade.color = Color(0.06, 0.05, 0.12, 1.0); fade.size = Vector2(1344, 756); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1666,15 +1663,16 @@ func _wardrobe() -> void:
 
 func _refresh_wallet() -> void:
 	if wallet_btn:
-		wallet_btn.text = "¥%d · Bag" % Commerce.wallet(Game.flags)
+		wallet_btn.tooltip_text = "¥%d" % Commerce.wallet(Game.flags)
 
 func _make_shop_panel() -> void:
 	shop_panel = PanelContainer.new()
+	shop_panel.theme = Porch.theme()
 	shop_panel.position = Vector2(372, 100)
 	shop_panel.custom_minimum_size = Vector2(600, 0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#282235")
-	style.border_color = Color("#ba9baa")
+	style.bg_color = Color("#20383e")
+	style.border_color = Porch.HONEY
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(12)
 	style.content_margin_left = 24
@@ -1698,15 +1696,55 @@ func _open_shop(mode: String) -> void:
 	touch_btn.hide()
 	if not shop_panel.visible:
 		shop_was_paused = Clock.paused
-		if Settings.get_v("pause_in_menus", true): Clock.paused = true
+		if mode == "pause" or Settings.get_v("pause_in_menus", true): Clock.paused = true
 	shop_mode = mode
 	shop_panel.show()
 	_render_shop()
+
+func _pause_menu() -> void:
+	var heading := Label.new()
+	heading.text = Districts.title(area) + "    ·    " + Clock.clock_text()
+	heading.add_theme_font_size_override("font_size", 26)
+	shop_content.add_child(heading)
+	var help := Label.new()
+	help.text = "Walk with WASD, the stick or a tap. Use E or A to interact.\nZoom outdoors with + / − or click the right / left stick."
+	shop_content.add_child(help)
+	for caption in ["Resume", "Day length", "Motion", "Save", "Save and return to title"]:
+		var button := Button.new()
+		button.text = caption
+		button.custom_minimum_size.y = 58
+		shop_content.add_child(button)
+		match caption:
+			"Resume":
+				button.pressed.connect(_close_shop)
+				button.grab_focus()
+			"Day length":
+				button.text = "Day length   ·   " + ("Relaxed" if Clock.hour_seconds >= 90 else "Normal")
+				button.pressed.connect(func():
+					Settings.set_v("day_length", 45.0 if Clock.hour_seconds >= 90 else 90.0)
+					button.text = "Day length   ·   " + ("Relaxed" if Clock.hour_seconds >= 90 else "Normal"))
+			"Motion":
+				button.text = "Reduced motion   ·   " + ("On" if Settings.get_v("reduced_motion") else "Off")
+				button.pressed.connect(func():
+					var reduced := not bool(Settings.get_v("reduced_motion"))
+					Settings.set_v("reduced_motion", reduced)
+					cam.position_smoothing_enabled = area in OUTDOOR and not reduced
+					button.text = "Reduced motion   ·   " + ("On" if reduced else "Off"))
+			"Save":
+				button.pressed.connect(func():
+					button.text = "Saved on this device" if _commerce_save_note().is_empty() else "Save failed. Try again.")
+			_:
+				button.pressed.connect(func():
+					_close_shop()
+					_return_title())
 
 func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	if shop_mode == "pause":
+		_pause_menu()
+		return
 	if shop_mode in ["decorate", "furniture_shop"]:
 		_render_home_menu(message)
 		return
@@ -1789,21 +1827,35 @@ func _close_shop() -> void:
 
 var _on_done = null
 func say(lines: Array, done = null) -> void:
+	if not dialog.visible: dialogue_paused = Clock.paused
+	Clock.paused = true
 	dialog_lines = lines.duplicate()
 	_on_done = done
 	player.busy = true
 	dialog.visible = true
 	_next_line()
 
+func _reply_to_fumi(index: int) -> void:
+	if not dialog.choices.visible or index < 0 or index >= SmallTalk.SILL.size(): return
+	Game.flags["fumi_windowsill"] = index
+	dialog_lines.push_front("Fumi: " + SmallTalk.SILL[index][1])
+	_next_line()
+
 func _next_line() -> void:
 	if dialog_lines.is_empty():
+		dialog.choices.hide()
 		dialog.visible = false
+		Clock.paused = dialogue_paused
 		if player: player.busy = false
 		var callback = _on_done
 		_on_done = null
 		if callback: callback.call()
 		return
-	dialog_lbl.text = dialog_lines.pop_front()
+	var entry = dialog_lines.pop_front()
+	if entry is Dictionary:
+		dialog.present(entry.question, false, [SmallTalk.SILL[0][0], SmallTalk.SILL[1][0]])
+	else:
+		dialog.present(entry, dialog_lines.is_empty())
 
 func toast_msg(t: String) -> void:
 	toast.text = t
