@@ -21,7 +21,7 @@ static func feed(day: int, season: String) -> Array:
 	return ["Hana · Sketchbook update: a little " + season.to_lower() + " color.", ["Daichi · Unverified arcade champion.","Daichi · Today's weather: snack weather."][day % 2], "Mika · The neighborhood cat has claimed another bench.", "Ren · A melody for the evening train.", "Fumi · Found an old photograph of Sakura Heights."]
 static func resident_here(id: String, area: String, hour: float) -> bool:
 	if id == "mika": return area == "danbini" and (hour >= 21 or hour < 4)
-	if id == "ren": return (area == "ramen" and hour >= 11 and hour < 22) or (area == "park" and (hour < 11 or hour >= 22))
+	if id == "ren": return (area == "ramen_inside" and hour >= 11 and hour < 22) or (area == "park" and (hour < 11 or hour >= 22))
 	return true
 static func hobby(flags: Dictionary, id: String, day: int) -> String:
 	var state: Dictionary = flags.get("hobby_days", {})

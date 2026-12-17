@@ -180,7 +180,7 @@ func paint(x0: int, y0: int, x1: int, y1: int, name: String) -> void:
 func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
 	var m: Dictionary = man.props[name]
 	var s := Sprite2D.new()
-	s.texture = load(ART + name + ".png")
+	s.texture = load(ART + name + "." + str(m.get("ext", "png")))
 	s.centered = false
 	s.offset = Vector2(-m.size[0] / 2.0, -m.size[1])
 	s.position = pos
@@ -199,7 +199,7 @@ func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
 		add_child(body)
 	if m.lit:
 		var l := Sprite2D.new()
-		l.texture = load(ART + name + "_lit.png")
+		l.texture = load(ART + name + "_lit." + str(m.get("ext", "png")))
 		l.centered = false
 		l.offset = s.offset
 		l.position = pos
@@ -398,7 +398,7 @@ func _new_outdoor(id: String) -> void:
 			paint(0, 12, 47, 18, "paver_b")
 			paint(0, 24, 47, 27, "asphalt")
 			prop("house", Vector2(300, 320))
-			prop("danbini", Vector2(1200, 320))
+			prop("mori_furniture", Vector2(1200, 320))
 			prop("cafe", Vector2(310, 690))
 			_sign("MORI HOME GOODS", Vector2(1200, 335))
 			_sign("BAKERY", Vector2(310, 705))
@@ -410,7 +410,7 @@ func _new_outdoor(id: String) -> void:
 			paint(0, 12, 47, 20, "paver_a")
 			paint(21, 0, 26, 29, "paver_b")
 			paint(4, 21, 17, 27, "grass_flowers")
-			prop("apartment", Vector2(740, 335))
+			prop("hoshino_library", Vector2(740, 335))
 			prop("tree_sakura", Vector2(240, 710))
 			prop("tree_sakura", Vector2(1250, 710))
 			_sign("HOSHINO LIBRARY", Vector2(740, 350))
@@ -421,7 +421,10 @@ func _new_outdoor(id: String) -> void:
 		"shrine":
 			paint(20, 3, 27, 29, "paver_a")
 			paint(12, 8, 35, 14, "gravel")
-			prop("house", Vector2(768, 375))
+			prop("hilltop_shrine", Vector2(768, 375))
+			# Gate is decorative overhead architecture; its footprint must not close the path.
+			var gate := prop("torii", Vector2(768, 620))
+			gate.modulate = Color("#e5d9d1")
 			_sign("HILLTOP SHRINE", Vector2(768, 390))
 			for p in [Vector2(250, 260), Vector2(1270, 260), Vector2(380, 760), Vector2(1150, 760)]:
 				prop("tree_sakura", p)
@@ -457,7 +460,7 @@ func _new_interior(id: String) -> void:
 	match id:
 		"ramen_inside":
 			prop("kitchen", Vector2(510, 125))
-			prop("desk", Vector2(510, 225))
+			prop("ramen_counter", Vector2(510, 225))
 			for p in [Vector2(135, 210), Vector2(300, 290)]:
 				prop("kotatsu", p)
 				prop("bench", p + Vector2(0, 62))
@@ -467,7 +470,8 @@ func _new_interior(id: String) -> void:
 			_exit_to(Vector2(336, 456), "ramen", Vector2(440, 440), "down")
 		"arcade_inside":
 			paint(0, 2, 20, 12, "tatami")
-			for x in [135, 270, 405, 540]: prop("vending", Vector2(x, 140))
+			for x in [135, 270, 405]: prop("arcade_cabinet", Vector2(x, 140))
+			prop("vending", Vector2(540, 140))
 			prop("desk", Vector2(530, 310))
 			spot(Vector2(135, 158), "Lost Signal", "Play", func(): _start_activity("arcade"), 55)
 			spot(Vector2(270, 158), "ECLIPSE display", "Inspect", func(): _hidden("arcade"), 55)
@@ -485,7 +489,7 @@ func _new_interior(id: String) -> void:
 			_exit_to(Vector2(336, 456), "shopping", Vector2(1200, 390), "down")
 		"library":
 			for x in [130, 300, 470]: prop("bookshelf", Vector2(x, 145))
-			prop("desk", Vector2(540, 310))
+			prop("library_table", Vector2(540, 310))
 			for p in [Vector2(160, 340), Vector2(310, 340)]:
 				prop("bench", p)
 				_park_seat(p)
@@ -597,8 +601,8 @@ func _shop(store: bool) -> void:
 	if store:
 		prop("desk", Vector2(512, 144))
 		for x in [135, 270, 405]:
-			prop("bookshelf", Vector2(x, 190))
-			prop("bookshelf", Vector2(x, 330))
+			prop("shop_shelf", Vector2(x, 190))
+			prop("shop_shelf", Vector2(x, 330))
 		prop("vending", Vector2(605, 260))
 		spot(Vector2(135, 208), "Snack shelf", "Browse", func(): _open_shop("snacks"))
 		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): _open_shop("drinks"))
@@ -689,6 +693,7 @@ func _district(id: String) -> void:
 			paint(3, 9, 44, 11, "paver_a")
 			wall(Rect2(96, 160, 1344, 128))
 			_sign("MINAMI STATION", Vector2(768, 335))
+			prop("minami_station", Vector2(768, 330))
 			prop("house", Vector2(310, 380))
 			prop("danbini", Vector2(1210, 380))
 			spot(Vector2(768, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
@@ -696,21 +701,18 @@ func _district(id: String) -> void:
 			_exit_to(Vector2(1470, 490), "street", Vector2(100, 550), "right")
 		"ramen":
 			paint(0, 18, 47, 22, "asphalt")
-			prop("cafe", Vector2(440, 380))
+			prop("ren_ramen", Vector2(440, 380))
 			prop("house", Vector2(1120, 380))
 			_sign("REN'S RAMEN", Vector2(440, 390))
 			prop("vending", Vector2(650, 420))
 			prop("aframe", Vector2(520, 445))
 			spot(Vector2(440, 410), "Ren’s ramen", "Enter", func(): _enter_ramen(), 60)
-			if Clock.hour_f() >= 11.0 and Clock.hour_f() < 22.0:
-				var ren := _npc("ren", Vector2(560, 405), "down")
-				spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 50)
 			spot(Vector2(1120, 410), "Help wanted", "Kitchen shift", func(): _open_shop("work_ramen"), 60)
 			_exit_to(Vector2(70, 490), "park", Vector2(1420, 490), "left")
 			_exit_to(Vector2(1470, 490), "neon", Vector2(100, 490), "right")
 		"neon":
 			paint(0, 18, 47, 22, "asphalt")
-			prop("danbini", Vector2(360, 380))
+			prop("neon_arcade", Vector2(360, 380))
 			prop("cafe", Vector2(800, 380))
 			prop("house", Vector2(1250, 380))
 			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
@@ -1478,14 +1480,14 @@ func _sync_people() -> void:
 	var key := "%s:%d" % [area, Clock.hour_i()]
 	if key == schedule_key: return
 	schedule_key = key
-	if area not in ["danbini", "park", "ramen"]: return
+	if area not in ["danbini", "park", "ramen_inside"]: return
 	var id := "mika" if area == "danbini" else "ren"
 	var should := Life.resident_here(id, area, Clock.hour_f())
 	var existing: Actor3Q = null
 	for n in npcs:
 		if n.name == id: existing = n
 	if should and existing == null:
-		var p := Vector2(512, 102) if area == "danbini" else Vector2(870, 650) if area == "park" else Vector2(560, 405)
+		var p := Vector2(512, 102) if area == "danbini" else Vector2(870, 650) if area == "park" else Vector2(510, 178)
 		var person := _npc(id, p, "down")
 		spot(p, id.capitalize(), "Talk", func(): _talk(id, person), 56)
 	elif not should and existing != null:

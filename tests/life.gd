@@ -23,7 +23,7 @@ func _ready() -> void:
 	check(data.activity_best.arcade == 3 and data.unrelated == 42, "score and unrelated state")
 	check(Life.resident_here("mika","danbini",23.0), "Mika night shift")
 	check(not Life.resident_here("mika","danbini",12.0), "Mika daytime")
-	check(Life.resident_here("ren","ramen",12.0), "Ren at ramen")
+	check(Life.resident_here("ren","ramen_inside",12.0), "Ren at ramen")
 	check(Life.resident_here("ren","park",23.0), "Ren at park")
 	print("LIFE RESULT: ", fails, " failures")
 	get_tree().quit(1 if fails else 0)

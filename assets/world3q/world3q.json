@@ -69,7 +69,7 @@
    ],
    "interact": null,
    "lit": true,
-   "label": "Caf\u00e9 Komorebi",
+   "label": "Café Komorebi",
    "occluder": false,
    "license": "original, procedural (tools/gen_3q.py)",
    "doors": [
@@ -499,6 +499,204 @@
    "label": "",
    "occluder": false,
    "license": "original"
+  },
+  "minami_station": {
+   "size": [
+    420,
+    248
+   ],
+   "foot": [
+    -202,
+    -24,
+    404,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "station",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "ren_ramen": {
+   "size": [
+    320,
+    228
+   ],
+   "foot": [
+    -152,
+    -24,
+    304,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "ramen",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "neon_arcade": {
+   "size": [
+    336,
+    244
+   ],
+   "foot": [
+    -160,
+    -24,
+    320,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "arcade",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "mori_furniture": {
+   "size": [
+    400,
+    232
+   ],
+   "foot": [
+    -192,
+    -24,
+    384,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "furniture",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "hoshino_library": {
+   "size": [
+    480,
+    252
+   ],
+   "foot": [
+    -232,
+    -24,
+    464,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "library",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "hilltop_shrine": {
+   "size": [
+    320,
+    230
+   ],
+   "foot": [
+    -152,
+    -24,
+    304,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "shrine",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork, authored for this repository"
+  },
+  "arcade_cabinet": {
+   "size": [
+    62,
+    108
+   ],
+   "foot": [
+    -27,
+    -18,
+    54,
+    18
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "arcade_cabinet",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork"
+  },
+  "ramen_counter": {
+   "size": [
+    174,
+    90
+   ],
+   "foot": [
+    -84,
+    -28,
+    168,
+    28
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "ramen_counter",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork"
+  },
+  "library_table": {
+   "size": [
+    120,
+    76
+   ],
+   "foot": [
+    -58,
+    -34,
+    116,
+    34
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "library_table",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork"
+  },
+  "torii": {
+   "size": [
+    144,
+    132
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "torii",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork"
+  },
+  "shop_shelf": {
+   "size": [
+    106,
+    110
+   ],
+   "foot": [
+    -50,
+    -20,
+    100,
+    20
+   ],
+   "interact": null,
+   "lit": false,
+   "label": "shop_shelf",
+   "occluder": false,
+   "ext": "svg",
+   "license": "Original INAKA pixel-grid environment artwork"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"
