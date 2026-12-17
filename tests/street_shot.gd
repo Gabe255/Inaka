@@ -53,13 +53,13 @@ func _ready() -> void:
 	ok(w.dialog.visible, "vending gives a message")
 	await _shot("street_vending")
 	w._next_line(); await _frames(2)
-	# talk to Hana: closeness grows once per new conversation only
-	var h0: int = Game.hearts.get("hana", 0)
+	# talk to Daichi: closeness grows once per new conversation only
+	var h0: int = Game.hearts.get("daichi", 0)
 	p.global_position = Vector2(1300, 410); p.spr.face("up"); await _frames(4)
-	ok(w.focus != null and w.focus.label == "Hana", "Hana can be talked to")
+	ok(w.focus != null and w.focus.label == "Daichi", "Daichi can be talked to")
 	w._use(w.focus); await _frames(2)
 	while w.dialog.visible: w._next_line(); await _frames(1)
-	ok(Game.hearts.get("hana", 0) > h0, "a new chat with Hana counts once")
+	ok(Game.hearts.get("daichi", 0) > h0, "a new chat with Daichi counts once")
 	# night + rain
 	Clock.set_hour(21.5); Clock.from_dict(Clock.to_dict())
 	var day_i := Clock.day_index()

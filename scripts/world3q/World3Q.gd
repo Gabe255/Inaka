@@ -87,6 +87,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	player = Player3Q.new()
 	player.setup(look)
 	player.position = at
+	player.busy = _transit
 	ysort.add_child(player)
 	player.spr.face(face)
 	cam = Camera2D.new()
@@ -268,6 +269,9 @@ func _street() -> void:
 	spot(daichi.position, "Daichi", "Talk", func(): _talk("daichi", daichi), 56)
 	var fumi := _npc("fumi", Vector2(715, 365), "down")
 	spot(fumi.position, "Grandma Fumi", "Talk", func(): _talk("fumi", fumi), 56)
+	_make_rain()
+
+func _make_rain() -> void:
 	# rain (screen space, cheap: 140 particles; reduced-weather setting halves it)
 	var rl := CanvasLayer.new(); rl.layer = 2; add_child(rl)
 	rain = CPUParticles2D.new()
@@ -348,7 +352,7 @@ func _shop(store: bool) -> void:
 	bg.z_index = -40
 	add_child(bg)
 	# Top wall and sides are temporary reusable fixtures, not final store artwork.
-	for x in range(16, 672, 64):
+	for x in [128, 384, 640]:
 		prop("low_wall", Vector2(x, 34))
 	wall(Rect2(0, -32, 672, 68))
 	wall(Rect2(-32, 0, 32, 480))
@@ -412,6 +416,7 @@ func _park() -> void:
 	spot(Vector2(760, 105), "Park overlook", "Look", func(): say(["A quiet view of the rooftops. Somewhere beyond them, a train passes."]))
 	var ren := _npc("ren", Vector2(870, 650), "left")
 	spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
+	_make_rain()
 
 func _park_seat(p: Vector2) -> void:
 	spot(p + Vector2(0, 15), "Park bench", "Sit", func(): _sit_at(p + Vector2(0, 14)))
@@ -431,7 +436,9 @@ func go(id: String, at: Vector2, face := "down") -> void:
 		Game.flags["w3q_x"] = at.x; Game.flags["w3q_y"] = at.y
 		Save.save(0))
 	tw.tween_property(fade, "color:a", 0.0, 0.3)
-	tw.tween_callback(func(): _transit = false)
+	tw.tween_callback(func():
+		_transit = false
+		if is_instance_valid(player): player.busy = false)
 
 func _vend() -> void:
 	player.do_interact()
