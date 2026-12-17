@@ -609,9 +609,11 @@ func _render_neighborhood_menu(message: String) -> void:
 			rows.add_child(l)
 	elif shop_mode in ["train", "bus"]:
 		for route in Districts.routes(area, shop_mode):
-			var label := "%s · ¥%d · %d min" % [Districts.title(route.to), route.fare, route.minutes]
+			var fare := Districts.effective_fare(Game.flags, area, route)
+			var label := "%s · ¥%d · %d min" % [Districts.title(route.to), fare, route.minutes]
+			if fare == 0 and int(route.fare) > 0: label += " · courtesy return"
 			var btn := _menu_button(rows, label, _board.bind(route))
-			btn.disabled = Commerce.wallet(Game.flags) < int(route.fare)
+			btn.disabled = Commerce.wallet(Game.flags) < fare
 			if first == null and not btn.disabled: first = btn
 	else:
 		var job: Dictionary = Districts.JOBS.get(shop_mode, {})
@@ -647,7 +649,7 @@ func _work_shift(id: String) -> void:
 func _board(route: Dictionary) -> void:
 	if journey_active or not shop_panel.visible or shop_mode not in ["train", "bus"]: return
 	if not Districts.routes(area, shop_mode).has(route): return
-	if not Districts.pay_fare(Game.flags, route): return
+	if not Districts.pay_fare(Game.flags, route, area): return
 	var vehicle := shop_mode
 	_close_shop()
 	_refresh_wallet()
@@ -835,9 +837,13 @@ func _sit_at(p: Vector2) -> void:
 	toast_msg("Move to stand up")
 
 func _sleep() -> void:
-	if Clock.hour_f() > 6.0 and Clock.hour_f() < 20.0:
-		say(["You're not sleepy yet. Maybe later tonight."])
-		return
+	if _transit or journey_active: return
+	_transit = true
+	player.target = null
+	player.velocity = Vector2.ZERO
+	player.busy = true
+	prompt.hide()
+	touch_btn.hide()
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.6)
 	tw.tween_callback(func():
@@ -846,7 +852,9 @@ func _sleep() -> void:
 		_update_time())
 	tw.tween_interval(0.6)
 	tw.tween_property(fade, "color:a", 0.0, 0.8)
-	tw.tween_callback(func(): say(["Morning. %s." % Clock.date_text()]))
+	tw.tween_callback(func():
+		_transit = false
+		say(["Morning. %s." % Clock.date_text()]))
 
 const NPC_LINES := {
 	"ren": [["It’s quiet here. Good place to think about a song."], ["Come by the ramen stall when it opens. I’m trying something new."]],

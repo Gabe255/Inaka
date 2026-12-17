@@ -23,8 +23,14 @@ static func routes(area: String, mode: String) -> Array:
 			"station": return [{"to":"park","fare":100,"minutes":10}]
 			"park": return [{"to":"station","fare":100,"minutes":10}]
 	return []
-static func pay_fare(flags: Dictionary, route: Dictionary) -> bool:
+# Remote destinations have no walking route home. Never trap a player who spent their last yen.
+static func effective_fare(flags: Dictionary, area: String, route: Dictionary) -> int:
 	var fare: int = route.get("fare", -1)
+	var commerce = preload("res://scripts/world3q/Commerce.gd")
+	if area in ["coast", "country"] and route.get("to", "") == "station" and fare > commerce.wallet(flags): return 0
+	return fare
+static func pay_fare(flags: Dictionary, route: Dictionary, area := "") -> bool:
+	var fare := effective_fare(flags, area, route)
 	var commerce = preload("res://scripts/world3q/Commerce.gd")
 	if fare < 0 or commerce.wallet(flags) < fare: return false
 	flags["wallet_yen"] = commerce.wallet(flags) - fare
