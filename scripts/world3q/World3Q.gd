@@ -56,6 +56,14 @@ var effect_audio: AudioStreamPlayer
 var transition_caption: Label
 var atmospheric_fx: Node2D
 var track_wet_shoes := false
+const Life = preload("res://scripts/world3q/Life.gd")
+var activity_kind := ""
+var activity_round := 0
+var activity_score := 0
+var activity_question: Dictionary = {}
+var activity_done := false
+var schedule_key := ""
+var radio_on := true
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -139,6 +147,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	_update_time()
 	Game.flags["w3q_area"] = id
 	Districts.visit(Game.flags, id)
+	Life.journal(Game.flags, Clock.day_index(), id)
+	schedule_key = ""
+	_sync_people()
 
 func _tileset() -> TileSet:
 	var ts := TileSet.new()
@@ -353,6 +364,9 @@ func _room() -> void:
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
 	spot(Vector2(398, 206), "Desk", "Memory Lane", func(): _open_shop("memories"))
 	spot(Vector2(210, 170), "Window", "Look outside", _window_view, 45)
+	spot(Vector2(28, 410), "Houseplant", "Care for plant", func(): _hobby("plant"), 45)
+	spot(Vector2(112, 235), "Kitchen counter", "Cook", func(): _start_activity("cook"), 45)
+	spot(Vector2(260, 190), "Record player", "Music", func(): _open_shop("music"), 40)
 	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
@@ -448,6 +462,8 @@ func _park() -> void:
 	spot(Vector2(760, 880), "River Walk", "Follow the path", func(): go("river", Vector2(760, 100), "down"), 65)
 	spot(Vector2(220, 490), "Bus stop", "Timetable", func(): _open_shop("bus"), 42)
 	spot(Vector2(1110, 725), "Blossom garden", "Look", _tree_line)
+	spot(Vector2(520, 720), "Picnic lawn", "Have a picnic", func(): _hobby("picnic"), 50)
+	spot(Vector2(1370, 620), "Friendly cat", "Say hello", func(): _hobby("cat"), 45)
 	spot(Vector2(760, 105), "Park overlook", "Look", func(): _hidden("overlook"))
 	if Clock.hour_f() < 11.0 or Clock.hour_f() >= 22.0:
 		var ren := _npc("ren", Vector2(870, 650), "left")
@@ -509,6 +525,8 @@ func _district(id: String) -> void:
 			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
 			_sign("RECORDS & BOOKS", Vector2(800, 392))
 			spot(Vector2(360, 415), "Arcade window", "Look", func(): _hidden("arcade"), 60)
+			spot(Vector2(500, 425), "Lost Signal cabinet", "Play free game", func(): _start_activity("arcade"), 45)
+			spot(Vector2(1250, 410), "Karaoke lounge", "Practice melody", func(): _start_activity("music"), 60)
 			spot(Vector2(800, 415), "Record shop", "Browse window", func(): say(["A sleeve with a hand-drawn moon. Someone recommends it in a little handwritten note."]), 60)
 			_exit_to(Vector2(70, 490), "ramen", Vector2(1420, 490), "left")
 		"river", "coast":
@@ -531,6 +549,8 @@ func _district(id: String) -> void:
 			for p in [Vector2(180, 330), Vector2(520, 270), Vector2(1070, 310), Vector2(1400, 350)]:
 				prop("tree_sakura", p)
 			spot(Vector2(760, 710), "Waterfront", "Watch the water", func(): _hidden("water"), 55)
+			spot(Vector2(1050, 705), "Fishing spot", "Fish", func(): _start_activity("fish"), 50)
+			if id == "coast": spot(Vector2(1260, 700), "Shells", "Collect", func(): _hobby("shell"), 45)
 			if id == "river":
 				_exit_to(Vector2(760, 75), "park", Vector2(760, 840), "up")
 			else:
@@ -618,8 +638,10 @@ func _render_neighborhood_menu(message: String) -> void:
 	else:
 		var job: Dictionary = Districts.JOBS.get(shop_mode, {})
 		if not job.is_empty():
-			first = _menu_button(rows, "%s · %d min · +¥%d" % [job.label, job.minutes, job.pay], _work_shift.bind(shop_mode))
+			first = _menu_button(rows, "%s · %d min · +¥%d" % [job.label, job.minutes, job.pay], _begin_work.bind(shop_mode))
 			first.disabled = not Districts.can_work(Game.flags, shop_mode, Clock.day_index(), Clock.hour_f())
+			var simple := _menu_button(rows, "Simple shift (skip activity)", _work_shift.bind(shop_mode))
+			simple.disabled = first.disabled
 			var l := Label.new()
 			l.text = "Optional. No penalty for skipping. One paid shift per location per day."
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -899,6 +921,7 @@ func _process(delta: float) -> void:
 	if _transit or journey_active:
 		return
 	if shop_panel.visible: return
+	if not dialog.visible: _sync_people()
 	if not pending_spot.is_empty() and not dialog.visible:
 		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
 			pending_spot.clear()
@@ -965,7 +988,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_next_line(); get_viewport().set_input_as_handled()
 		return
 	if e.is_action_pressed("phone"):
-		_open_shop("map")
+		_open_shop("phone")
 		get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("inventory"):
 		_open_shop("bag")
@@ -1044,11 +1067,11 @@ func _hud() -> void:
 	wallet_btn.pressed.connect(func(): _open_shop("bag"))
 	hud.add_child(wallet_btn)
 	var map_button := Button.new()
-	map_button.text = "Map"
+	map_button.text = "Phone"
 	map_button.position = Vector2(970, 10)
 	map_button.custom_minimum_size = Vector2(90, 44)
 	map_button.focus_mode = Control.FOCUS_NONE
-	map_button.pressed.connect(func(): _open_shop("map"))
+	map_button.pressed.connect(func(): _open_shop("phone"))
 	hud.add_child(map_button)
 	_refresh_wallet()
 	var hint := Label.new()
@@ -1099,6 +1122,154 @@ func _hud() -> void:
 
 
 # ------------------------------------------------------------------------------------------ local commerce
+
+func _render_life_menu(message: String) -> void:
+	var heading := Label.new()
+	heading.text = Life.MENUS[shop_mode]
+	heading.add_theme_font_size_override("font_size", 25)
+	shop_content.add_child(heading)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	shop_content.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	var first: Button = null
+	if not message.is_empty(): _life_label(rows, message)
+	match shop_mode:
+		"phone":
+			_life_label(rows, Clock.clock_text() + " · " + Clock.date_text())
+			for app in [["Mochi · Messages","messages"],["Michi · Map","map"],["Sora · Weather","weather"],["Hibi · Photo memories","photos"],["Nikki · Journal","journal"],["Oto · Music","music"],["Chirpy · Neighborhood feed","feed"],["YenGo · Wallet and bag","bag"],["Memory Lane","memories"]]:
+				var b := _menu_button(rows, app[0], _open_shop.bind(app[1]))
+				if first == null: first = b
+		"messages":
+			for line in Life.messages(Clock.day_index(), Clock.raining()): _life_label(rows, line)
+			first = _menu_button(rows, "Send a hello to the group", _send_hello)
+		"weather":
+			_life_label(rows, "Now: " + Clock.weather_now().capitalize())
+			for i in range(3):
+				var forecast: Dictionary = Clock.forecast(Clock.day_index() + i)
+				_life_label(rows, ["Today","Tomorrow","Day after tomorrow"][i] + " · " + str(forecast.kind).replace("_"," ").capitalize())
+		"journal":
+			for entry in Life.entries(Game.flags, "daily_journal"):
+				_life_label(rows, "Day %d · %s" % [int(entry.day) + 1, Districts.title(entry.area)])
+		"photos":
+			first = _menu_button(rows, "Save a photo memory of this place", _photo_memory)
+			for entry in Life.entries(Game.flags, "photo_memories"):
+				_life_label(rows, "%s · Day %d · %s" % [Districts.title(entry.area), int(entry.day) + 1, entry.weather])
+			_life_label(rows, "Location and weather records; image capture not yet implemented.")
+		"music":
+			_life_label(rows, "Neighborhood lo-fi · Original soundtrack")
+			first = _menu_button(rows, "Pause music" if radio_on else "Play music", _toggle_music)
+		"feed":
+			for line in Life.feed(Clock.day_index(), Clock.season()): _life_label(rows, line)
+		"activity":
+			if activity_done:
+				_life_label(rows, "Finished! %d / 3 matching choices." % activity_score)
+				first = _menu_button(rows, "Finish activity", _finish_activity)
+			else:
+				_life_label(rows, "Round %d of 3 · No timer, no penalty" % (activity_round + 1))
+				_life_label(rows, activity_question.get("prompt", ""))
+				for opt in activity_question.get("options", []):
+					var b := _menu_button(rows, str(opt), _answer_activity.bind(str(opt)))
+					if first == null: first = b
+	var close := _menu_button(shop_content, "Close", _close_shop)
+	if shop_mode != "phone" and shop_mode != "activity":
+		_menu_button(shop_content, "Back to phone", func(): _open_shop("phone"))
+	shop_panel.reset_size()
+	if first: first.grab_focus()
+	else: close.grab_focus()
+
+func _life_label(parent: Control, value: String) -> void:
+	var l := Label.new()
+	l.text = value
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+
+func _send_hello() -> void:
+	var day := Clock.day_index()
+	if int(Game.flags.get("hello_day", -1)) == day:
+		_render_shop("You already said hello today. The chat is quiet for now.")
+		return
+	Game.flags["hello_day"] = day
+	_render_shop("Daichi: THERE YOU ARE. Hana: Hope you have a lovely day!" + _commerce_save_note())
+
+func _photo_memory() -> void:
+	var added := Life.photo(Game.flags, area, Clock.day_index(), Clock.weather_now())
+	_render_shop(("Memory saved." if added else "You already recorded this place today.") + _commerce_save_note())
+
+func _toggle_music() -> void:
+	radio_on = not radio_on
+	ambience.stream_paused = not radio_on
+	_render_shop()
+
+func _hobby(id: String) -> void:
+	var message := Life.hobby(Game.flags, id, Clock.day_index())
+	Clock.advance(5)
+	_commerce_save_note()
+	say([message])
+
+func _begin_work(id: String) -> void:
+	if not Districts.can_work(Game.flags, id, Clock.day_index(), Clock.hour_f()): return
+	_start_activity(id)
+
+func _start_activity(id: String) -> void:
+	if _transit or journey_active or dialog.visible: return
+	activity_kind = id
+	activity_round = 0
+	activity_score = 0
+	activity_done = false
+	activity_question = Life.question(id, 0, Clock.day_index())
+	_open_shop("activity")
+
+func _answer_activity(answer: String) -> void:
+	if shop_mode != "activity" or activity_done: return
+	if answer == activity_question.get("answer", ""): activity_score += 1
+	activity_round += 1
+	activity_done = activity_round >= 3
+	if not activity_done: activity_question = Life.question(activity_kind, activity_round, Clock.day_index())
+	_render_shop()
+
+func _finish_activity() -> void:
+	if shop_mode != "activity" or not activity_done: return
+	var id := activity_kind
+	_close_shop()
+	if Districts.JOBS.has(id):
+		if Districts.can_work(Game.flags, id, Clock.day_index(), Clock.hour_f()):
+			Districts.complete_work(Game.flags, id, Clock.day_index())
+			Clock.advance(int(Districts.JOBS[id].minutes))
+			_refresh_wallet()
+			say(["Nice work. Earned ¥%d." % Districts.JOBS[id].pay + _commerce_save_note()])
+		else: say(["The shift is no longer available. Try again another time."])
+	else:
+		Life.record_activity(Game.flags, id, activity_score)
+		Clock.advance(15)
+		say(["A little time well spent." + _commerce_save_note()])
+
+func _sync_people() -> void:
+	var key := "%s:%d" % [area, Clock.hour_i()]
+	if key == schedule_key: return
+	schedule_key = key
+	if area not in ["danbini", "park", "ramen"]: return
+	var id := "mika" if area == "danbini" else "ren"
+	var should := Life.resident_here(id, area, Clock.hour_f())
+	var existing: Actor3Q = null
+	for n in npcs:
+		if n.name == id: existing = n
+	if should and existing == null:
+		var p := Vector2(512, 102) if area == "danbini" else Vector2(870, 650) if area == "park" else Vector2(560, 405)
+		var person := _npc(id, p, "down")
+		spot(p, id.capitalize(), "Talk", func(): _talk(id, person), 56)
+	elif not should and existing != null:
+		for i in range(interactables.size() - 1, -1, -1):
+			if interactables[i].label == id.capitalize(): interactables.remove_at(i)
+		npcs.erase(existing)
+		existing.get_parent().remove_child(existing)
+		existing.queue_free()
+
+
 func _refresh_wallet() -> void:
 	if wallet_btn:
 		wallet_btn.text = "¥%d · Bag" % Commerce.wallet(Game.flags)
@@ -1142,6 +1313,9 @@ func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	if shop_mode in Life.MENUS:
+		_render_life_menu(message)
+		return
 	if shop_mode in ["map", "train", "bus", "work_cafe", "work_store", "work_ramen", "memories"]:
 		_render_neighborhood_menu(message)
 		return
@@ -1212,6 +1386,7 @@ func _commerce_save_note() -> String:
 func _close_shop() -> void:
 	shop_panel.hide()
 	shop_mode = ""
+	activity_kind = ""
 	Clock.paused = shop_was_paused
 	if is_instance_valid(player): player.busy = false
 

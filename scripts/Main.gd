@@ -163,7 +163,7 @@ func _show_title() -> void:
 		b.size = Vector2(300, 70)
 		b.position = Vector2(352 + i * 340, 450)
 		var look: String = opt[0]
-		b.pressed.connect(func(): _start(look))
+		b.pressed.connect(func(): _enter_3q(look))
 		title_ui.add_child(b)
 		var f := Figure.new().setup(look)
 		f.position = Vector2(502 + i * 340, 640)
@@ -171,7 +171,7 @@ func _show_title() -> void:
 		i += 1
 	# new M1 work, reachable from the title (the legacy story above keeps working)
 	var j := 0
-	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["3/4 street (benchmark)", "res://scenes/Street3Q.tscn"]]:
+	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["Continue neighborhood", "res://scenes/Street3Q.tscn"]]:
 		var nb := Button.new()
 		nb.text = opt[0]
 		nb.add_theme_font_size_override("font_size", 20)
@@ -180,13 +180,34 @@ func _show_title() -> void:
 		nb.size = Vector2(260, 44)
 		nb.position = Vector2(1344 - 280, 20 + j * 54)
 		var path: String = opt[1]
-		nb.pressed.connect(func(): if ResourceLoader.exists(path): get_tree().change_scene_to_file(path))
+		nb.pressed.connect(func():
+			if path.ends_with("Street3Q.tscn") and Save.exists(0):
+				if Save.load_slot(0).is_empty():
+					nb.text = "Save unreadable"
+					return
+			if ResourceLoader.exists(path): get_tree().change_scene_to_file(path))
 		title_ui.add_child(nb)
 		j += 1
+	var legacy := Button.new()
+	legacy.text = "Legacy story demo"
+	legacy.position = Vector2(20, 680)
+	legacy.pressed.connect(func(): _start(Game.look))
+	title_ui.add_child(legacy)
 	ui.add_child(title_ui)
 	ui.move_child(fade, -1)
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 1.0)
+
+func _enter_3q(look: String) -> void:
+	if Save.exists(0):
+		if Save.load_slot(0).is_empty(): return
+	else:
+		Game.flags["w3q_area"] = "station"
+		Game.flags["w3q_x"] = 768.0
+		Game.flags["w3q_y"] = 420.0
+		Game.look = look
+		Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_m").to_dict()
+	get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
 
 func _start(look: String) -> void:
 	Game.look = look
