@@ -50,9 +50,9 @@ func _ready() -> void:
 	await _frames(4)
 	ok(w.focus != null and w.focus.label == "Vending machine", "vending machine prompt shows")
 	w._use(w.focus); await _frames(3)
-	ok(w.dialog.visible, "vending gives a message")
+	ok(w.shop_panel.visible, "vending opens shop")
 	await _shot("street_vending")
-	w._next_line(); await _frames(2)
+	w._close_shop(); await _frames(2)
 	# talk to Daichi: closeness grows once per new conversation only
 	var h0: int = Game.hearts.get("daichi", 0)
 	p.global_position = Vector2(1300, 410); p.spr.face("up"); await _frames(4)

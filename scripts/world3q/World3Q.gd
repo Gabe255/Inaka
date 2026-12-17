@@ -39,6 +39,7 @@ var shop_panel: PanelContainer
 var shop_content: VBoxContainer
 var wallet_btn: Button
 var shop_mode := ""
+var shop_was_paused := false
 const AREAS := ["street", "room102", "cafe", "danbini", "park"]
 
 func _ready() -> void:
@@ -574,7 +575,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()
 		return
-	if e.is_action_pressed("interact") and focus:
+	if e.is_action_pressed("inventory"):
+		_open_shop("bag")
+		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("interact") and focus:
 		_use(focus); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("cancel") and player.sitting:
 		player.sit(false)
@@ -717,6 +721,9 @@ func _open_shop(mode: String) -> void:
 	pending_spot.clear()
 	prompt.hide()
 	touch_btn.hide()
+	if not shop_panel.visible:
+		shop_was_paused = Clock.paused
+		if Settings.get_v("pause_in_menus", true): Clock.paused = true
 	shop_mode = mode
 	shop_panel.show()
 	_render_shop()
@@ -733,12 +740,20 @@ func _render_shop(message := "") -> void:
 	status.text = message if not message.is_empty() else ("Choose an item. No purchase is required." if shop_mode != "bag" else "Items you own.")
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shop_content.add_child(status)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(550, 420)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	shop_content.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
 	var first: Button = null
 	var items: Array = Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()) if shop_mode != "bag" else Commerce.owned(Game.flags)
 	if items.is_empty():
 		var empty := Label.new()
 		empty.text = "Your bag is empty."
-		shop_content.add_child(empty)
+		rows.add_child(empty)
 	for entry in items:
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(0, 46)
@@ -751,7 +766,7 @@ func _render_shop(message := "") -> void:
 			button.text = "%s  ·  ¥%d" % [info.name, info.price]
 			button.disabled = not Commerce.can_buy(Game.flags, id)
 			button.pressed.connect(_buy.bind(id))
-		shop_content.add_child(button)
+		rows.add_child(button)
 		if first == null and not button.disabled: first = button
 	var close := Button.new()
 	close.text = "Close"
@@ -784,6 +799,7 @@ func _commerce_save_note() -> String:
 func _close_shop() -> void:
 	shop_panel.hide()
 	shop_mode = ""
+	Clock.paused = shop_was_paused
 	if is_instance_valid(player): player.busy = false
 
 var _on_done = null

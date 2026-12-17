@@ -20,6 +20,17 @@ func _ready() -> void:
 	check(w.player.global_position.distance_to(Vector2(336, 440)) < 5, "cafe spawn")
 	check(not w.player.busy and not w._transit, "transition releases movement")
 	check(w.npcs.size() == 1 and w.npcs[0].name == "hana", "Hana inside cafe")
+	_use_label(w, "Counter")
+	check(w.shop_panel.visible and w.shop_mode == "cafe", "cafe menu opens")
+	Game.flags["wallet_yen"] = 2500
+	Game.flags["inventory_items"] = {}
+	w._buy("drip")
+	check(Game.flags.wallet_yen == 2220 and Game.flags.inventory_items.get("drip", 0) == 1, "cafe purchase updates state")
+	w._close_shop()
+	w._open_shop("bag")
+	w._consume("drip")
+	check(Game.flags.inventory_items.get("drip", 0) == 0, "bag consumption removes item")
+	w._close_shop()
 	_use_label(w, "Exit")
 	await get_tree().create_timer(0.75).timeout
 	check(w.area == "street", "cafe returns to street")
