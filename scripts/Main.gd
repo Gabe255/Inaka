@@ -202,6 +202,7 @@ func _enter_3q(look: String) -> void:
 	if Save.exists(0):
 		if Save.load_slot(0).is_empty(): return
 	else:
+		Game.flags["intro_pending"] = true
 		Game.flags["w3q_area"] = "station"
 		Game.flags["w3q_x"] = 768.0
 		Game.flags["w3q_y"] = 420.0

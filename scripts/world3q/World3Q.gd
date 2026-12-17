@@ -33,6 +33,13 @@ var touch_btn: Button
 var focus = null
 var bounds := Rect2()
 var _transit := false
+const Cinema = preload("res://scripts/world3q/Cinema.gd")
+var cinema_id := ""
+var cinema_clock_paused := false
+var cinema_actor: Actor3Q
+var cinema_overlay: Control
+var cinema_tween: Tween
+var cinema_offset := Vector2.ZERO
 var pending_spot: Dictionary = {}
 const Commerce = preload("res://scripts/world3q/Commerce.gd")
 var shop_panel: PanelContainer
@@ -81,6 +88,7 @@ func _ready() -> void:
 	build(start, at)
 	Clock.minute_changed.connect(func(_t): _update_time())
 	Game.paused = false
+	_check_intro.call_deferred()
 
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
@@ -402,7 +410,7 @@ func _new_outdoor(id: String) -> void:
 			prop("cafe", Vector2(310, 690))
 			_sign("MORI HOME GOODS", Vector2(1200, 335))
 			_sign("BAKERY", Vector2(310, 705))
-			spot(Vector2(1200, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
+			spot(Vector2(1300, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
 			spot(Vector2(310, 725), "Bakery window", "Browse", func(): _open_shop("bakery"), 60)
 			_exit_to(Vector2(760, 75), "street", Vector2(2200, 720), "up")
 			_exit_to(Vector2(1470, 490), "community", Vector2(100, 650), "right")
@@ -414,7 +422,7 @@ func _new_outdoor(id: String) -> void:
 			prop("tree_sakura", Vector2(240, 710))
 			prop("tree_sakura", Vector2(1250, 710))
 			_sign("HOSHINO LIBRARY", Vector2(740, 350))
-			spot(Vector2(740, 370), "Library", "Enter", func(): go("library", Vector2(336, 440), "up"), 65)
+			spot(Vector2(871, 370), "Library", "Enter", func(): go("library", Vector2(336, 440), "up"), 65)
 			spot(Vector2(1180, 560), "Community noticeboard", "Read", func(): say(["Art circle: everyone welcome. No experience needed.","A weekend neighborhood cleanup, with tea afterward."]), 55)
 			_exit_to(Vector2(70, 490), "neon", Vector2(1420, 490), "left")
 			_exit_to(Vector2(70, 650), "shopping", Vector2(1420, 490), "left")
@@ -425,6 +433,8 @@ func _new_outdoor(id: String) -> void:
 			# Gate is decorative overhead architecture; its footprint must not close the path.
 			var gate := prop("torii", Vector2(768, 620))
 			gate.modulate = Color("#e5d9d1")
+			wall(Rect2(708, 610, 20, 10))
+			wall(Rect2(808, 610, 20, 10))
 			_sign("HILLTOP SHRINE", Vector2(768, 390))
 			for p in [Vector2(250, 260), Vector2(1270, 260), Vector2(380, 760), Vector2(1150, 760)]:
 				prop("tree_sakura", p)
@@ -467,7 +477,7 @@ func _new_interior(id: String) -> void:
 				_park_seat(p + Vector2(0, 62))
 			spot(Vector2(510, 249), "Ramen counter", "Order", func(): _open_shop("ramen"), 55)
 			spot(Vector2(410, 142), "Shift board", "Help with orders", func(): _open_shop("work_ramen"), 50)
-			_exit_to(Vector2(336, 456), "ramen", Vector2(440, 440), "down")
+			_exit_to(Vector2(336, 456), "ramen", Vector2(502, 440), "down")
 		"arcade_inside":
 			paint(0, 2, 20, 12, "tatami")
 			for x in [135, 270, 405]: prop("arcade_cabinet", Vector2(x, 140))
@@ -477,7 +487,7 @@ func _new_interior(id: String) -> void:
 			spot(Vector2(270, 158), "ECLIPSE display", "Inspect", func(): _hidden("arcade"), 55)
 			spot(Vector2(405, 158), "Music cabinet", "Play", func(): _start_activity("music"), 55)
 			spot(Vector2(540, 158), "Vending", "Buy drink", _vend, 55)
-			_exit_to(Vector2(336, 456), "neon", Vector2(360, 450), "down")
+			_exit_to(Vector2(336, 456), "neon", Vector2(442, 450), "down")
 		"furniture":
 			prop("bed", Vector2(150, 180))
 			prop("bookshelf", Vector2(325, 155))
@@ -486,7 +496,7 @@ func _new_interior(id: String) -> void:
 			prop("plant", Vector2(350, 300))
 			spot(Vector2(530, 195), "Furniture counter", "Browse", func(): _open_shop("furniture_shop"), 65)
 			spot(Vector2(170, 345), "Rugs", "Browse", func(): _open_shop("furniture_shop"), 55)
-			_exit_to(Vector2(336, 456), "shopping", Vector2(1200, 390), "down")
+			_exit_to(Vector2(336, 456), "shopping", Vector2(1300, 390), "down")
 		"library":
 			for x in [130, 300, 470]: prop("bookshelf", Vector2(x, 145))
 			prop("library_table", Vector2(540, 310))
@@ -496,7 +506,7 @@ func _new_interior(id: String) -> void:
 			spot(Vector2(130, 166), "Local history", "Read", func(): _hobby("history"), 55)
 			spot(Vector2(300, 166), "Fiction shelf", "Read", func(): _hobby("reading"), 55)
 			spot(Vector2(470, 166), "Art books", "Read", func(): _hobby("art"), 55)
-			_exit_to(Vector2(336, 456), "community", Vector2(740, 405), "down")
+			_exit_to(Vector2(336, 456), "community", Vector2(871, 405), "down")
 
 func _draw_home_decor() -> void:
 	for sprite in home_decor:
@@ -696,7 +706,7 @@ func _district(id: String) -> void:
 			prop("minami_station", Vector2(768, 330))
 			prop("house", Vector2(310, 380))
 			prop("danbini", Vector2(1210, 380))
-			spot(Vector2(768, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
+			spot(Vector2(845, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
 			spot(Vector2(300, 560), "Bus shelter", "Timetable", func(): _open_shop("bus"), 60)
 			_exit_to(Vector2(1470, 490), "street", Vector2(100, 550), "right")
 		"ramen":
@@ -706,7 +716,7 @@ func _district(id: String) -> void:
 			_sign("REN'S RAMEN", Vector2(440, 390))
 			prop("vending", Vector2(650, 420))
 			prop("aframe", Vector2(520, 445))
-			spot(Vector2(440, 410), "Ren’s ramen", "Enter", func(): _enter_ramen(), 60)
+			spot(Vector2(502, 410), "Ren’s ramen", "Enter", func(): _enter_ramen(), 60)
 			spot(Vector2(1120, 410), "Help wanted", "Kitchen shift", func(): _open_shop("work_ramen"), 60)
 			_exit_to(Vector2(70, 490), "park", Vector2(1420, 490), "left")
 			_exit_to(Vector2(1470, 490), "neon", Vector2(100, 490), "right")
@@ -717,7 +727,7 @@ func _district(id: String) -> void:
 			prop("house", Vector2(1250, 380))
 			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
 			_sign("RECORDS & BOOKS", Vector2(800, 392))
-			spot(Vector2(360, 415), "Arcade", "Enter", func(): go("arcade_inside", Vector2(336, 440), "up"), 60)
+			spot(Vector2(442, 415), "Arcade", "Enter", func(): go("arcade_inside", Vector2(336, 440), "up"), 60)
 			spot(Vector2(510, 425), "Arcade display", "Look", func(): _hidden("arcade"), 45)
 			spot(Vector2(1250, 410), "Karaoke lounge", "Practice melody", func(): _start_activity("music"), 60)
 			spot(Vector2(800, 415), "Record shop", "Browse window", func(): say(["A sleeve with a hand-drawn moon. Someone recommends it in a little handwritten note."]), 60)
@@ -972,7 +982,7 @@ func _finish_journey() -> void:
 
 # ------------------------------------------------------------------------------------------ actions
 func go(id: String, at: Vector2, face := "down") -> void:
-	if _transit or journey_active or id not in AREAS: return
+	if _transit or journey_active or not cinema_id.is_empty() or id not in AREAS: return
 	_transit = true
 	track_wet_shoes = area in OUTDOOR and id not in OUTDOOR and Clock.raining()
 	pending_spot.clear()
@@ -998,7 +1008,105 @@ func go(id: String, at: Vector2, face := "down") -> void:
 	tw.tween_callback(func():
 		transition_caption.hide()
 		_transit = false
-		if is_instance_valid(player): player.busy = false)
+		if is_instance_valid(player): player.busy = false
+		_check_intro())
+
+
+
+# ------------------------------------------------------------------------------------------ in-world cinematics
+func _check_intro() -> void:
+	if not Game.flags.get("intro_pending", false) or _transit or not cinema_id.is_empty(): return
+	if area == "station" and not Cinema.seen(Game.flags,"arrival"):
+		var daichi := _npc("daichi", player.global_position + Vector2(80, 18), "left")
+		_start_cinema("arrival", daichi)
+	elif area == "street" and not Cinema.seen(Game.flags,"welcome"):
+		# Welcome is delivered when the player reaches Fumi, not from across the map.
+		for n in npcs:
+			if n.name == "fumi":
+				if player.global_position.distance_to(n.global_position) < 100:
+					_start_cinema("welcome", n)
+				return
+	elif area == "room102" and not Cinema.seen(Game.flags,"room"):
+		_start_cinema("room")
+
+func _start_cinema(id: String, actor: Actor3Q = null) -> void:
+	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or shop_panel.visible: return
+	if Cinema.seen(Game.flags,id) or not Cinema.SCENES.has(id): return
+	cinema_id = id
+	cinema_actor = actor
+	cinema_clock_paused = Clock.paused
+	Clock.paused = true
+	player.target = null
+	player.velocity = Vector2.ZERO
+	player.busy = true
+	if player.sitting: player.sit(false)
+	player.spr.play("idle")
+	prompt.hide()
+	touch_btn.hide()
+	cinema_offset = cam.offset
+	if is_instance_valid(actor):
+		actor.busy = true
+		actor.target = null
+		actor.spr.face(LayeredSprite.dir_from_vector(player.global_position - actor.global_position))
+		player.spr.face(LayeredSprite.dir_from_vector(actor.global_position - player.global_position))
+	cinema_overlay = Control.new()
+	cinema_overlay.size = Vector2(1344, 756)
+	cinema_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(cinema_overlay)
+	for y in [0, 706]:
+		var bar := ColorRect.new()
+		bar.position = Vector2(0,y)
+		bar.size = Vector2(1344,50)
+		bar.color = Color("#211d2c")
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cinema_overlay.add_child(bar)
+	var skip := Button.new()
+	skip.text = "Skip scene · B / Esc"
+	skip.position = Vector2(1100,7)
+	skip.custom_minimum_size = Vector2(225,36)
+	skip.focus_mode = Control.FOCUS_NONE
+	skip.pressed.connect(_finish_cinema)
+	cinema_overlay.add_child(skip)
+	var caption := Label.new()
+	caption.text = Cinema.SCENES[id].title
+	caption.position = Vector2(24,12)
+	caption.add_theme_font_size_override("font_size",22)
+	cinema_overlay.add_child(caption)
+	if not Settings.get_v("reduced_motion", false):
+		var shift := Vector2(0,-35)
+		if is_instance_valid(actor): shift = (actor.global_position-player.global_position)*0.35 + Vector2(0,-35)
+		cinema_tween = create_tween()
+		cinema_tween.tween_property(cam,"offset",cinema_offset+shift,0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		cinema_tween.tween_callback(_cinema_dialogue)
+	else:
+		_cinema_dialogue()
+
+func _cinema_dialogue() -> void:
+	if cinema_id.is_empty(): return
+	say(Cinema.SCENES[cinema_id].lines, _finish_cinema)
+
+func _finish_cinema() -> void:
+	if cinema_id.is_empty(): return
+	var id := cinema_id
+	cinema_id = ""
+	if cinema_tween and cinema_tween.is_valid(): cinema_tween.kill()
+	dialog_lines.clear()
+	_on_done = null
+	dialog.hide()
+	if is_instance_valid(cinema_overlay):
+		cinema_overlay.hide()
+		cinema_overlay.queue_free()
+	cam.offset = cinema_offset
+	Clock.paused = cinema_clock_paused
+	if is_instance_valid(cinema_actor):
+		cinema_actor.busy = false
+		if id == "arrival":
+			npcs.erase(cinema_actor)
+			cinema_actor.queue_free()
+	cinema_actor = null
+	player.busy = false
+	Cinema.complete(Game.flags,id)
+	_commerce_save_note()
 
 
 func _window_view() -> void:
@@ -1084,9 +1192,15 @@ const NPC_LINES := {
 }
 
 func _talk(id: String, who: Actor3Q) -> void:
+	if id == "fumi" and Game.flags.get("intro_pending", false) and not Cinema.seen(Game.flags,"welcome"):
+		_start_cinema("welcome",who)
+		return
 	who.busy = true
 	who.spr.face(LayeredSprite.dir_from_vector(player.global_position - who.global_position))
 	player.spr.face(LayeredSprite.dir_from_vector(who.global_position - player.global_position))
+	if id == "ren" and area == "park" and Clock.hour_f() >= 22.0 and not Cinema.seen(Game.flags,"night_music"):
+		_start_cinema("night_music", who)
+		return
 	var seen: Array = Game.seen.get(id, [])
 	var sets: Array = NPC_LINES[id]
 	var pick := 0
@@ -1112,7 +1226,7 @@ func _process(delta: float) -> void:
 					n.target = pts[i]
 		for it in interactables:
 			if it.has("actor"): it.pos = it.actor.global_position
-	if _transit or journey_active:
+	if _transit or journey_active or not cinema_id.is_empty():
 		return
 	if shop_panel.visible: return
 	if not dialog.visible: _sync_people()
@@ -1167,6 +1281,14 @@ func _key(action: String) -> String:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _transit or player == null: return
+	if not cinema_id.is_empty():
+		if e.is_action_pressed("cancel"):
+			_finish_cinema()
+			get_viewport().set_input_as_handled()
+		elif dialog.visible and (e.is_action_pressed("interact") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed)):
+			_next_line()
+			get_viewport().set_input_as_handled()
+		return
 	if journey_active:
 		if e.is_action_pressed("cancel") or e.is_action_pressed("interact"):
 			_finish_journey()
@@ -1210,7 +1332,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _use(it: Dictionary) -> void:
-	if _transit or journey_active or dialog.visible or shop_panel.visible: return
+	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or shop_panel.visible: return
 	pending_spot.clear()
 	player.target = null
 	it.fn.call()
@@ -1538,7 +1660,7 @@ func _make_shop_panel() -> void:
 	shop_panel.hide()
 
 func _open_shop(mode: String) -> void:
-	if _transit or journey_active or dialog.visible or player == null: return
+	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or player == null: return
 	player.target = null
 	player.velocity = Vector2.ZERO
 	player.busy = true
@@ -1648,8 +1770,9 @@ func _next_line() -> void:
 	if dialog_lines.is_empty():
 		dialog.visible = false
 		if player: player.busy = false
-		if _on_done: _on_done.call()
+		var callback = _on_done
 		_on_done = null
+		if callback: callback.call()
 		return
 	dialog_lbl.text = dialog_lines.pop_front()
 

@@ -53,7 +53,7 @@ static func remember(flags: Dictionary, id: String) -> void:
 		memories.append(id)
 		flags["hidden_memories"] = memories
 static func memory_name(id: String) -> String:
-	return {"sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Lost Signal arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
+	return {"night_music":"A song after midnight","sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Lost Signal arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
 static func moment(id: String, hour: float, season: String, wet: bool) -> Dictionary:
 	match id:
 		"overlook":
