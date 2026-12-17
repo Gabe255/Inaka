@@ -9,8 +9,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    env:
-      XDG_DATA_HOME: ${{ runner.temp }}/inaka-test-data
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot 4.3 stable
@@ -25,6 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/inaka-import-data"
+          mkdir -p "$XDG_DATA_HOME"
           Godot_v4.3-stable_linux.x86_64 --headless --path . --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' "$RUNNER_TEMP/import.log"; then exit 1; fi
       - name: Run isolated regression scenes
