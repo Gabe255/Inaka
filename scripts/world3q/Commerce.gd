@@ -3,6 +3,11 @@ extends RefCounted
 const STARTING_YEN := 2500
 const STACK_LIMIT := 99
 const ITEMS := {
+	"mint":{"name":"Fresh mint","price":0},
+	"tomato":{"name":"Garden tomato","price":0},
+	"sweet_pea":{"name":"Sweet pea bouquet","price":0},
+	"latte":{"name":"Iced latte","price":0},
+	"mint_tea":{"name":"Mint tea","price":0},
 	"milk_bread":{"name":"Milk bread","price":190},
 	"butter_roll":{"name":"Butter roll","price":150},
 	"ramen": {"name":"Shoyu ramen","price":650},
@@ -72,4 +77,7 @@ static func consume(flags: Dictionary, id: String) -> String:
 	if remaining == 0: next.erase(id)
 	else: next[id] = remaining
 	flags["inventory_items"] = next
+	if id=="sweet_pea":
+		flags["sill_bouquet"] = true
+		return "Set the flowers on the windowsill in Room 102."
 	return "Enjoyed %s. Take your time." % ITEMS[id].name

@@ -118,20 +118,87 @@ def door(x,h,color):
     box(x-19,h-4,38,1,cream)
 
 
+def ivy(x,y,w,length):
+    pal=["304e47","426653","6f914c","94ad58","c1cb69"]
+    for u in range(x,x+w,3):
+        n=rng.choice([2,3,4,5,length])
+        for i in range(n):
+            a=u+rng.randrange(-2,3)
+            b=y+i*2
+            box(a,b,3,3,pal[0])
+            box(a-1,b-1,3,2,rng.choice(pal[1:3] if i>3 else pal[2:4]))
+            box(a-1,b-1,1,1,rng.choice(pal[3:]))
+            if rng.randrange(11)==0: box(a+1,b,2,2,"f69d90")
+
+
+def trim(w,y,h):
+    # Limestone, a course of glazed bricks and an overhang shadow.
+    for v in range(y,h-8,4):
+        for u in range(9+v%8,w-13,10):
+            if rng.random()<0.45:
+                box(u,v,8,3,rng.choice(["e9c39b","f4d7ad","ebc79f"]))
+                box(u,v,6,1,"f6dab5")
+    for j,c in enumerate(["795254","a36e5e","c68d6d","d4a181"]):
+        box(10,y+j*3,w-20,3,c)
+    for v in range(h-24,h-8,5):
+        for u in range(9+v%8,w-15,9):
+            box(u,v,8,4,rng.choice(["bb8068","cd9775","ddaa7e"]))
+            box(u,v,7,1,"f1bd93")
+
+
+def lantern(x,y):
+    box(x-3,y,7,2,ink)
+    box(x-2,y+2,5,9,"ffba63",shade)
+    box(x-1,y+3,2,6,sun)
+    box(x-3,y+10,7,2,ink)
+    glow.ellipse((x-4,y-1,x+4,y+13),(255,158,54,123))
+    glow.rectangle((x-1,y+2,x+1,y+9),"#ffdd91")
+
+
+def entrance(x,h,i):
+    # Deep painted frame, raised panels and brass letter slot.
+    box(x-16,h-67,32,4,"553d41")
+    box(x-11,h-36,21,2,"ffc989")
+    box(x-11,h-35,21,1,shade)
+    for a in [x-11,x]:
+        box(a,h-30,10,24,["70413c","29494c","58343e"][i],ink)
+        box(a+1,h-29,1,22,["c58358","639389","b57163"][i])
+        box(a+2,h-28,6,20,["995642","3e6461","81474b"][i])
+    box(x-6,h-28,12,4,"ce8652",ink)
+    box(x-5,h-27,10,1,sun)
+    # Threshold and vestibule shadow
+    box(x-18,h-6,36,2,shade)
+    box(x-17,h-3,34,2,"c59f80")
+    for u in range(x-13,x+15,5):
+        box(u,h-3,1,2,shade)
+    box(x-17,h-1,34,1,ink)
+    box(x-19,h-72,38,5,teal,ink)
+    box(x-18,h-71,36,1,"90b2a0")
+
+
 def apartment():
     start(240,180)
     wall(240,30,180)
     roof(240,2,6)
+    trim(240,101,180)
     for i,x in enumerate([31,101,171]):
         window(x-8,47,46,43,i!=1)
         door(x,180,[wood,teal,"79464a"][i])
+        entrance(x,180,i)
         window(x+22,120,21,25,i==1)
         box(x+21,153,24,17,"cbc1ae",shade)
         box(x+23,155,13,13,"8b8482",shade)
         for j in range(156,168,2):
             box(x+24,j,11,1,"ded2bc")
         box(x+39,157,3,1,shade)
-        box(x-20,111,4,9,"ffda85",ink)
+        # Caged compressor fan and thin return pipe.
+        d.ellipse((x+23,155,x+35,167),"#635962","#958776")
+        for k in range(156,168,2): box(x+24,k,11,1,"b9aea0")
+        for k in range(26,36,3): box(x+k,156,1,11,"998e87")
+        box(x+28,160,3,3,"eee1bf",shade)
+        line([x+44,161,x+46,161,x+46,134],shade)
+        box(x+21,153,24,1,sun)
+        lantern(x-20,113)
         box(x+20,108,21,8,shade)
         label(x+30,112,str(101+i),8)
         if i==1:
@@ -154,7 +221,25 @@ def apartment():
         box(221,y,7,3,shade,ink)
     box(82,30,76,13,teal,ink)
     label(120,36,"SAKURA HEIGHTS",8)
+    for a,b in [(12,16),(65,19),(144,13),(199,20)]:
+        box(a,90,b,7,wood,ink)
+        box(a,91,b,1,"efaf7c")
+        ivy(a+1,88,b-1,10)
+    for a in [34,125,176]:
+        box(a,77,12,14,"bb7366" if a!=125 else "89a7ac",shade)
+        box(a+1,88,10,1,sun)
+        box(a+2,78,2,9,"e19378" if a!=125 else "b2c6c4")
+    ivy(9,99,13,20)
+    ivy(210,99,11,14)
     pot(78,178)
+    # Milk delivery crate and two bottles on the step
+    for a in [52,57]:
+        box(a,165,3,8,sun,shade)
+        box(a-1,168,5,7,cream,ink)
+        box(a,165,3,1,"ce5753")
+    box(49,171,14,7,teal,ink)
+    box(50,172,12,1,"9bb9a7")
+    box(54,174,4,1,ink)
     pot(211,176)
     save("heights_flats")
 
@@ -171,7 +256,18 @@ def shop(cafe):
     box(11,37,w-22,1,cream)
     label(w//2,45,"K O M O R E B I" if cafe else "D A N - B I N I",13)
     door(w-34,144,wood if cafe else teal)
+    entrance(w-34,144,0 if cafe else 1)
     glass(15,73,w-73,49)
+    if cafe:
+        for j,c in enumerate(["443344","573b46","744639","a3583f","c4794c"]):
+            box(16,77+j*9,w-75,9,c)
+        for j in range(18,w-63,6):
+            box(j,88,5,6,rng.choice([teal,"ac7557","795040"]),ink)
+            box(j+1,89,3,2,cream)
+        box(15,94,w-73,3,wood,shade)
+        for j in [22,58,99]: pot(j,115)
+        for j in [29,65,92]:
+            glow.ellipse((j-12,80,j+12,107),(255,159,45,103))
     if cafe:
         for x in [30,65,92]:
             line((x,73,x,83),ink)
@@ -201,6 +297,23 @@ def shop(cafe):
         box(x+1,73,8,2,c)
     for x in [14,w-62]:
         pot(x,142)
+    for a in [16,w-25]:
+        lantern(a,34)
+    for x in [5,w-12]:
+        ivy(x,73,7,16)
+    if cafe:
+        for a in [24,60,92]:
+            box(a-10,124,21,8,wood,ink)
+            box(a-9,125,19,1,"fcb579")
+            ivy(a-7,122,16,6)
+        # Cup motif on the hanging blade sign
+        line([7,42,0,42,0,62],ink,2)
+        d.ellipse((0,54,23,77),"#864540","#352936")
+        d.ellipse((2,56,21,75),"#38605f","#ffbe79")
+        d.ellipse((12,64,18,69),None,"#fce3b9")
+        box(6,64,9,6,sun)
+        box(5,71,12,1,cream)
+        for x in (8,12): line([x,62,x+1,61,x,59],cream)
     save("heights_tea" if cafe else "heights_mart")
 
 
@@ -235,6 +348,9 @@ def cottage():
         box(x-4,64,42,6,teal,ink)
         box(x-4,65,42,1,"96a993")
     door(75,148,wood)
+    entrance(75,148,0)
+    lantern(51,86)
+    ivy(8,53,16,17)
     box(54,70,42,7,teal,ink)
     box(56,71,38,1,cream)
     for x in [21,33,121]:

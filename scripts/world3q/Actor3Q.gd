@@ -14,9 +14,11 @@ var jogging := false
 var target = null               # Vector2 for tap-to-move / scripted walks
 var sitting := false
 var busy := false
+var interaction_left := 0.0
 
 func setup(look: CharacterAppearance) -> Actor3Q:
 	spr = LayeredSprite.new()
+	spr.sort_as_actor = true
 	add_child(spr)
 	spr.set_appearance(look)
 	var col := CollisionShape2D.new()
@@ -30,11 +32,11 @@ func setup(look: CharacterAppearance) -> Actor3Q:
 	var pts := PackedVector2Array()
 	for k in 16:
 		var a := TAU * k / 16.0
-		pts.append(Vector2(cos(a) * 15, sin(a) * 4.5))
+		pts.append(Vector2(cos(a) * 19, sin(a) * 5.5))
 	shadow.polygon = pts
 	shadow.color = Color(0.08, 0.06, 0.16, 0.22)
-	shadow.z_index = -1
 	add_child(shadow)
+	move_child(shadow,0)
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	return self
 
@@ -48,13 +50,16 @@ func steer() -> Vector2:
 	return want.limit_length(1.0)
 
 func _physics_process(delta: float) -> void:
+	if interaction_left>0:
+		interaction_left = maxf(0,interaction_left-delta)
+		if interaction_left==0 and spr.anim=="interact": spr.play("idle")
 	if sitting or busy:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * delta)
 		return
 	var dir := steer()
 	var top := JOG if jogging else WALK
 	if dir.length() > 0.05:
-		velocity = velocity.move_toward(dir * top * dir.length(), ACCEL * delta)
+		velocity = velocity.move_toward(dir * top, ACCEL * delta)
 		spr.face(LayeredSprite.dir_from_vector(dir, spr.dir))
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * delta)
@@ -78,6 +83,4 @@ func sit(on: bool) -> void:
 
 func do_interact() -> void:
 	spr.play("interact")
-	await get_tree().create_timer(0.45).timeout
-	if spr.anim == "interact":
-		spr.play("idle")
+	interaction_left = 0.45

@@ -19,15 +19,15 @@ func setup(main: Node) -> void:
 	_sprite("heights_garden", 1180, 232, 1.6)
 	_sprite("heights_flats", 570, 75, 1.5).modulate = Color("#ffd9c9")
 	_sprite("heights_flats_lit", 570, 75, 1.5)
-	_sprite("heights_cherry", 1140, 173, 2.0)
+	_sprite("lane_blossom", 1110, 124, 1.8)
 	_sprite("bikes", 1155, 587, 1.6)
-	_sprite("heights_cherry", 306, 143, 2.35)
+	_sprite("lane_blossom", 242, 49, 2.28)
 	for i in 2:
 		var actor := LayeredSprite.new()
 		add_child(actor)
 		actor.set_appearance(CharacterPresets.make(["player_m", "player_f"][i]))
 		actor.position = Vector2(854 + i*138, 690 - i*12)
-		actor.scale = Vector2.ONE * 2.8
+		actor.scale = Vector2.ONE * 3
 		actor.face("right" if i == 0 else "left")
 	for i in 24:
 		var petal := ColorRect.new()
@@ -46,13 +46,16 @@ func setup(main: Node) -> void:
 	var mark := Label.new()
 	mark.text = "INAKA"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.position = Vector2(0,28)
+	mark.position = Vector2(0,9)
 	mark.size.x = 454
-	mark.add_theme_font_size_override("font_size", 96)
+	Porch.headline(mark,148)
+	mark.add_theme_color_override("font_shadow_color",Color("#bf6948"))
+	mark.add_theme_constant_override("shadow_offset_y",5)
 	mark.add_theme_color_override("font_color", Porch.PAPER)
 	board.add_child(mark)
 	var sub := Label.new()
-	sub.text = "S  A  K  U  R  A     H  E  I  G  H  T  S"
+	sub.text = "桜ハイツ    /    Sakura Heights"
+	sub.add_theme_font_size_override("font_size",22)
 	sub.position = Vector2(0,164)
 	sub.size.x = 454
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -113,9 +116,9 @@ func _home() -> void:
 		_option("Continue", _resume)
 	else:
 		_option("Move in", _choose)
-		_option("Explore the street", _resume)
+		_option("Take a walk", _resume)
 	_option("Character Studio", func(): get_tree().change_scene_to_file("res://scenes/Studio.tscn"))
-	var legacy := _option("Original story demo", func(): host._start(Game.look))
+	var legacy := _option("The original story", func(): host._start(Game.look))
 	legacy.add_theme_font_size_override("font_size", 18)
 
 func _choose() -> void:

@@ -16,6 +16,7 @@ var _t := 0.0
 var _blink_at := 2.5
 var _layers: Array = []          # [{sprite, slot, part, entry}]
 var _cat: Dictionary
+var sort_as_actor := false
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -126,6 +127,15 @@ func _restack() -> void:
 		l.sprite.z_index = z
 		l.sprite.z_as_relative = true
 		l.sprite.visible = i >= 0 or l.missing
+
+	# Keep worn items together at the foot pivot in a y-sorted world.
+	# The studio still uses the explicit layer indices for previews.
+	if sort_as_actor:
+		var stack := _layers.duplicate()
+		stack.sort_custom(func(a,b): return a.sprite.z_index < b.sprite.z_index)
+		for part in stack:
+			move_child(part.sprite,-1)
+			part.sprite.z_index = 0
 
 func frames_of(a: String) -> Array:
 	return _cat.get("anims", {}).get(a, [0])

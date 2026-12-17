@@ -80,7 +80,7 @@ func _ground() -> void:
 	for patch in [[8,12,11,13],[27,12,30,14],[43,8,47,11],[68,7,72,10],[11,13,26,13],[32,10,42,11]]:
 		w.paint(patch[0],patch[1],patch[2],patch[3],"paver_b")
 	# Stepped garden walk turns around the bench and rejoins the south alley.
-	for trail in [[16,20,18,25],[18,24,35,26],[32,26,34,33],[8,28,21,30],[20,29,22,37],[21,33,34,35],[33,31,45,33],[31,35,33,42],[29,41,44,43],[17,25,19,29],[38,20,40,32]]:
+	for trail in [[-7,31,-5,36],[-5,33,1,35],[1,32,8,34],[0,9,3,14],[32,-24,34,-14],[30,-22,37,-21],[16,20,18,25],[18,24,35,26],[32,26,34,33],[8,28,21,30],[20,29,22,37],[21,33,34,35],[33,31,45,33],[31,35,33,42],[29,41,44,43],[17,25,19,29],[38,20,40,32]]:
 		w.paint(trail[0],trail[1],trail[2],trail[3],"gravel")
 	for x in range(-20,100):
 		var y := 16 - clampi((x-46)/2,0,4)
@@ -124,8 +124,32 @@ func _interactions() -> void:
 	w.spot(Vector2(80,230),"Mori house","Look",func(): w.say(["A little nameplate by the door reads Mori."]))
 	var daichi = w._npc("daichi",Vector2(1370,269),"down")
 	w.spot(daichi.position,"Daichi","Talk",func(): w._talk("daichi",daichi),56)
+	w.interactables.back().actor = daichi
+	daichi.set_meta("patrol",[Vector2(1430,265),Vector2(1370,269)])
 	var fumi = w._npc("fumi",Vector2(715,365),"down")
 	w.spot(fumi.position,"Grandma Fumi","Talk",func(): w._talk("fumi",fumi),56)
+
+	w.interactables.back().actor = fumi
+	fumi.set_meta("patrol",[Vector2(780,392),Vector2(690,362)])
+	for neighbor in [fumi,daichi]:
+		neighbor.collision_layer = 2
+		neighbor.collision_mask = 1
+
+func _west_garden() -> void:
+	w.decal("lane_pond",Vector2(-184,1298),-13)
+	for block in [Rect2(-388,1210,398,185),Rect2(-317,1390,240,36),Rect2(-20,1250,60,102)]:
+		w.wall(block)
+	var koi := preload("res://scripts/world3q/Koi.gd").new()
+	koi.position = Vector2(-184,1300)
+	koi.z_index = -12
+	w.add_child(koi)
+	w.spot(Vector2(-190,1206),"Koi pond","Watch the fish",func(): w.say(["Three little mouths break the surface.","They’ve mistaken the sound of your shoes for the rattle of a feed tin."]),55)
+	for pt in [[-460,1390],[-335,1500],[16,1424],[226,1095],[-390,256],[678,-683],[1624,-82],[1924,1434]]:
+		_tree(Vector2(pt[0],pt[1]),true)
+	for pt in [[-410,1102],[148,1488],[152,854],[-318,-76],[430,-137],[751,-136],[2160,-666],[2849,-675],[2248,197]]:
+		w.prop("heights_garden",Vector2(pt[0],pt[1]))
+	w.decal("lane_stairs",Vector2(1080,-588),-12)
+	for x in [986,1172]: w.prop("lane_lamp",Vector2(x,-576))
 
 func _surfaces() -> void:
 	var atlas := TileSetAtlasSource.new()
@@ -156,14 +180,19 @@ func _surfaces() -> void:
 
 func _detail() -> void:
 	# Garden boundaries leave openings onto both the lane and the back path.
-	for bed in [[506,434],[774,446],[1136,326],[1256,326],[207,235],[1990,1012],[1840,1012],[844,1180],[341,1260],[2700,1090],[800,-170],[1902,-175],[2075,298],[2668,325],[2410,1230],[30,1158]]:
+	w.garden = preload("res://scripts/world3q/Courtyard.gd").new()
+	w.add_child(w.garden)
+	w.garden.setup(w)
+	_west_garden()
+	for bed in [[774,446],[1136,326],[1256,326],[207,235],[1990,1012],[1840,1012],[844,1180],[341,1260],[2700,1090],[800,-170],[1902,-175],[2075,298],[2668,325],[2410,1230],[30,1158]]:
 		w.prop("lane_bed"+str((bed[0]+bed[1])%3),Vector2(bed[0],bed[1]))
 	for f in [[74,335],[-104,335],[524,128],[702,128],[1112,46],[1794,232],[2566,256],[2750,256],
 			[672,-384],[102,-403],[1288,-282],[2200,-360],[2376,-360],[2810,-295],
 			[960,700],[784,700],[464,718],[1092,1100],[1268,1100],[506,1286],[2612,1136],[2790,1136],
 			[1750,670],[1928,670],[2106,670],[1752,1160],[1930,1160],[2108,1160]]:
 		w.prop("lane_fence",Vector2(f[0],f[1]))
-	for a in [["lane_post",386,335],["lane_board",904,166],["lane_parasol",1514,334],["lane_parasol",1660,346],
+	for a in [["lane_post",373,333],["lane_cuttings",970,338],["lane_pergola",1515,340],
+		["lane_cuttings",1764,932],["lane_cuttings",220,229],["lane_pergola",72,398],["lane_board",904,166],["lane_parasol",1514,334],["lane_parasol",1660,346],
 		["lane_shrine",1080,-778],["lane_board",2440,790],["lane_board",436,816],
 		["lane_park",3024,348],["lane_station",-460,458],["lane_south",2320,1448]]:
 		w.prop(a[0],Vector2(a[1],a[2]))
@@ -190,6 +219,7 @@ func _tree(p: Vector2, cherry: bool) -> void:
 	var tree: Sprite2D = w.prop("lane_camphor",p)
 	tree.set_meta("cherry",cherry)
 	w.grove.append(tree)
+	if cherry: w.petals.append(w.decal("lane_petals",p+Vector2(-12,16),-12))
 
 func _shade() -> void:
 	for node in w.ysort.get_children():

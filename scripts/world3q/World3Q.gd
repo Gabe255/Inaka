@@ -10,6 +10,8 @@ const T := 32
 const Heights = preload("res://scripts/world3q/Heights.gd")
 const Footpaths = preload("res://scripts/world3q/Footpaths.gd")
 var paths: Footpaths
+var garden: Node
+var petals: Array[Sprite2D] = []
 var man: Dictionary
 var area := "street"
 var ground: TileMapLayer
@@ -105,6 +107,8 @@ func _ready() -> void:
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
 	paths = null
+	garden = null
+	petals.clear()
 	grove.clear()
 	reflections.clear()
 	shadows.clear()
@@ -268,20 +272,20 @@ func _street() -> void:
 	paths.setup(self, bounds)
 
 func _make_rain() -> void:
-	# rain (screen space, cheap: 140 particles; reduced-weather setting halves it)
+	# rain (screen space, bounded amount with a reduced-weather option)
 	var rl := CanvasLayer.new(); rl.layer = 2; add_child(rl)
 	rain = CPUParticles2D.new()
-	rain.amount = 70 if Settings.get_v("reduced_weather", false) else 140
-	rain.lifetime = 0.7
+	rain.amount = 70 if Settings.get_v("reduced_weather", false) else 185
+	rain.lifetime = 0.93
 	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	rain.emission_rect_extents = Vector2(760, 10)
 	rain.position = Vector2(672, -20)
 	rain.direction = Vector2(-0.18, 1); rain.spread = 2
 	rain.initial_velocity_min = 900; rain.initial_velocity_max = 1100; rain.gravity = Vector2.ZERO
 	rain.scale_amount_min = 1; rain.scale_amount_max = 1
-	var g := Gradient.new(); g.set_color(0, Color(0.75, 0.82, 1, 0.0)); g.set_color(1, Color(0.75, 0.82, 1, 0.55))
+	var g := Gradient.new(); g.set_color(0, Color(0.75, 0.82, 1, 0.25)); g.set_color(1, Color(0.75, 0.82, 1, 0.55))
 	rain.color_ramp = g
-	var rt := GradientTexture2D.new(); rt.width = 1; rt.height = 14
+	var rt := GradientTexture2D.new(); rt.width = 2; rt.height = 18
 	var rg := Gradient.new(); rg.set_color(0, Color(1, 1, 1, 0)); rg.set_color(1, Color(1, 1, 1, 1)); rt.gradient = rg; rt.fill_to = Vector2(0, 1)
 	rain.texture = rt
 	rl.add_child(rain)
@@ -308,6 +312,7 @@ func _room() -> void:
 	bl.position = back.position; lights_root.add_child(bl)
 	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; add_child(dark)
 	_draw_home_decor()
+	if Game.flags.get("sill_bouquet",false): _bouquet()
 	prop("kitchen", Vector2(78, 196))
 	prop("bookshelf", Vector2(318, 176))
 	prop("desk", Vector2(398, 196))
@@ -451,6 +456,10 @@ func _new_interior(id: String) -> void:
 			spot(Vector2(470, 166), "Art books", "Read", func(): _hobby("art"), 55)
 			_exit_to(Vector2(336, 456), "community", Vector2(871, 405), "down")
 
+func _bouquet() -> void:
+	var flowers := decal("lane_sweet_pea3",Vector2(243,100),-11)
+	flowers.scale = Vector2.ONE*0.69
+
 func _draw_home_decor() -> void:
 	for sprite in home_decor:
 		if is_instance_valid(sprite): sprite.queue_free()
@@ -472,7 +481,7 @@ func _draw_home_decor() -> void:
 func _render_home_menu(message: String) -> void:
 	var heading := Label.new()
 	heading.text = ("Room 102 · Decorate" if shop_mode == "decorate" else "Mori Home Goods") + "  ·  ¥%d" % Commerce.wallet(Game.flags)
-	heading.add_theme_font_size_override("font_size", 25)
+	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(550, 400)
@@ -737,7 +746,7 @@ func _hidden(id: String) -> void:
 func _render_neighborhood_menu(message: String) -> void:
 	var heading := Label.new()
 	heading.text = {"map": "Michi · Neighborhood", "train": "RailGo · Train tickets", "bus": "Bus timetable", "memories": "Memory Lane"}.get(shop_mode, "Optional part-time shift")
-	heading.add_theme_font_size_override("font_size", 25)
+	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var summary := Label.new()
 	summary.text = message if not message.is_empty() else "You are in %s · ¥%d" % [Districts.title(area), Commerce.wallet(Game.flags)]
@@ -1141,6 +1150,8 @@ func _talk(id: String, who: Actor3Q) -> void:
 		elif reply >= 0 and reply < SmallTalk.SILL.size() and not Game.flags.get("fumi_recalled", false):
 			lines.append("Fumi: " + SmallTalk.SILL[reply][2])
 			Game.flags["fumi_recalled"] = true
+		elif Game.flags.get("latest_plant","") in ["mint","sweet_pea","tomato"]:
+			lines.append("Fumi: " + {"mint":"I could smell that mint all the way up the stairs.","sweet_pea":"Those sweet peas of yours have found the railing. Clever little things.","tomato":"I’ve washed my biggest salad bowl. Just in case."}[Game.flags.latest_plant])
 	say(lines, func(): who.busy = false)
 
 # ------------------------------------------------------------------------------------------ per frame
@@ -1151,6 +1162,10 @@ func _process(delta: float) -> void:
 			if n.has_meta("patrol") and not n.busy:
 				var pts: Array = n.get_meta("patrol")
 				if n.target == null:
+					if area=="street":
+						var delay := float(n.get_meta("rest",4.0))-delta
+						n.set_meta("rest",delay if delay>0 else 5.0)
+						if delay>0 or Clock.paused: continue
 					var i: int = n.get_meta("pi", 0)
 					n.set_meta("pi", (i + 1) % pts.size())
 					n.target = pts[i]
@@ -1167,7 +1182,7 @@ func _process(delta: float) -> void:
 	if shop_panel.visible: return
 	if not dialog.visible: _sync_people()
 	if not pending_spot.is_empty() and not dialog.visible:
-		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
+		if player.analog.length() > 0.1 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
 			pending_spot.clear()
 		elif player.global_position.distance_to(pending_spot.pos) < pending_spot.r:
 			var selected := pending_spot.duplicate()
@@ -1199,7 +1214,7 @@ func _process(delta: float) -> void:
 		prompt.text = "%s   %s" % [_key("interact"), focus.verb]
 		if focus.verb in ["Enter","Talk","Walk south","Look","Read"]: prompt.text += "  ·  " + focus.label
 		prompt.visible = true
-		var sp: Vector2 = get_viewport().get_canvas_transform() * (player.global_position + Vector2(0, -94 - 46 / cam.zoom.y))
+		var sp := Vector2(672,666)
 		prompt.reset_size()
 		prompt.position = Vector2(clampf(sp.x - prompt.size.x / 2, 12, 1332 - prompt.size.x), maxf(80, sp.y))
 	else:
@@ -1331,8 +1346,10 @@ func _update_time() -> void:
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
 	if area == "street":
+		garden.refresh()
 		if foliage != Clock.season():
 			foliage = Clock.season()
+			for drift in petals: drift.visible = foliage == "Spring"
 			for tree in grove:
 				var variant := "camphor"
 				if foliage == "Winter": variant = "snow"
@@ -1365,6 +1382,7 @@ func _hud() -> void:
 	dialog.visible = false
 	hud.add_child(dialog)
 	toast = Label.new(); toast.position = Vector2(0, 80); toast.size = Vector2(1344, 30)
+	toast.theme = Porch.theme()
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; toast.add_theme_font_size_override("font_size", 18)
 	toast.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2)); toast.add_theme_constant_override("outline_size", 6)
 	toast.modulate.a = 0; hud.add_child(toast)
@@ -1387,7 +1405,7 @@ func _hud() -> void:
 func _render_life_menu(message: String) -> void:
 	var heading := Label.new()
 	heading.text = Life.MENUS[shop_mode]
-	heading.add_theme_font_size_override("font_size", 25)
+	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(550, 400)
@@ -1624,10 +1642,10 @@ func _open_shop(mode: String) -> void:
 func _pause_menu() -> void:
 	var heading := Label.new()
 	heading.text = Districts.title(area) + "    ·    " + Clock.clock_text()
-	heading.add_theme_font_size_override("font_size", 26)
+	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var help := Label.new()
-	help.text = "Walk with WASD, the stick or a tap. Use E or A to interact.\nZoom outdoors with + / − or click the right / left stick."
+	help.text = "Walk with WASD, the stick or a tap. E or A to interact.\nZoom with + and − or pinch with two fingers."
 	shop_content.add_child(help)
 	if area in OUTDOOR:
 		var row := HBoxContainer.new()
@@ -1676,6 +1694,9 @@ func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	if shop_mode == "seeds":
+		garden.seeds()
+		return
 	if shop_mode == "pause":
 		_pause_menu()
 		return
@@ -1690,10 +1711,10 @@ func _render_shop(message := "") -> void:
 		return
 	var heading := Label.new()
 	heading.text = "%s    ·    ¥%d" % [Commerce.title(shop_mode), Commerce.wallet(Game.flags)]
-	heading.add_theme_font_size_override("font_size", 25)
+	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var status := Label.new()
-	status.text = message if not message.is_empty() else ("Choose an item. No purchase is required." if shop_mode != "bag" else "Items you own.")
+	status.text = message if not message.is_empty() else ("What looks good?" if shop_mode != "bag" else "Packed for today.")
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shop_content.add_child(status)
 	var scroll := ScrollContainer.new()
@@ -1708,7 +1729,7 @@ func _render_shop(message := "") -> void:
 	var items: Array = Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()) if shop_mode != "bag" else Commerce.owned(Game.flags)
 	if items.is_empty():
 		var empty := Label.new()
-		empty.text = "Your bag is empty."
+		empty.text = "Nothing in your bag yet."
 		rows.add_child(empty)
 	for entry in items:
 		var button := Button.new()
@@ -1742,7 +1763,9 @@ func _buy(id: String) -> void:
 
 func _consume(id: String) -> void:
 	if not shop_panel.visible or shop_mode != "bag": return
+	var decorate: bool = id=="sweet_pea" and area=="room102" and not Game.flags.get("sill_bouquet",false)
 	var result: String = Commerce.consume(Game.flags, id)
+	if decorate and Game.flags.get("sill_bouquet",false): _bouquet()
 	_refresh_wallet()
 	_render_shop(result + _commerce_save_note())
 

@@ -1,6 +1,9 @@
 extends Control
 const Porch = preload("res://scripts/ui/Porch.gd")
-const INK := Color("#47313b")
+const INK := Color("#342937")
+const GLASS := Color("#203238ef")
+const RIM := Color("#f4c885")
+var tray := Panel.new()
 const ICON := "res://assets/ui/pocket_"
 var clock := Label.new()
 var date := Label.new()
@@ -25,7 +28,7 @@ var mode := "minimal"
 func _button(bar: Control, title: String, action: Callable, icon := "") -> Button:
 	var b := Button.new()
 	b.focus_mode = FOCUS_NONE
-	b.custom_minimum_size = Vector2(76,76)
+	b.custom_minimum_size = Vector2(62,62)
 	b.tooltip_text = title
 	if icon != "":
 		b.icon = load(ICON + icon + ".png")
@@ -36,7 +39,11 @@ func _button(bar: Control, title: String, action: Callable, icon := "") -> Butto
 		b.add_theme_font_size_override("font_size",28)
 	for state in ["normal","hover","pressed"]:
 		var panel := Porch.surface(Porch.PAPER if state=="normal" else Porch.HONEY,INK,23)
-		panel.set_content_margin_all(6)
+		if bar == actions:
+			panel = Porch.surface(Color.TRANSPARENT if state=="normal" else Color("#fcdb9644"),Color.TRANSPARENT,26)
+			panel.shadow_size = 0
+			panel.shadow_offset = Vector2.ZERO
+		panel.set_content_margin_all(2)
 		panel.set_border_width_all(3)
 		panel.shadow_color = Color("#5b384bc0")
 		b.add_theme_stylebox_override(state,panel)
@@ -50,29 +57,36 @@ func setup(w: Node) -> void:
 	size = Vector2(1344,756)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_NEAREST
-	var plate := Porch.surface(Porch.PAPER, INK, 22)
-	plate.set_border_width_all(3)
-	plate.shadow_color = Color("#633f4ca0")
+	var plate := Porch.surface(GLASS, RIM, 36)
+	plate.set_border_width_all(2)
+	plate.shadow_color = Color("#291a283e")
 	plaque.add_theme_stylebox_override("panel",plate)
-	plaque.size = Vector2(258,84)
+	plaque.size = Vector2(228,76)
 	plaque.position = Vector2(20,18)
 	add_child(plaque)
 	plaque.add_child(weather)
-	weather.position = Vector2(7,7)
+	weather.position = Vector2(6,6)
+	weather.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	weather.size = Vector2(64,64)
+	tray.add_theme_stylebox_override("panel",plate)
+	tray.position = Vector2(1058,18)
+	tray.size = Vector2(266,76)
+	add_child(tray)
 	for label in [clock,date,location]:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
-		label.add_theme_color_override("font_color",INK)
-		label.add_theme_font_size_override("font_size",28 if label==clock else 18)
+		label.add_theme_color_override("font_color",Porch.PAPER if label==clock else RIM)
+		label.add_theme_font_size_override("font_size",26 if label==clock else 17)
 		plaque.add_child(label)
-	clock.position = Vector2(88,8)
-	date.position = Vector2(89,46)
+	Porch.headline(clock,40)
+	clock.position = Vector2(80,0)
+	date.position = Vector2(81,41)
 	location.position = Vector2(0,90)
 	location.add_theme_stylebox_override("normal",Porch.surface(Porch.PINE, INK))
 	location.add_theme_color_override("font_color",Porch.PAPER)
 	for bar in [actions,zoom]:
-		bar.add_theme_constant_override("separation",10)
+		bar.add_theme_constant_override("separation",2)
 		add_child(bar)
-	actions.position = Vector2(988,18)
+	actions.position = Vector2(1064,25)
 	zoom.position = Vector2(1160,118)
 	_button(actions,"Camera",w._camera,"camera")
 	_button(actions,"Phone",w._open_shop.bind("phone"),"phone")
@@ -81,7 +95,7 @@ func setup(w: Node) -> void:
 	_button(zoom,"−",w._zoom.bind(-0.25))
 	_button(zoom,"+",w._zoom.bind(0.25))
 	prompt.add_theme_font_size_override("font_size",19)
-	prompt.add_theme_stylebox_override("normal",Porch.surface(Color("#263740f2"),Porch.HONEY,18))
+	prompt.add_theme_stylebox_override("normal",Porch.surface(GLASS,RIM,23))
 	prompt.add_theme_color_override("font_color",Porch.PAPER)
 	prompt.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(prompt)
@@ -113,7 +127,9 @@ func update_mode(outdoors: bool) -> void:
 	location.visible = mode == "full"
 	zoom.visible = outdoors and mode == "full"
 	for i in 3: actions.get_child(i).visible = mode != "ambient"
-	actions.position.x = 1246 if mode=="ambient" else 988
+	actions.position.x = 1255 if mode=="ambient" else 1064
+	tray.size.x = 76 if mode=="ambient" else 266
+	tray.position.x = 1324 - tray.size.x
 	var active := Settings.device=="touch" or stick_id>=0
 	if touch != active:
 		touch = active

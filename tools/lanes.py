@@ -311,4 +311,141 @@ for y in [3,9,15,21,25]:
 for x in [2,52]:
     box(x,17,4,10,pine,ink)
 png("lane_seat",[-51,-16,102,16],True)
+# The west garden is a lined pool with a timber viewing platform.
+begin(250,148)
+for k,c in enumerate(["#789752","#506a49","#404554","#6daaa6","#4e9598","#397e86"]):
+    dot(122,75,118-k*5,62-k*4,c)
+    dot(169,57,74-k*4,50-k*4,c)
+    dot(70,103,62-k*4,39-k*4,c)
+for i in range(78):
+    x,y = ri(19,212),ri(21,128)
+    if art.getpixel((x,y))[1] in [126,149]:
+        box(x,y,ri(2,12),1,pick(["#469499","#6daaa6","#92c8b6"]))
+for x,y in [(52,53),(83,101),(160,83),(165,39),(47,84),(190,68)]:
+    for j in range(3):
+        a,b=x+ri(-10,10),y+ri(-7,7)
+        dot(a,b,7,4,pine)
+        dot(a,b-2,7,4,"#8fbf68","#506e58")
+        ln([a,b-2,a+5,b],"#417875")
+    dot(x,y-4,3,2,"#e88c9c",plum)
+    dot(x,y-6,2,2,"#ffdaca")
+from math import sin,cos,pi
+for i in range(68):
+    a=pi*i/34
+    x,y=int(123+114*cos(a)),int(74+59*sin(a))
+    if x<71 and y>76: x-=5;y+=11
+    if x>150 and y<68: x+=3;y-=6
+    r=ri(5,10)
+    dot(x,y,r,r-2,"#5c5558",ink)
+    dot(x-1,y-2,r-2,r-4,"#a89986")
+    box(x-3,y-r+2,5,2,"#d6b898")
+    if i%4==2: crown(x,y-2,5,greens)
+for u,v in [(9,60),(209,108),(109,131),(42,26),(221,29),(24,110),(73,130)]:
+    for j in range(9):
+        x=u+ri(-7,8)
+        ln([x,v,x+ri(-4,4),v-ri(7,20)],pick(greens[1:]),2)
+    flowers(u,v-11,[ivory,"#eb98b4"])
+for x in range(99,143,6):
+    box(x,0,6,36,wood,ink)
+    box(x+1,0,4,34,"#cb8a5a")
+    box(x+1,0,1,33,peach)
+    box(x+2,31,2,1,plum)
+for x in [99,141]:
+    box(x-2,19,7,18,wood,ink)
+    dot(x+1,19,3,2,peach,plum)
+png("lane_pond")
+begin(24,12)
+d.polygon([1,3,10,5,1,10],ivory)
+dot(14,6,8,4,ivory,pine)
+dot(16,5,3,2,"#e4613b")
+dot(10,7,2,2,"#e4613b")
+box(19,5,1,1,plum)
+png("lane_koi")
+
+# Hand-painted aprons for the café, string lanterns and hanging wisteria.
+begin(86,76)
+for x in [4,78]:
+    box(x,2,4,74,wood,ink)
+    box(x+1,3,1,71,"#ce8553")
+for y in [4,12]:
+    box(0,y,86,4,wood,ink)
+    box(1,y,83,1,peach)
+ln([4,12,27,19,45,22,64,19,78,12],ink)
+for x,y in [(16,16),(39,21),(66,18)]:
+    dot(x,y+6,5,7,"#f27958",ink)
+    box(x-3,y+2,7,7,"#ffbf71")
+    for v in [y,y+12]: box(x-3,v,7,2,ink)
+for x in range(8,85,12):
+    crown(x,8,5,greens)
+    for i in range(3):
+        u=x+ri(-7,3)
+        for t in range(ri(1,6)):
+            dot(u+t%2,9+t*2,1,1,pick(["#836693","#bd8dc5","#eac0ce"]))
+png("lane_pergola",[0,0,0,0],True,True)
+begin(86,76)
+for x,y in [(16,16),(39,21),(66,18)]: dot(x,y+6,4,6,(255,185,80,160))
+png("lane_pergola_lit")
+begin(54,56)
+for x,y in [(3,36),(26,37),(10,18)]:
+    box(x,y,23,18,wood,ink)
+    for k in range(3):
+        box(x+1,y+2+k*5,21,4,"#c68254",plum)
+        box(x+2,y+2+k*5,19,1,peach)
+        for a in [x+3,x+19]: box(a,y+3+k*5,1,1,plum)
+for x,y in [(14,17),(28,17),(40,35)]:
+    crown(x,y-6,6,greens)
+    flowers(x,y-8,[ivory,"#ed8881"])
+png("lane_cuttings",[-40,-14,80,14],True)
+begin(64,42)
+for i in range(7):
+    box(1,i*6,62,6,"#897578",ink)
+    box(2,i*6,60,4,"#b59b85")
+    box(2,i*6,60,1,"#e0c4a0")
+    box(ri(7,50),i*6+2,7,1,"#cfae89")
+png("lane_stairs")
+
+# Scattered blossom drifts, kept close to trees and drains.
+begin(110,38)
+for i in range(98):
+    x,y=int(rand.gauss(54,22)),int(rand.gauss(19,6))
+    box(x,y,2,1,pick(["#fdb5b1","#ffd6bf","#d99189"]))
+    if i%4==1: box(x+1,y-1,1,1,"#ffd9c1")
+png("lane_petals")
+
+# Courtyard pots share the same foot and interchangeable growth stages.
+for plant in ["bare","soil","tomato","sweet_pea","mint"]:
+    for level in range(1 if plant in ["bare","soil"] else 4):
+        begin(28,46)
+        for y in range(13):
+            x=4+y//5
+            box(x,32+y,28-x*2,1,ink)
+            box(x+1,32+y,25-x*2,1,"#3e6376")
+            box(x+2,32+y,17-x,1,"#6eabb0")
+            box(x+2,32+y,2,1,"#a1c9b9")
+        box(3,30,22,6,"#5f848f",ink)
+        box(4,31,20,2,ivory)
+        dot(13,30,10,3,"#866447" if plant=="bare" else "#593836",ink)
+        if plant=="soil":
+            for x in [8,14,19]: box(x,30,2,1,"#bf8a64")
+        if plant not in ["bare","soil"]:
+            box(6,19,2,11,"#c2845b",ink)
+            box(2,16,10,7,ivory,plum)
+            dot(7,19,2,2,{"tomato":red,"mint":pine,"sweet_pea":"#d475bb"}[plant])
+        if level:
+            y=30-7*level
+            ln([14,30,16,y+4,14,y],pine,2)
+            for v in range(y,27,6):
+                for side in [-1,1]:
+                    a=14+side*5
+                    dot(a,v,4,3,pick(greens[2:4]),pine)
+                    ln([a-3*side,v+1,a+side*3,v-2],greens[5])
+            if level==3 and plant=="tomato":
+                for a,b in [(10,13),(20,17),(12,23)]:
+                    dot(a,b,4,4,"#dc4c40",ink)
+                    box(a-2,b-2,2,2,"#ffb264")
+                    box(a-2,b-4,4,1,pine)
+            if level==3 and plant=="sweet_pea":
+                for a,b in [(9,10),(19,16),(15,7)]: flowers(a,b,["#d774a0","#ffc7cf"])
+        png("lane_"+plant+str(level),[-21,-12,42,12])
+
 (root/"world3q.json").write_text(json.dumps(meta,indent=1,ensure_ascii=False)+"\n")

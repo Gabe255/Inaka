@@ -10,6 +10,7 @@ var more := Label.new()
 var choices := HBoxContainer.new()
 
 func _ready() -> void:
+	theme = Porch.theme()
 	mouse_filter = MOUSE_FILTER_IGNORE
 	add_theme_stylebox_override("panel", Porch.surface(Porch.PAPER, Porch.PINE, 22))
 	add_child(portrait)
@@ -24,7 +25,10 @@ func _ready() -> void:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		label.add_theme_color_override("font_color", Porch.PINE if label == line else Color("#934b37"))
 		label.add_theme_font_size_override("font_size", 24 if label == line else 21)
-	speaker.position = Vector2(158,14)
+	Porch.headline(speaker,35)
+	speaker.add_theme_color_override("font_color",Color("#95432e"))
+	speaker.position = Vector2(158,9)
+	line.add_theme_font_size_override("font_size",23)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	choices.theme = Porch.theme()
 	choices.add_theme_constant_override("separation", 14)
@@ -46,7 +50,7 @@ func present(text: String, last: bool, options: Array = []) -> void:
 	line.size = Vector2(872 - line.position.x, 0)
 	line.text = text.trim_prefix(name_tag + ": ") if named else text
 	var height := maxf(156, line.position.y + line.get_minimum_size().y + 20)
-	more.text = "Close" if last else "Next  ›"
+	more.text = "Done" if last else "Next  ›"
 	more.position = Vector2(885, height - 50)
 	more.visible = options.is_empty()
 	for button in choices.get_children():

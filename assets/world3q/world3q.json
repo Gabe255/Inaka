@@ -1245,6 +1245,278 @@
    "interact": null,
    "label": "lane_seat",
    "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_pergola": {
+   "size": [
+    172,
+    152
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "lit": true,
+   "occluder": true,
+   "interact": null,
+   "label": "lane_pergola",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_cuttings": {
+   "size": [
+    108,
+    112
+   ],
+   "foot": [
+    -40,
+    -14,
+    80,
+    14
+   ],
+   "lit": false,
+   "occluder": true,
+   "interact": null,
+   "label": "lane_cuttings",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_bare0": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_bare0",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_soil0": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_soil0",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_tomato0": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_tomato0",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_tomato1": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_tomato1",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_tomato2": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_tomato2",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_tomato3": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_tomato3",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_sweet_pea0": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_sweet_pea0",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_sweet_pea1": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_sweet_pea1",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_sweet_pea2": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_sweet_pea2",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_sweet_pea3": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_sweet_pea3",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_mint0": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_mint0",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_mint1": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_mint1",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_mint2": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_mint2",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_mint3": {
+   "size": [
+    56,
+    92
+   ],
+   "foot": [
+    -21,
+    -12,
+    42,
+    12
+   ],
+   "lit": false,
+   "occluder": false,
+   "interact": null,
+   "label": "lane_mint3",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"
