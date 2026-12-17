@@ -159,7 +159,7 @@ def apartment():
     save("heights_flats")
 
 
-def shop(cafe):
+def shop(cafe, name=None, sign=None, sign_color=None, awning=None):
     w = 168 if cafe else 200
     start(w,144)
     wall(w,28,144)
@@ -167,9 +167,9 @@ def shop(cafe):
     for x in range(11,w-12,5):
         box(x,36,4,102,wood)
         box(x,37,1,101,oak)
-    box(9,35,w-18,20,teal if cafe else "973f40",ink)
+    box(9,35,w-18,20,sign_color or (teal if cafe else "973f40"),ink)
     box(11,37,w-22,1,cream)
-    label(w//2,45,"K O M O R E B I" if cafe else "D A N - B I N I",13)
+    label(w//2,45,sign or ("K O M O R E B I" if cafe else "D A N - B I N I"),13)
     door(w-34,144,wood if cafe else teal)
     glass(15,73,w-73,49)
     if cafe:
@@ -195,13 +195,13 @@ def shop(cafe):
     for x in range(14,w-57,26):
         box(x,73,3,49,oak,ink)
     for x in range(4,w-10,10):
-        c = ("537d6a" if cafe else "ce5742") if x%20==4 else "fae1b2"
+        c = (awning or ("537d6a" if cafe else "ce5742")) if x%20==4 else "fae1b2"
         poly([x+4,55,x+13,55,x+9,69,x,69],c)
         box(x,69,10,5,c,shade)
         box(x+1,73,8,2,c)
     for x in [14,w-62]:
         pot(x,142)
-    save("heights_tea" if cafe else "heights_mart")
+    save(name or ("heights_tea" if cafe else "heights_mart"))
 
 
 def cherry():
@@ -260,3 +260,6 @@ def garden():
 
 cottage()
 garden()
+# District shopfronts in the same style (bakery on Shopping Lane, record shop in the Neon district).
+shop(True, "heights_bakery", "B A K E R Y", "8a5a3c", "c98a4b")
+shop(False, "heights_records", "R E C O R D S", "4d4468", "7a6aa8")

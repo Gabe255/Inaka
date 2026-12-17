@@ -484,11 +484,10 @@ func _new_outdoor(id: String) -> void:
 			paint(20, 0, 27, 29, "paver_a")
 			paint(0, 12, 47, 18, "paver_b")
 			paint(0, 24, 47, 27, "asphalt")
-			prop("house", Vector2(300, 320))
+			prop("heights_mori", Vector2(300, 320))
 			prop("mori_furniture", Vector2(1200, 320))
-			prop("cafe", Vector2(310, 690))
+			prop("heights_bakery", Vector2(310, 690))
 			_sign("MORI HOME GOODS", Vector2(1200, 335))
-			_sign("BAKERY", Vector2(310, 705))
 			spot(Vector2(1300, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
 			spot(Vector2(310, 725), "Bakery window", "Browse", func(): _open_shop("bakery"), 60)
 			_exit_to(Vector2(760, 75), "street", Vector2(2200, 780), "up")
@@ -523,6 +522,9 @@ func _new_outdoor(id: String) -> void:
 	for p in [Vector2(550, 540), Vector2(1050, 540)]:
 		prop("bench", p)
 		_park_seat(p)
+	match id:
+		"shopping": _backdrop(315)
+		"community": _backdrop(330)
 	_make_rain()
 
 func _enter_ramen() -> void:
@@ -761,6 +763,31 @@ func _park_seat(p: Vector2) -> void:
 
 # ------------------------------------------------------------------------------------------ connected districts
 # All layouts use the same world-space foot anchors, tile atlas and actor depth sort.
+const ROAD_DISTRICTS := ["station", "ramen", "neon"]
+
+## Sidewalk, curb, two-lane road, lower sidewalk and a garden strip: reads as a real street
+## instead of an open plaza. Rows are 32 px tiles; building fronts sit around row 12.
+func _street_rows() -> void:
+	paint(0, 12, 47, 16, "paver_a")
+	for x in range(1, 48, 3): paint(x, 14, x, 14, "paver_b")
+	paint(0, 17, 47, 17, "curb_top")
+	paint(0, 18, 47, 22, "asphalt")
+	for x in range(1, 48, 4): paint(x, 20, x, 20, "road_line")
+	for x in [6, 19, 33, 44]: paint(x, 19, x, 19, "asphalt_crack")
+	paint(22, 18, 25, 22, "crosswalk")
+	for x in [9, 29, 40]: paint(x, 22, x, 22, "manhole")
+	for x in [4, 27]: paint(x, 17, x, 17, "drain")
+	paint(0, 23, 47, 23, "curb_bottom")
+	paint(0, 24, 47, 26, "paver_b")
+	for x in range(2, 48, 4): paint(x, 25, x, 25, "paver_a")
+	paint(0, 27, 47, 29, "grass")
+	for x in range(1, 48, 3): paint(x, 28, x, 28, "grass_flowers")
+	for x in [140, 620, 920, 1400]:
+		prop("heights_cherry", Vector2(x, 930))
+	for k in 6:
+		prop("low_wall", Vector2(128 + k * 256, 958))
+	for x in [300, 1240]: prop("pole", Vector2(x, 790))
+
 func _district(id: String) -> void:
 	bounds = Rect2(0, 0, 1536, 960)
 	paint(0, 0, 47, 29, "grass" if id in ["river", "coast", "country"] else "gravel")
@@ -770,9 +797,12 @@ func _district(id: String) -> void:
 	wall(Rect2(1536, 0, 32, 960))
 	wall(Rect2(0, -32, 1536, 32))
 	wall(Rect2(0, 960, 1536, 32))
-	for p in [Vector2(260, 390), Vector2(760, 390), Vector2(1240, 390), Vector2(380, 700), Vector2(1180, 700)]:
+	var road: bool = id in ROAD_DISTRICTS
+	if road: _street_rows()
+	var low := 812.0 if road else 700.0
+	for p in [Vector2(260, 390), Vector2(760, 390), Vector2(1240, 390), Vector2(380, low), Vector2(1180, low)]:
 		prop("lamp", p)
-	for p in [Vector2(385, 640), Vector2(1180, 640)]:
+	for p in [Vector2(470, low if road else 640.0), Vector2(1080, low if road else 640.0)]:
 		prop("bench", p)
 		_park_seat(p)
 	match id:
@@ -783,15 +813,15 @@ func _district(id: String) -> void:
 			wall(Rect2(96, 160, 1344, 128))
 			_sign("MINAMI STATION", Vector2(768, 335))
 			prop("minami_station", Vector2(768, 330))
-			prop("house", Vector2(310, 380))
-			prop("danbini", Vector2(1210, 380))
+			prop("heights_mori", Vector2(310, 380))
+			prop("heights_mart", Vector2(1210, 380))
 			spot(Vector2(845, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
 			spot(Vector2(300, 560), "Bus shelter", "Timetable", func(): _open_shop("bus"), 60)
 			_exit_to(Vector2(1470, 490), "street", Vector2(100, 550), "right")
 		"ramen":
 			paint(0, 18, 47, 22, "asphalt")
 			prop("ren_ramen", Vector2(440, 380))
-			prop("house", Vector2(1120, 380))
+			prop("heights_mori", Vector2(1120, 380))
 			_sign("REN'S RAMEN", Vector2(440, 390))
 			prop("vending", Vector2(650, 420))
 			prop("aframe", Vector2(520, 445))
@@ -802,10 +832,9 @@ func _district(id: String) -> void:
 		"neon":
 			paint(0, 18, 47, 22, "asphalt")
 			prop("neon_arcade", Vector2(360, 380))
-			prop("cafe", Vector2(800, 380))
-			prop("house", Vector2(1250, 380))
+			prop("heights_records", Vector2(800, 380))
+			prop("heights_mori", Vector2(1250, 380))
 			_sign("ARCADE • ECLIPSE", Vector2(360, 392))
-			_sign("RECORDS & BOOKS", Vector2(800, 392))
 			spot(Vector2(442, 415), "Arcade", "Enter", func(): go("arcade_inside", Vector2(336, 440), "up"), 60)
 			spot(Vector2(510, 425), "Arcade display", "Look", func(): _hidden("arcade"), 45)
 			spot(Vector2(1250, 410), "Karaoke lounge", "Practice melody", func(): _start_activity("music"), 60)
@@ -841,11 +870,24 @@ func _district(id: String) -> void:
 		"country":
 			for p in [Vector2(220, 270), Vector2(510, 300), Vector2(1040, 320), Vector2(1320, 290), Vector2(310, 820), Vector2(1270, 830)]:
 				prop("tree_sakura", p)
-			prop("house", Vector2(780, 345))
+			prop("heights_mori", Vector2(780, 345))
 			_sign("HOSHINO COUNTRYSIDE", Vector2(780, 360))
 			spot(Vector2(780, 395), "Old house mailbox", "Read letter", func(): _hidden("letter"), 55)
 			spot(Vector2(70, 490), "Country station", "Return train", func(): _open_shop("train"), 60)
+	match id:
+		"station": _backdrop(325)
+		"ramen", "neon": _backdrop(375)
+		"country": _backdrop(340)
 	_make_rain()
+
+## Rear gardens and trees behind a row of buildings, like Sakura Heights, so lots never look empty.
+func _backdrop(y: float) -> void:
+	var x := 20.0
+	var k := 0
+	while x < bounds.end.x + 80:
+		prop("heights_garden", Vector2(x, y), k % 2 == 1)
+		x += 168.0
+		k += 1
 
 func _sign(caption: String, p: Vector2) -> void:
 	var l := Label.new()
@@ -1442,12 +1484,56 @@ func _update_time() -> void:
 	tint.color = c
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
+	_update_grade(h, area in OUTDOOR)
 	if area == "street" and is_instance_valid(distant_windows):
 		distant_windows.modulate.a = n
 	if rain: rain.emitting = wet
 	_update_ambience()
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)
 	clock_lbl.text = "%s · %s   %s   %s" % [Districts.title(area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
+
+# ------------------------------------------------------------------------------------------ colour grade
+var grade: ColorRect
+
+## Screen-space finish under the HUD: a soft vignette plus a time-of-day colour wash
+## (golden hour warmth, cool blue night) that a flat tint can't give.
+func _make_grade() -> void:
+	grade = ColorRect.new()
+	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform vec4 wash : source_color = vec4(1.0, 0.8, 0.55, 0.0);
+uniform float vignette = 0.22;
+void fragment() {
+	vec2 d = UV - vec2(0.5);
+	d.x *= 1.35;
+	float v = smoothstep(0.38, 0.95, length(d)) * vignette;
+	float top = (1.0 - UV.y) * wash.a;          // wash strongest at the top, like low sun / sky glow
+	COLOR = vec4(mix(vec3(0.08, 0.06, 0.12), wash.rgb, top / max(top + v, 0.0001)), clamp(v + top, 0.0, 0.6));
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	grade.material = mat
+	hud.add_child(grade)
+	hud.move_child(grade, 0)
+
+func _update_grade(h: float, outdoor: bool) -> void:
+	if grade == null: return
+	var m: ShaderMaterial = grade.material
+	var wash := Color(1.0, 0.72, 0.42, 0.0)
+	if outdoor:
+		if h >= 16.0 and h < 19.5:            # golden hour
+			var k := 1.0 - absf(h - 17.75) / 1.75
+			wash = Color(1.0, 0.66, 0.38, 0.22 * k)
+		elif h >= 5.0 and h < 7.5:            # dawn
+			wash = Color(1.0, 0.74, 0.62, 0.14 * (1.0 - absf(h - 6.25) / 1.25))
+		elif h >= 20.0 or h < 5.0:            # night sky glow
+			wash = Color(0.32, 0.40, 0.78, 0.12)
+	m.set_shader_parameter("wash", wash)
+	m.set_shader_parameter("vignette", 0.26 if (outdoor and (h >= 19.5 or h < 5.5)) else 0.16)
 
 # ------------------------------------------------------------------------------------------ HUD
 func _hud_button(bar: HBoxContainer, caption: String, action: Callable) -> Button:
@@ -1461,6 +1547,7 @@ func _hud_button(bar: HBoxContainer, caption: String, action: Callable) -> Butto
 
 func _hud() -> void:
 	hud = CanvasLayer.new(); hud.layer = 10; add_child(hud)
+	_make_grade()
 	clock_lbl = Label.new()
 	clock_lbl.position = Vector2(18, 12)
 	clock_lbl.add_theme_font_size_override("font_size", 20)

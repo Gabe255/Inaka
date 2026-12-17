@@ -12,7 +12,10 @@ func _ready() -> void:
 	await get_tree().create_timer(0.8).timeout
 	Clock.paused = true
 	var only := OS.get_environment("AREAS")
-	for hour in [11.0, 21.0]:
+	var hours := [11.0, 21.0]
+	if OS.get_environment("HOURS") != "":
+		hours = Array(OS.get_environment("HOURS").split(",")).map(func(v): return float(v))
+	for hour in hours:
 		Clock.set_hour(hour)
 		for id in w.AREAS:
 			if only != "" and not (id in only.split(",")): continue

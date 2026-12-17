@@ -96,8 +96,8 @@ def build():
     save("detail_sparrow", c, label="Sparrow", frames=3)
     # butterfly: wings open / closed
     c = C(20, 10)
-    c.e(0, 0, 5, 5, "#f7e08a"); c.e(5, 0, 5, 5, "#f7e08a"); c.e(1, 4, 4, 4, "#f2c35a"); c.e(5, 4, 4, 4, "#f2c35a"); c.l([(5, 1), (5, 8)], INK)
-    c.e(13, 1, 3, 7, "#f7e08a"); c.e(15, 1, 3, 7, "#f2c35a"); c.l([(15, 1), (15, 8)], INK)
+    c.e(0, 0, 6, 6, "#fbe8a0", None); c.e(5, 0, 6, 6, "#fbe8a0", None); c.e(1, 4, 5, 5, "#f2c35a", None); c.e(5, 4, 5, 5, "#f2c35a", None); c.l([(5, 1), (5, 8)], "#6b4a3a")
+    c.e(12, 0, 4, 8, "#fbe8a0", None); c.e(15, 1, 3, 7, "#f2c35a", None); c.l([(15, 1), (15, 8)], "#6b4a3a")
     save("detail_butterfly", c, frames=2)
 
 if __name__ == "__main__":
