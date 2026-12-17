@@ -181,7 +181,9 @@ def tiles():
                 col = r.choice([hx("#bdb6a9"), hx("#cfc8bb"), hx("#b3a99a")])
                 c.px(x, y, col); c.px(x + 1, y + 1, mul(col, 0.72))
         sheet.paste(c.im, ((i % cols) * T, (i // cols) * T))
-    sheet.save(os.path.join(OUT, "tiles.png"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from chunky import chunky
+    chunky(sheet).save(os.path.join(OUT, "tiles.png"))   # map grid: 2x2 pixels
 
 # ------------------------------------------------------------------------------------------ props
 MAN = {}

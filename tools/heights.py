@@ -1,6 +1,4 @@
-"""Draw original Sakura Heights sprites. Shapes are laid out on a two-world-pixel grid,
-then rendered at full resolution with one-pixel outlines so the line weight matches the
-hand-drawn character sprites. Run from repo root."""
+"""Draw original Sakura Heights sprites on a two-world-pixel grid. Run from repo root."""
 from PIL import Image, ImageDraw, ImageFont
 from random import Random
 from pathlib import Path
@@ -13,7 +11,7 @@ wood, oak, teal = "905443", "c58056", "426361"
 
 def start(w, h):
     global art, mask, d, glow
-    art = Image.new("RGBA", (2*w, 2*h))
+    art = Image.new("RGBA", (w, h))
     mask = Image.new("RGBA", art.size)
     d, glow = ImageDraw.Draw(art), ImageDraw.Draw(mask)
     d.fontmode = "1"
@@ -21,30 +19,23 @@ def start(w, h):
 
 def save(name, lit=True):
     for suffix, im in [("", art), ("_lit", mask)][:1 + lit]:
-        im.save(out / (name+suffix+".png"))
-
-
-def _s(coords):
-    """Grid coordinates to full-resolution pixels."""
-    if coords and isinstance(coords[0], (tuple, list)):
-        return [(2*a, 2*b) for a, b in coords]
-    return [2*v for v in coords]
+        im.resize((2*im.width, 2*im.height), Image.Resampling.NEAREST).save(out / (name+suffix+".png"))
 
 
 def box(x, y, w, h, c, edge=None):
-    d.rectangle((2*x,2*y,2*(x+w)-1,2*(y+h)-1), "#"+c, "#"+edge if edge else None)
+    d.rectangle((x,y,x+w-1,y+h-1), "#"+c, "#"+edge if edge else None)
 
 
 def line(coords, color, width=1):
-    d.line(_s(coords), "#"+color, 2*width)
+    d.line(coords, "#"+color, width)
 
 
 def poly(coords, color, edge=None):
-    d.polygon(_s(coords), "#"+color, "#"+edge if edge else None)
+    d.polygon(coords, "#"+color, "#"+edge if edge else None)
 
 
 def label(x, y, text, size=10):
-    d.text((2*x,2*y), text, "#"+sun, font=ImageFont.load_default(2*size), anchor="mm")
+    d.text((x,y), text, "#"+sun, font=ImageFont.load_default(size), anchor="mm")
 
 
 def leaves(x, y, radius, colors):
@@ -54,7 +45,7 @@ def leaves(x, y, radius, colors):
             a = rng.randint(-r,r)
             b = rng.randint(-r, r)//2-j
             w = rng.randint(2, 2+r//2)
-            d.ellipse(_s((x+a-w,y+b-w,x+a+w,y+b+w//2)), "#"+col)
+            d.ellipse((x+a-w,y+b-w,x+a+w,y+b+w//2), "#"+col)
 
 
 def pot(x,y):
@@ -74,7 +65,7 @@ def glass(x,y,w,h,lit=True):
         line((x+a,y+10,x+a+6,y+4),"708a8a",2)
     box(x-3,y+h+1,w+6,1,cream)
     if lit:
-        glow.rectangle(_s((x+1,y+1,x+w-2,y+h-2)),(255,164,72,132))
+        glow.rectangle((x+1,y+1,x+w-2,y+h-2),(255,164,72,132))
 
 
 def window(x,y,w,h,on):
@@ -185,7 +176,7 @@ def shop(cafe):
         for x in [30,65,92]:
             line((x,73,x,83),ink)
             poly([x-2,82,x+2,82,x+6,88,x-6,88],"ffd68b",wood)
-            glow.rectangle(_s((x-5,88,x+5,89)),"#ffde80")
+            glow.rectangle((x-5,88,x+5,89),"#ffde80")
         for x in [25,73]:
             for a in [x-5,x+22]:
                 box(a,106,4,15,wood,ink)

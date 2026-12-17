@@ -22,8 +22,23 @@ COLS = 9
 def is_halo(r, g, b, a):
     return a > 0 and r > 140 and g < 70 and b < 70 and r > 2.2 * max(g, b, 1)
 
+def is_magenta(r, g, b):
+    return r > 170 and b > 170 and g < 110 and abs(r - b) < 80
+
 def clean(im):
     px = im.load(); w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if is_magenta(r, g, b): px[x, y] = (0, 0, 0, 0)
+    for _ in range(2):   # magenta-tinted fringe next to the cut-out
+        kill = []
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a and r - g > 35 and b - g > 35 and any(0 <= x+dx < w and 0 <= y+dy < h and px[x+dx, y+dy][3] == 0 for dx, dy in ((1,0),(-1,0),(0,1),(0,-1))):
+                    kill.append((x, y))
+        for x, y in kill: px[x, y] = (0, 0, 0, 0)
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
@@ -94,9 +109,53 @@ def downsample(crop, s):
             px[x, y] = (r, g, b, 255) if a >= 110 else (0, 0, 0, 0)
     return small
 
+PAL = None   # palette image for pixel-art sheets (set per character)
+
+def downsample_pixel(crop, s):
+    """Pixel-art sheets: snap every source pixel to the character's palette, then give each
+    target pixel the most common colour of its source block. No blending, so no blur."""
+    w, h = crop.size
+    nw, nh = max(1, round(w * s)), max(1, round(h * s))
+    a = crop.getchannel("A")
+    q = crop.convert("RGB").quantize(palette=PAL, dither=Image.NONE).convert("RGB").load()
+    ap = a.load()
+    out = Image.new("RGBA", (nw, nh)); o = out.load()
+    for y in range(nh):
+        y0, y1 = int(y / s), max(int(y / s) + 1, int((y + 1) / s))
+        for x in range(nw):
+            x0, x1 = int(x / s), max(int(x / s) + 1, int((x + 1) / s))
+            counts = {}; clear = 0
+            for yy in range(y0, min(y1, h)):
+                for xx in range(x0, min(x1, w)):
+                    if ap[xx, yy] < 110: clear += 1; continue
+                    c = q[xx, yy]; counts[c] = counts.get(c, 0) + 1
+            n = sum(counts.values())
+            if n == 0 or clear > n * 1.2: continue
+            # dark outline/eye pixels win ties so thin features survive
+            best = max(counts, key=lambda c: (counts[c] + (0.35 * n if sum(c) < 150 and counts[c] > n * 0.25 else 0)))
+            o[x, y] = best + (255,)
+    return out
+
+# Sheets drawn as chunky pixel art (2x2 world pixels, like the map): sliced at half size, then doubled.
+CHUNKY = {"player_m"}
+
 def build(cid):
+    global FW, FH, STAND_H
+    full = (FW, FH, STAND_H)
+    if cid in CHUNKY:
+        FW, FH, STAND_H = FW // 2, FH // 2, STAND_H // 2
+    try:
+        _build(cid, cid in CHUNKY)
+    finally:
+        FW, FH, STAND_H = full
+
+def _build(cid, chunky):
+    global PAL
     src = Image.open(os.path.join(SRC, cid + ".png")).convert("RGBA")
     src = clean(src)
+    if chunky:
+        opaque = Image.new("RGB", src.size, (0, 0, 0)); opaque.paste(src.convert("RGB"), mask=src.getchannel("A"))
+        PAL = opaque.quantize(colors=64, method=Image.FASTOCTREE, dither=Image.NONE)
     w, h = src.size; rh = h // 3
     rows = []
     for r in range(3):
@@ -114,11 +173,11 @@ def build(cid):
         for col, g in enumerate(groups[:COLS]):
             b = g["box"]; m = g["main"]
             crop = row.crop((b[0], b[1], b[2] + 1, b[3] + 1))
-            sm = downsample(crop, s)
+            sm = downsample_pixel(crop, s) if chunky else downsample(crop, s)
             # anchor: horizontal centre of the body blob, bottom of the body blob on the baseline
             ax = ((m[0] + m[2]) / 2 - b[0]) * s
             ay = (m[3] - b[1] + 1) * s
-            x = round(FW / 2 - ax); y = round(FH - 4 - ay)
+            x = round(FW / 2 - ax); y = round(FH - (2 if chunky else 4) - ay)
             if x < 0 or y < 0 or x + sm.width > FW or y + sm.height > FH:
                 report.append("r%dc%d clipped (%dx%d)" % (r, col, sm.width, sm.height))
             out_rows = {0: [0], 1: [2, 1], 2: [3]}[r]       # side row -> right (2) and mirrored left (1)
@@ -127,6 +186,8 @@ def build(cid):
                 if orow == 1: fr = fr.transpose(Image.FLIP_LEFT_RIGHT)
                 sheet.alpha_composite(fr, (col * FW, orow * FH))
     os.makedirs(OUT, exist_ok=True)
+    if chunky:
+        sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
     sheet.save(os.path.join(OUT, cid + ".png"))
     print("%s: scale %.3f %s" % (cid, s, "; ".join(report)))
 

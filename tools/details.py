@@ -4,8 +4,11 @@ Writes assets/world3q/detail_*.png and adds their entries to world3q.json (other
 Animated details are horizontal strips (frames listed in the manifest).
 Run from repo root: python3 -I tools/details.py"""
 import json
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from chunky import chunky
 
 OUT = Path("assets/world3q")
 INK = "#38343e"
@@ -21,7 +24,7 @@ class C:
     def px(s, x, y, c): s.d.point((x, y), c)
 
 def save(name, c, foot=(0, 0, 0, 0), label="", frames=1, occluder=False):
-    c.im.save(OUT / f"{name}.png")
+    chunky(c.im).save(OUT / f"{name}.png")   # map grid: 2x2 pixels
     w, h = c.im.size
     MAN[name] = {"size": [w // frames, h], "foot": list(foot), "interact": None, "lit": False, "label": label,
                  "occluder": occluder, "frames": frames, "license": "Original INAKA artwork (tools/details.py)"}
