@@ -167,7 +167,7 @@ func _tileset() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	var src := TileSetAtlasSource.new()
-	src.texture = load(ART + "tiles.png")
+	src.texture = load(ART + ("sakura_tiles.png" if area == "street" else "tiles.png"))
 	src.texture_region_size = Vector2i(T, T)
 	var per: int = man.tiles_per_row
 	for i in man.tiles.size():
@@ -239,16 +239,22 @@ func spot(pos: Vector2, label: String, verb: String, fn: Callable, r := 46.0) ->
 # ------------------------------------------------------------------------------------------ the street
 func _street() -> void:
 	var W := 2560
-	bounds = Rect2(0, -140, W, 140 + 860)
+	bounds = Rect2(0, -140, W, 1000)
 	# ground rows (32px): back lots, upper sidewalk, curb, road, curb, lower sidewalk, garden strip
 	paint(0, -5, 79, 9, "gravel")
+	# Individual front yards and alleys, rather than a continuous uniform back lot.
+	paint(10, 4, 27, 9, "paver_b")
+	paint(30, 4, 43, 9, "paver_a")
+	paint(46, 4, 61, 9, "paver_b")
+	paint(65, 4, 75, 9, "grass")
 	paint(0, 10, 79, 12, "paver_a")
 	for x in range(0, 80, 3): paint(x, 11, x, 11, "paver_b")
 	paint(0, 13, 79, 13, "curb_top")
 	paint(0, 14, 79, 19, "asphalt")
-	for x in range(0, 80, 2): paint(x, 16, x, 16, "road_line")
+	for x in range(2, 80, 4): paint(x, 16, x, 16, "road_line")
 	for x in [7, 23, 41, 58, 73]: paint(x, 15, x, 15, "asphalt_crack")
 	paint(70, 14, 72, 19, "crosswalk")
+	paint(4, 14, 5, 19, "crosswalk")
 	for x in [12, 37, 63]: paint(x, 18, x, 18, "manhole")
 	for x in [5, 30, 55]: paint(x, 13, x, 13, "drain")
 	paint(0, 20, 79, 20, "curb_bottom")
@@ -257,6 +263,11 @@ func _street() -> void:
 	paint(0, 24, 79, 26, "grass")
 	for x in range(2, 80, 5): paint(x, 25, x, 25, "grass_flowers")
 	paint(26, 21, 34, 23, "petals_paver")
+	# Southern garden: two walkable pockets connected to the sidewalk.
+	paint(35, 24, 46, 26, "paver_b")
+	paint(67, 24, 71, 26, "paver_a")
+	paint(4, 24, 12, 26, "gravel")
+	paint(48, 24, 57, 26, "grass_flowers")
 	# skyline behind everything
 	var sky := Sprite2D.new(); sky.texture = load(ART + "skyline.png"); sky.centered = false
 	sky.position = Vector2(0, -140); sky.z_index = -30; add_child(sky)
@@ -264,13 +275,13 @@ func _street() -> void:
 	skyl.position = sky.position; lights_root.add_child(skyl)
 	# buildings: front feet line at y = 320
 	var B := 320.0
-	prop("house", Vector2(170, B))
-	prop("apartment", Vector2(620, B))
-	prop("cafe", Vector2(1190, B))
-	prop("danbini", Vector2(1710, B))
-	prop("house", Vector2(2150, B), true)
+	prop("sakura_house", Vector2(170, B))
+	prop("sakura_apartment", Vector2(620, B))
+	prop("sakura_cafe", Vector2(1190, B))
+	prop("sakura_danbini", Vector2(1710, B))
+	prop("sakura_house", Vector2(2150, B), true)
 	wall(Rect2(0, 270, W, 52))                       # back of the sidewalk (gaps between buildings are fenced lots)
-	wall(Rect2(-20, 0, 20, 900)); wall(Rect2(W, 0, 20, 900))
+	wall(Rect2(-20, -140, 20, 1040)); wall(Rect2(W, -140, 20, 1040))
 	# upper sidewalk props
 	prop("vending", Vector2(905, 334))
 	prop("bikes", Vector2(965, 340))
@@ -285,7 +296,15 @@ func _street() -> void:
 	prop("bench", Vector2(1380, 744))
 	prop("mirror", Vector2(2210, 690))
 	prop("planter", Vector2(1640, 756))
-	for k in 10: prop("low_wall", Vector2(128 + k * 256, 806))
+	prop("tree_sakura", Vector2(390, 778))
+	prop("tree_sakura", Vector2(1810, 778))
+	prop("planter", Vector2(1175, 795))
+	prop("planter", Vector2(1475, 795))
+	prop("bench", Vector2(1270, 797))
+	spot(Vector2(1270, 810), "Garden bench", "Sit", func(): _sit_at(Vector2(1270, 804)), 45)
+	for k in 10:
+		if k != 8: prop("low_wall", Vector2(128 + k * 256, 838))
+	wall(Rect2(0, 860, W, 32))
 	for i in poles.size() - 1:
 		for k in 3:
 			var ln := Line2D.new()
@@ -311,7 +330,7 @@ func _street() -> void:
 	spot(Vector2(1289, 326), "Café Komorebi", "Enter", func(): _enter_cafe())
 	spot(Vector2(1846, 326), "Dan-Bini", "Enter", func(): go("danbini", Vector2(336, 440), "up"))
 	spot(Vector2(70, 550), "Minami Station", "Walk to station", func(): go("station", Vector2(1470, 490), "left"), 65)
-	spot(Vector2(2200, 760), "Shopping Lane", "Walk south", func(): go("shopping", Vector2(760, 100), "down"), 65)
+	spot(Vector2(2200, 816), "Shopping Lane", "Walk south", func(): go("shopping", Vector2(760, 100), "down"), 65)
 	spot(Vector2(2490, 550), "Hoshino Park", "Walk to park", func(): go("park", Vector2(72, 490), "right"), 65)
 	spot(Vector2(980, 760), "Cherry tree", "Look", _tree_line)
 	spot(Vector2(1380, 748), "Bench", "Sit", func(): _sit_at(Vector2(1380, 740)))
@@ -412,7 +431,7 @@ func _new_outdoor(id: String) -> void:
 			_sign("BAKERY", Vector2(310, 705))
 			spot(Vector2(1300, 350), "Furniture shop", "Enter", func(): go("furniture", Vector2(336, 440), "up"), 65)
 			spot(Vector2(310, 725), "Bakery window", "Browse", func(): _open_shop("bakery"), 60)
-			_exit_to(Vector2(760, 75), "street", Vector2(2200, 720), "up")
+			_exit_to(Vector2(760, 75), "street", Vector2(2200, 780), "up")
 			_exit_to(Vector2(1470, 490), "community", Vector2(100, 650), "right")
 		"community":
 			paint(0, 12, 47, 20, "paver_a")

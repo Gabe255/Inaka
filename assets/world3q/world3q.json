@@ -697,6 +697,100 @@
    "occluder": false,
    "ext": "svg",
    "license": "Original INAKA pixel-grid environment artwork"
+  },
+  "sakura_apartment": {
+   "size": [
+    480,
+    292
+   ],
+   "foot": [
+    -240,
+    -26,
+    480,
+    26
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Sakura Heights",
+   "occluder": false,
+   "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark",
+   "doors": [
+    [
+     -177,
+     0
+    ],
+    [
+     -37,
+     0
+    ],
+    [
+     103,
+     0
+    ]
+   ]
+  },
+  "sakura_cafe": {
+   "size": [
+    336,
+    248
+   ],
+   "foot": [
+    -168,
+    -24,
+    336,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Café Komorebi",
+   "occluder": false,
+   "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark",
+   "doors": [
+    [
+     99,
+     0
+    ]
+   ]
+  },
+  "sakura_danbini": {
+   "size": [
+    400,
+    232
+   ],
+   "foot": [
+    -200,
+    -24,
+    400,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Dan-Bini",
+   "occluder": false,
+   "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark",
+   "doors": [
+    [
+     136,
+     0
+    ]
+   ]
+  },
+  "sakura_house": {
+   "size": [
+    300,
+    250
+   ],
+   "foot": [
+    -150,
+    -24,
+    300,
+    24
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Mori house",
+   "occluder": false,
+   "license": "Original raster pixel artwork for INAKA Sakura Heights benchmark"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"
