@@ -161,6 +161,8 @@ def _build(cid, chunky):
     for r in range(3):
         row = src.crop((0, r * rh, w, (r + 1) * rh))
         g = slice_row(row)
+        if len(g) == COLS - 1:
+            g = g + [g[-1]]      # one interact pose drawn: reuse it for both interact frames
         if len(g) != COLS:
             print("  %s row %d: found %d poses (expected %d)" % (cid, r, len(g), COLS))
         rows.append((row, g))
