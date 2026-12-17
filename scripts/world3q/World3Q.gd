@@ -16,7 +16,10 @@ var ground: TileMapLayer
 var ysort: Node2D
 var lights: CanvasLayer
 var lights_root: Node2D
-var distant_windows: Sprite2D
+var grove: Array[Sprite2D] = []
+var reflections: Array[Sprite2D] = []
+var shadows: Array[Sprite2D] = []
+var foliage := ""
 var tint: CanvasModulate
 var player: Player3Q
 var cam: Camera2D
@@ -102,6 +105,10 @@ func _ready() -> void:
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
 	paths = null
+	grove.clear()
+	reflections.clear()
+	shadows.clear()
+	foliage = ""
 	pending_spot.clear()
 	focus = null
 	for c in get_children():
@@ -225,12 +232,12 @@ func prop(name: String, pos: Vector2, flip := false) -> Sprite2D:
 		l.flip_h = flip
 		l.use_parent_material = true
 		lights_root.add_child(l)
+		s.set_meta("light",l)
 	if m.occluder:
 		occluders.append(s)
 	return s
 
 func decal(name: String, pos: Vector2, z := -10) -> Sprite2D:
-	var m: Dictionary = man.props[name]
 	var s := Sprite2D.new()
 	s.texture = load(ART + name + ".png")
 	s.position = pos
@@ -1165,7 +1172,9 @@ func _process(delta: float) -> void:
 		var sz: Vector2 = s.texture.get_size()
 		var r := Rect2(s.global_position + s.offset, sz)
 		var hide: bool = r.intersects(pr) and player.global_position.y < s.global_position.y
-		s.modulate.a = move_toward(s.modulate.a, 0.42 if hide else 1.0, delta * 4.0)
+		if not hide and s.modulate.a == 1.0: continue
+		s.modulate.a = move_toward(s.modulate.a, 0.32 if hide else 1.0, delta * 5.0)
+		if s.has_meta("light"): s.get_meta("light").modulate.a = s.modulate.a
 	# nearest interactable in front of the player
 	focus = null
 	var best := 1e9
@@ -1298,8 +1307,21 @@ func _update_time() -> void:
 	tint.color = c
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
-	if area == "street" and is_instance_valid(distant_windows):
-		distant_windows.modulate.a = n
+	if area == "street":
+		if foliage != Clock.season():
+			foliage = Clock.season()
+			for tree in grove:
+				var variant := "camphor"
+				if foliage == "Winter": variant = "snow"
+				elif foliage == "Autumn": variant = "maple"
+				elif foliage == "Spring" and tree.get_meta("cherry"): variant = "blossom"
+				tree.texture = load(ART+"lane_"+variant+".png")
+		for shadow in shadows:
+			shadow.offset.x = clampf((12.0-h)*6,-35,35)
+			shadow.modulate.a = 0.5 if wet or n>0.3 else 1.0
+		for strip in reflections:
+			strip.visible = wet
+			strip.modulate.a = 0.4+n*0.6
 	if rain: rain.emitting = wet
 	_update_ambience()
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)

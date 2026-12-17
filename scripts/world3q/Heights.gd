@@ -21,11 +21,11 @@ const STOOPS := [
 	["heights_mori",1530,1450], ["heights_mori",2820,1512]
 ]
 const PLACES := [
-	["vending",896,346],["bikes",1524,183],["bench",1104,960],["bench",718,1208],
+	["vending",896,346],["bikes",1524,183],["lane_seat",1104,960],["lane_seat",718,1208],
 	["mirror",2156,540],["aframe",1040,288],["bins",2184,826],["bikes",1832,978],
-	["lamp",442,438],["lamp",1384,338],["lamp",2110,996],["lamp",306,800],
-	["lamp",1228,988],["lamp",2360,236],["lamp",922,-218],["lamp",88,-146],
-	["lamp",2330,1320],["lamp",2782,534],["lamp",-296,666],
+	["lane_lamp",411,451],["lane_lamp",1440,372],["lane_lamp",2110,996],["lane_lamp",306,800],
+	["lane_lamp",1228,988],["lane_lamp",2360,236],["lane_lamp",922,-218],["lane_lamp",88,-146],
+	["lane_lamp",2330,1320],["lane_lamp",2782,534],["lane_lamp",-296,666],
 	["pole",-60,690],["pole",746,690],["pole",1470,690],["pole",2240,566],["pole",2930,566]
 ]
 const TREES := [
@@ -39,19 +39,25 @@ func build(world: Node) -> void:
 	w = world
 	w.bounds = BOUNDS
 	_ground()
+	_surfaces()
 	# Outer hedge, with district exits set inside the walkable boundary.
 	for edge in [Rect2(-640,-960,3840,90),Rect2(-640,1518,3840,82),Rect2(-640,-960,65,2560),Rect2(3120,-960,80,2560)]:
 		w.wall(edge)
 	for lot in STOOPS:
 		var p := Vector2(lot[1],lot[2])
-		var building: Sprite2D = w.prop(lot[0],p)
+		var id: String = lot[0]
+		if id == "heights_mori" and p.x != 80 and int(p.x)%3 != 0:
+			id = "lane_home" + str(int(p.x+p.y)%5 & 1)
+		var building: Sprite2D = w.prop(id,p)
 		var width := building.texture.get_width()
 		w.wall(Rect2(p-Vector2(width/2-10,134),Vector2(width-20,126)))
-		w.occluders.append(building)
+		if not building in w.occluders: w.occluders.append(building)
 	for item in PLACES:
 		w.prop(item[0],Vector2(item[1],item[2]))
 	for t in TREES:
-		w.prop("heights_cherry",Vector2(t[0],t[1]))
+		_tree(Vector2(t[0],t[1]),true)
+	_detail()
+	_shade()
 	_cables()
 	for p in [Vector2(545,592),Vector2(1520,466),Vector2(1260,355),Vector2(1970,940),Vector2(212,284)]:
 		w.puddles.append(w.decal("puddle",p,-9))
@@ -120,3 +126,98 @@ func _interactions() -> void:
 	w.spot(daichi.position,"Daichi","Talk",func(): w._talk("daichi",daichi),56)
 	var fumi = w._npc("fumi",Vector2(715,365),"down")
 	w.spot(fumi.position,"Grandma Fumi","Talk",func(): w._talk("fumi",fumi),56)
+
+func _surfaces() -> void:
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load("res://assets/world3q/lane_tiles.png")
+	atlas.texture_region_size = Vector2i(32,32)
+	for y in 6:
+		for x in 8: atlas.create_tile(Vector2i(x,y))
+	w.ground.tile_set.add_source(atlas,1)
+	var families := ["grass","paver_a","paver_b","asphalt","gravel","grass_flowers"]
+	var ids := {}
+	for i in families.size(): ids[w.tile(families[i])] = i
+	for cell in w.ground.get_used_cells():
+		var old: Vector2i = w.ground.get_cell_atlas_coords(cell)
+		if not ids.has(old): continue
+		var row: int = ids[old]
+		if row == 0 and sin(cell.x*0.62+cell.y*0.3)+cos(cell.y*0.8)>0.92: row = 5
+		w.ground.set_cell(cell,1,Vector2i(hash(cell)%8,row))
+	for cell in w.ground.get_used_cells_by_id(1):
+		var row: int = w.ground.get_cell_atlas_coords(cell).y
+		if row not in [1,4]: continue
+		var bits := 0
+		for direction in [Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT,Vector2i.UP]:
+			var n: Vector2i = cell+direction
+			bits <<= 1
+			if w.ground.get_cell_source_id(n)==1 and w.ground.get_cell_atlas_coords(n).y in [0,5]: bits |= 1
+		if bits or (row==4 and hash(cell)%5==0):
+			w.ground.set_cell(cell,1,Vector2i(bits%8,6+bits/8+(2 if row==1 else 0)))
+
+func _detail() -> void:
+	# Garden boundaries leave openings onto both the lane and the back path.
+	for bed in [[506,434],[774,446],[1136,326],[1256,326],[207,235],[1990,1012],[1840,1012],[844,1180],[341,1260],[2700,1090],[800,-170],[1902,-175],[2075,298],[2668,325],[2410,1230],[30,1158]]:
+		w.prop("lane_bed"+str((bed[0]+bed[1])%3),Vector2(bed[0],bed[1]))
+	for f in [[74,335],[-104,335],[524,128],[702,128],[1112,46],[1794,232],[2566,256],[2750,256],
+			[672,-384],[102,-403],[1288,-282],[2200,-360],[2376,-360],[2810,-295],
+			[960,700],[784,700],[464,718],[1092,1100],[1268,1100],[506,1286],[2612,1136],[2790,1136],
+			[1750,670],[1928,670],[2106,670],[1752,1160],[1930,1160],[2108,1160]]:
+		w.prop("lane_fence",Vector2(f[0],f[1]))
+	for a in [["lane_post",386,335],["lane_board",904,166],["lane_parasol",1514,334],["lane_parasol",1660,346],
+		["lane_shrine",1080,-778],["lane_board",2440,790],["lane_board",436,816],
+		["lane_park",3024,348],["lane_station",-460,458],["lane_south",2320,1448]]:
+		w.prop(a[0],Vector2(a[1],a[2]))
+	for x in range(-552,3200,176):
+		w.prop("heights_garden",Vector2(x,-855))
+		if x<2110 or x>2360: w.prop("lane_fence",Vector2(x,1540))
+	for x in [-595,3140]:
+		for y in range(-810,1600,124):
+			if abs(y-(560 if x<0 else 432))>100: _tree(Vector2(x,y),false)
+	for pair in [[-370,242],[276,66],[985,80],[1460,-30],[1624,90],[1930,276],[2374,130],[2730,252],
+		[-340,-550],[84,-320],[228,-246],[684,-552],[890,-654],[1274,-660],[1770,-393],[2018,-514],
+		[2600,-300],[2770,-91],[2920,-145],[2000,-30],[1200,-740],[926,-741],
+		[415,928],[822,922],[1190,830],[1310,1238],[954,1350],[120,1220],[-364,1104],
+		[2450,1210],[2704,738],[2818,721],[2580,628],[3060,1110],[1680,1010],[1940,1272],[1750,1356]]:
+		_tree(Vector2(pair[0],pair[1]),false)
+	w.spot(Vector2(386,342),"Post box","Look",func(): w.say(["The collection times are written in pencil. Someone has drawn a tiny envelope beside Sunday."]),40)
+	w.spot(Vector2(904,174),"Noticeboard","Read",func(): w.say(["Free cuttings by the courtyard. Please bring back the little blue pots.  — Fumi"]))
+	w.spot(Vector2(1080,-770),"Wayside shrine","Pause",func(): w.say(["A paper crane rests under the eaves, just out of the rain."]))
+	w.spot(Vector2(1514,346),"Café terrace","Sit",func(): w._sit_at(Vector2(1468,350)))
+	w.spot(Vector2(436,824),"Garden map","Read",func(): w.say(["Follow the stepping stones east to the cherry trees. The southern path loops back to the shops."]))
+	w.spot(Vector2(2440,798),"Community board","Read",func(): w.say(["Found by the bicycle rack — a single yellow glove. Ask at Dan-Bini."]))
+
+func _tree(p: Vector2, cherry: bool) -> void:
+	var tree: Sprite2D = w.prop("lane_camphor",p)
+	tree.set_meta("cherry",cherry)
+	w.grove.append(tree)
+
+func _shade() -> void:
+	for node in w.ysort.get_children():
+		if not node is Sprite2D: continue
+		var width: float = node.texture.get_width()
+		var shadow: Sprite2D = w.decal("lane_shade",node.position+Vector2(0,-4),-15)
+		shadow.scale = Vector2(maxf(width*1.45,64)/192,clampf(width*0.45,25,115)/128)
+		w.shadows.append(shadow)
+	for item in PLACES:
+		if item[0]=="lane_lamp":
+			var point := Vector2(item[1],item[2])
+			_glow(point,0.86)
+			var halo := Sprite2D.new()
+			halo.texture = load("res://assets/world3q/lane_halo.png")
+			halo.position = point-Vector2(0,156)
+			halo.scale = Vector2(0.66,1.0)
+			halo.use_parent_material = true
+			w.lights_root.add_child(halo)
+	for p in DOORS.values(): _glow(p+Vector2.DOWN*10,1.1)
+	_glow(VENDOR,0.6)
+	_glow(Vector2(1080,-775),0.75)
+
+func _glow(p: Vector2, strength: float) -> void:
+	var light := Sprite2D.new()
+	light.position = p
+	light.texture = load("res://assets/world3q/lane_pool.png")
+	light.scale = Vector2(1.45,1.32)*strength
+	light.use_parent_material = true
+	w.lights_root.add_child(light)
+	var reflection: Sprite2D = w.decal("lane_glint",p+Vector2.DOWN*62,-11)
+	w.reflections.append(reflection)
