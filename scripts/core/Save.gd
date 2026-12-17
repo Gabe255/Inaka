@@ -60,10 +60,34 @@ func save(slot: int) -> bool:
 		DirAccess.remove_absolute(tmp)
 		_busy = false
 		return false
+	# Keep a verified prior save, and check every filesystem operation.
 	if FileAccess.file_exists(p):
-		DirAccess.remove_absolute(p + ".bak")
-		DirAccess.rename_absolute(p, p + ".bak")
-	DirAccess.rename_absolute(tmp, p)
+		if _read(p) is Dictionary:
+			var backup_tmp := p + ".bak.next"
+			var copy_error := DirAccess.copy_absolute(p, backup_tmp)
+			if copy_error != OK or not _read(backup_tmp) is Dictionary:
+				last_error = "Couldn't verify a backup; original save preserved."
+				_busy = false
+				return false
+			var backup_error := DirAccess.rename_absolute(backup_tmp, p + ".bak")
+			if backup_error != OK:
+				last_error = "Couldn't rotate backup; original save preserved."
+				_busy = false
+				return false
+		else:
+			# Do not overwrite a damaged save; keep it for recovery.
+			var recovery := p + ".damaged." + str(Time.get_ticks_usec())
+			var recovery_error := DirAccess.copy_absolute(p, recovery)
+			if recovery_error != OK:
+				last_error = "Couldn't preserve damaged save."
+				_busy = false
+				return false
+	var replace_error := DirAccess.rename_absolute(tmp, p)
+	if replace_error != OK:
+		last_error = "Couldn't replace save (%s)." % error_string(replace_error)
+		_busy = false
+		return false
+	last_error = ""
 	_busy = false
 	saved.emit(slot)
 	return true

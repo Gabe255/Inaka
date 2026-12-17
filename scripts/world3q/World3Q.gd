@@ -367,6 +367,7 @@ func _room() -> void:
 	spot(Vector2(28, 410), "Houseplant", "Care for plant", func(): _hobby("plant"), 45)
 	spot(Vector2(112, 235), "Kitchen counter", "Cook", func(): _start_activity("cook"), 45)
 	spot(Vector2(260, 190), "Record player", "Music", func(): _open_shop("music"), 40)
+	spot(Vector2(425, 270), "Wardrobe", "Change outfit", _wardrobe, 45)
 	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
@@ -998,7 +999,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("cancel") and player.sitting:
 		player.sit(false)
 	elif e.is_action_pressed("pause"):
-		get_tree().change_scene_to_file("res://scenes/Main.tscn")
+		_return_title()
 	elif (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 		var wp: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
 		pending_spot.clear()
@@ -1058,7 +1059,7 @@ func _hud() -> void:
 	var back := Button.new(); back.text = "Title"; back.position = Vector2(1250, 10); back.focus_mode = Control.FOCUS_NONE
 	back.pressed.connect(func():
 		if not _transit and not journey_active and not shop_panel.visible and not dialog.visible:
-			get_tree().change_scene_to_file("res://scenes/Main.tscn"))
+			_return_title())
 	hud.add_child(back)
 	wallet_btn = Button.new()
 	wallet_btn.position = Vector2(1070, 10)
@@ -1159,7 +1160,19 @@ func _render_life_menu(message: String) -> void:
 			first = _menu_button(rows, "Save a photo memory of this place", _photo_memory)
 			for entry in Life.entries(Game.flags, "photo_memories"):
 				_life_label(rows, "%s · Day %d · %s" % [Districts.title(entry.area), int(entry.day) + 1, entry.weather])
-			_life_label(rows, "Location and weather records; image capture not yet implemented.")
+			for entry in Life.entries(Game.flags, "photo_memories"):
+				var path: String = entry.get("file", "")
+				if path.begins_with("user://photos/") and FileAccess.file_exists(path):
+					var img := Image.load_from_file(path)
+					if img and not img.is_empty():
+						img.resize(320, 180, Image.INTERPOLATE_NEAREST)
+						var photo := TextureRect.new()
+						photo.texture = ImageTexture.create_from_image(img)
+						photo.custom_minimum_size = Vector2(320, 180)
+						photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+						photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+						rows.add_child(photo)
+			_life_label(rows, "Photos stay on your device. If image saving is unavailable, the location memory remains.")
 		"music":
 			_life_label(rows, "Neighborhood lo-fi · Original soundtrack")
 			first = _menu_button(rows, "Pause music" if radio_on else "Play music", _toggle_music)
@@ -1198,7 +1211,29 @@ func _send_hello() -> void:
 
 func _photo_memory() -> void:
 	var added := Life.photo(Game.flags, area, Clock.day_index(), Clock.weather_now())
-	_render_shop(("Memory saved." if added else "You already recorded this place today.") + _commerce_save_note())
+	if not added:
+		_render_shop("You already recorded this place today.")
+		return
+	# Capture only the game viewport, never a device screen or external content.
+	shop_panel.hide()
+	wallet_btn.hide()
+	var was_hud := hud.visible
+	hud.hide()
+	player.busy = true
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var picture := get_viewport().get_texture().get_image()
+		if picture and not picture.is_empty():
+			var dir := "user://photos/"
+			DirAccess.make_dir_recursive_absolute(dir)
+			var name := "%d_%s.png" % [Clock.day_index(), area]
+			if picture.save_png(dir + name) == OK:
+				var album: Array = Game.flags["photo_memories"]
+				album[-1]["file"] = dir + name
+	hud.visible = was_hud
+	wallet_btn.show()
+	shop_panel.show()
+	_render_shop("Memory saved." + _commerce_save_note())
 
 func _toggle_music() -> void:
 	radio_on = not radio_on
@@ -1269,6 +1304,21 @@ func _sync_people() -> void:
 		existing.get_parent().remove_child(existing)
 		existing.queue_free()
 
+
+func _return_title() -> void:
+	if _transit or journey_active or dialog.visible or shop_panel.visible: return
+	var note := _commerce_save_note()
+	if not note.is_empty():
+		toast_msg("Save failed. Try again before leaving.")
+		return
+	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+
+func _wardrobe() -> void:
+	if not _commerce_save_note().is_empty():
+		say(["Could not save your position. Try again."])
+		return
+	Game.set_meta("studio_return", true)
+	get_tree().change_scene_to_file("res://scenes/Studio.tscn")
 
 func _refresh_wallet() -> void:
 	if wallet_btn:

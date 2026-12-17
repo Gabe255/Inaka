@@ -270,7 +270,11 @@ func _validate() -> void:
 	status.text = "Assets OK: %d items, no problems." % CharacterCatalog.data().items.size() if p.is_empty() else "%d problem(s): %s" % [p.size(), "; ".join(p.slice(0, 4))]
 
 func _back() -> void:
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+	if Game.has_meta("studio_return"):
+		Game.remove_meta("studio_return")
+		get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("cancel"):
