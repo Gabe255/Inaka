@@ -49,12 +49,20 @@ var journey_destination := ""
 var journey_minutes := 0
 var journey_view: Control
 var journey_tween: Tween
+const Atmosphere = preload("res://scripts/world3q/Atmosphere.gd")
+var ambience: AudioStreamPlayer
+var rain_audio: AudioStreamPlayer
+var effect_audio: AudioStreamPlayer
+var transition_caption: Label
+var atmospheric_fx: Node2D
+var track_wet_shoes := false
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var f := FileAccess.open(ART + "world3q.json", FileAccess.READ)
 	man = JSON.parse_string(f.get_as_text())
 	_hud()
+	_setup_audio()
 	var start := "street"
 	var at := Vector2(583, 352)
 	if Game.flags.has("w3q_area"):
@@ -69,7 +77,7 @@ func _clear() -> void:
 	pending_spot.clear()
 	focus = null
 	for c in get_children():
-		if c != hud:
+		if c != hud and c != ambience and c != rain_audio and c != effect_audio:
 			remove_child(c)
 			c.queue_free()
 	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear()
@@ -123,6 +131,10 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		cam.position_smoothing_enabled = false
 		add_child(cam)
 	cam.make_current()
+	atmospheric_fx = Atmosphere.new()
+	add_child(atmospheric_fx)
+	atmospheric_fx.setup(player, bounds, id in OUTDOOR, track_wet_shoes)
+	track_wet_shoes = false
 	cam.reset_smoothing.call_deferred()
 	_update_time()
 	Game.flags["w3q_area"] = id
@@ -339,7 +351,8 @@ func _room() -> void:
 	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
 	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Vector2(583, 348), "down"), 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
-	spot(Vector2(398, 206), "Desk", "Use laptop", func(): say(["Your laptop wakes up. Messages from home, a lo-fi playlist.", "(Phone and laptop apps arrive next milestone.)"]))
+	spot(Vector2(398, 206), "Desk", "Memory Lane", func(): _open_shop("memories"))
+	spot(Vector2(210, 170), "Window", "Look outside", _window_view, 45)
 	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
@@ -433,11 +446,12 @@ func _park() -> void:
 	spot(Vector2(72, 490), "Sakura Heights", "Walk home", func(): go("street", Vector2(2440, 550), "left"), 55)
 	spot(Vector2(1470, 490), "Ramen Street", "Walk east", func(): go("ramen", Vector2(70, 490), "right"), 65)
 	spot(Vector2(760, 880), "River Walk", "Follow the path", func(): go("river", Vector2(760, 100), "down"), 65)
-	spot(Vector2(110, 490), "Bus stop", "Timetable", func(): _open_shop("bus"), 42)
+	spot(Vector2(220, 490), "Bus stop", "Timetable", func(): _open_shop("bus"), 42)
 	spot(Vector2(1110, 725), "Blossom garden", "Look", _tree_line)
 	spot(Vector2(760, 105), "Park overlook", "Look", func(): _hidden("overlook"))
-	var ren := _npc("ren", Vector2(870, 650), "left")
-	spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
+	if Clock.hour_f() < 11.0 or Clock.hour_f() >= 22.0:
+		var ren := _npc("ren", Vector2(870, 650), "left")
+		spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
 	_make_rain()
 
 func _park_seat(p: Vector2) -> void:
@@ -481,6 +495,9 @@ func _district(id: String) -> void:
 			prop("vending", Vector2(650, 420))
 			prop("aframe", Vector2(520, 445))
 			spot(Vector2(440, 410), "Ramen counter", "Order", func(): _open_shop("ramen"), 60)
+			if Clock.hour_f() >= 11.0 and Clock.hour_f() < 22.0:
+				var ren := _npc("ren", Vector2(560, 405), "down")
+				spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 50)
 			spot(Vector2(1120, 410), "Help wanted", "Kitchen shift", func(): _open_shop("work_ramen"), 60)
 			_exit_to(Vector2(70, 490), "park", Vector2(1420, 490), "left")
 			_exit_to(Vector2(1470, 490), "neon", Vector2(100, 490), "right")
@@ -673,6 +690,33 @@ func _board(route: Dictionary) -> void:
 		tree.position = Vector2(i * 280 + 80, 210)
 		tree.size = Vector2(30, 190)
 		scenery.add_child(tree)
+	# Carriage seat and the player's actual current outfit, rather than a generic loading icon.
+	var seat := ColorRect.new()
+	seat.color = Color("#584b69")
+	seat.position = Vector2(470, 505)
+	seat.size = Vector2(300, 100)
+	journey_view.add_child(seat)
+	var passenger := LayeredSprite.new()
+	passenger.set_appearance(player.spr.appearance)
+	passenger.position = Vector2(620, 590)
+	passenger.scale = Vector2(2, 2)
+	journey_view.add_child(passenger)
+	passenger.face("down")
+	passenger.play("sit")
+	var weather_line := Label.new()
+	weather_line.text = "Rain on the window" if Clock.raining() else ("Last light on the rooftops" if Clock.hour_f() >= 16 and Clock.hour_f() < 20 else "Watch the neighborhood pass by")
+	weather_line.position = Vector2(142, 625)
+	weather_line.add_theme_font_size_override("font_size", 18)
+	journey_view.add_child(weather_line)
+	if Clock.raining():
+		for i in range(20):
+			var drop := ColorRect.new()
+			drop.color = Color(0.8, 0.88, 1.0, 0.32)
+			drop.position = Vector2((i * 113) % 1040, (i * 67) % 370)
+			drop.size = Vector2(2, 23)
+			drop.rotation = -0.2
+			window.add_child(drop)
+	_sound("bell")
 	var headline := Label.new()
 	headline.text = "%s to %s · %d game minutes" % [vehicle.capitalize(), Districts.title(journey_destination), journey_minutes]
 	headline.position = Vector2(142, 54)
@@ -686,37 +730,94 @@ func _board(route: Dictionary) -> void:
 	journey_view.add_child(skip)
 	skip.grab_focus()
 	journey_tween = create_tween()
-	journey_tween.tween_property(scenery, "position:x", -1100.0, 5.0)
-	journey_tween.tween_callback(_finish_journey)
+	if Settings.get_v("reduced_motion", false):
+		journey_tween.tween_callback(_finish_journey)
+	else:
+		journey_tween.tween_property(scenery, "position:x", -1100.0, 5.0)
+		journey_tween.tween_callback(_finish_journey)
 
 func _finish_journey() -> void:
 	if not journey_active: return
 	journey_active = false
 	if journey_tween and journey_tween.is_valid(): journey_tween.kill()
-	if is_instance_valid(journey_view): journey_view.queue_free()
+	if is_instance_valid(journey_view):
+		journey_view.hide()
+		journey_view.queue_free()
 	Clock.advance(journey_minutes)
 	Clock.paused = journey_clock_paused
 	Districts.remember(Game.flags, "ticket_" + journey_destination)
-	go(journey_destination, Vector2(100, 490) if journey_destination != "park" else Vector2(130, 490), "right")
+	var arrival := Vector2(100, 490)
+	if journey_destination == "park": arrival = Vector2(220, 530)
+	elif journey_destination == "station": arrival = Vector2(768, 420)
+	go(journey_destination, arrival, "down")
 
 
 # ------------------------------------------------------------------------------------------ actions
 func go(id: String, at: Vector2, face := "down") -> void:
-	if _transit or id not in AREAS: return
+	if _transit or journey_active or id not in AREAS: return
 	_transit = true
+	track_wet_shoes = area in OUTDOOR and id not in OUTDOOR and Clock.raining()
 	pending_spot.clear()
 	player.target = null
+	player.velocity = Vector2.ZERO
 	player.busy = true
+	prompt.hide()
+	touch_btn.hide()
+	transition_caption.text = Districts.title(id)
+	transition_caption.modulate.a = 0.0
+	transition_caption.show()
+	if (area in OUTDOOR) != (id in OUTDOOR): _sound("door")
+	var duration := 0.08 if Settings.get_v("reduced_motion", false) else 0.22
 	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.25)
+	tw.tween_property(fade, "color:a", 1.0, duration)
+	tw.parallel().tween_property(transition_caption, "modulate:a", 1.0, duration)
 	tw.tween_callback(func():
 		build(id, at, face)
 		Game.flags["w3q_x"] = at.x; Game.flags["w3q_y"] = at.y
-		Save.save(0))
-	tw.tween_property(fade, "color:a", 0.0, 0.3)
+		if not Save.save(0): toast_msg("Could not autosave. Your session is still active."))
+	tw.tween_property(fade, "color:a", 0.0, duration)
+	tw.parallel().tween_property(transition_caption, "modulate:a", 0.0, duration)
 	tw.tween_callback(func():
+		transition_caption.hide()
 		_transit = false
 		if is_instance_valid(player): player.busy = false)
+
+
+func _window_view() -> void:
+	var text := "Laundry moves gently in the breeze. Someone is walking home."
+	if Clock.raining(): text = "Rain trickles down the glass. The windows across the street glow warmly."
+	elif Clock.hour_f() >= 20 or Clock.hour_f() < 5: text = "A few lit windows, the distant hum of a train. The neighborhood is winding down."
+	elif Clock.hour_f() >= 16.5: text = "Warm sunset light falls across the floor."
+	say([text])
+
+func _setup_audio() -> void:
+	ambience = AudioStreamPlayer.new()
+	ambience.stream = load("res://assets/music/lofi.ogg")
+	ambience.volume_db = -22
+	add_child(ambience)
+	ambience.finished.connect(func(): ambience.play())
+	ambience.play()
+	rain_audio = AudioStreamPlayer.new()
+	rain_audio.stream = load("res://assets/sfx/rain.wav")
+	add_child(rain_audio)
+	rain_audio.finished.connect(func():
+		if Clock.raining(): rain_audio.play())
+	effect_audio = AudioStreamPlayer.new()
+	add_child(effect_audio)
+
+func _update_ambience() -> void:
+	if not is_instance_valid(ambience): return
+	var master := float(Settings.get_v("vol_master", 1.0))
+	ambience.volume_db = linear_to_db(maxf(0.0001, master * float(Settings.get_v("vol_music", 0.8)) * 0.22))
+	rain_audio.volume_db = linear_to_db(maxf(0.0001, master * float(Settings.get_v("vol_ambience", 0.8)) * (0.35 if area in OUTDOOR else 0.08)))
+	if Clock.raining() and not rain_audio.playing: rain_audio.play()
+	elif not Clock.raining() and rain_audio.playing: rain_audio.stop()
+
+func _sound(id: String) -> void:
+	if not is_instance_valid(effect_audio): return
+	effect_audio.stream = load("res://assets/sfx/" + id + ".wav")
+	effect_audio.volume_db = linear_to_db(maxf(0.0001, float(Settings.get_v("vol_master", 1.0)) * float(Settings.get_v("vol_ui", 0.8)) * 0.3))
+	effect_audio.play()
 
 func _vend() -> void:
 	_open_shop("vending")
@@ -791,10 +892,13 @@ func _process(delta: float) -> void:
 		return
 	if shop_panel.visible: return
 	if not pending_spot.is_empty() and not dialog.visible:
-		if player.global_position.distance_to(pending_spot.pos) < pending_spot.r:
+		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
+			pending_spot.clear()
+		elif player.global_position.distance_to(pending_spot.pos) < pending_spot.r:
 			var selected := pending_spot.duplicate()
 			pending_spot.clear()
 			_use(selected)
+			if _transit or shop_panel.visible or journey_active: return
 		elif player.target == null or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
 			pending_spot.clear()
 	# occlusion: a tall prop in front of the player fades so you never lose your character
@@ -907,6 +1011,7 @@ func _update_time() -> void:
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
 	if lights_root: lights_root.modulate.a = n
 	if rain: rain.emitting = wet
+	_update_ambience()
 	for p in puddles: p.visible = wet or Clock.forecast(Clock.day_index()).get("rain", false)
 	clock_lbl.text = "%s · %s   %s   %s" % [Districts.title(area), Clock.clock_text(), Clock.date_text(), "Rain" if Clock.raining() else Clock.weather_now().capitalize()]
 
@@ -920,7 +1025,9 @@ func _hud() -> void:
 	clock_lbl.add_theme_constant_override("outline_size", 6)
 	hud.add_child(clock_lbl)
 	var back := Button.new(); back.text = "Title"; back.position = Vector2(1250, 10); back.focus_mode = Control.FOCUS_NONE
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/Main.tscn"))
+	back.pressed.connect(func():
+		if not _transit and not journey_active and not shop_panel.visible and not dialog.visible:
+			get_tree().change_scene_to_file("res://scenes/Main.tscn"))
 	hud.add_child(back)
 	wallet_btn = Button.new()
 	wallet_btn.position = Vector2(1070, 10)
@@ -972,6 +1079,14 @@ func _hud() -> void:
 	_make_shop_panel()
 	fade = ColorRect.new(); fade.color = Color(0.06, 0.05, 0.12, 1.0); fade.size = Vector2(1344, 756); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(fade)
+	transition_caption = Label.new()
+	transition_caption.position = Vector2(0, 334)
+	transition_caption.size = Vector2(1344, 90)
+	transition_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	transition_caption.add_theme_font_size_override("font_size", 32)
+	transition_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(transition_caption)
+	transition_caption.hide()
 	create_tween().tween_property(fade, "color:a", 0.0, 0.5)
 
 
