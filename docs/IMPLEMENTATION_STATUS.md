@@ -35,3 +35,7 @@ Run tests/presentation.tscn with Godot 4.3 and an empty isolated HOME and XDG_DA
 ## Sakura Heights and interface checkpoint
 
 See [current handoff and verification](CLAUDE_HANDOFF.md) and [street asset manifest](SAKURA_HEIGHTS_MAP.md). These notes supersede earlier street dimensions, camera defaults, HUD and photo limits. The current build is a private playtest. Sprite redesign is pending.
+
+## M1 wardrobe benchmark · 43af2ec
+
+Godot 4.3 import and Web export completed. Run `XDG_DATA_HOME=$(mktemp -d) godot --headless res://tests/wardrobe.tscn` from the project root after import. Omit --headless for three captures. The test exercises invalid metadata, compatible outfits, reload, shared pivots and frames in four directions, and editing a saved Hana sheet. Runner passed 470 assertions including intentional malformed JSON fixtures that log parse errors. The ten prior isolated regression scenes also exited zero. Chromium touch emulation at 844 × 390 exercised Studio entry, zoom and the street comparison. Real devices and gamepads remain unverified. M1 remains open for sprite review, finer clothing masks and device testing.

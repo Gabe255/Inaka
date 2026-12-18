@@ -21,3 +21,23 @@ Godot project opens without parse errors; studio accessible from a development e
 
 ## Execution
 Inspect current repository first. Implement in small reviewable commits. Build and test the benchmark before expanding assets. Report changed files, test commands, results and blockers. Do not delete user data. No unrelated feature expansion in this milestone.
+
+## Current HD benchmark and replacement art
+
+The live HD renderer uses 96 × 96 cells, not the older proposed 64 × 96. Keep the procedural set on its own grid. For the next art review, deliver one new transparent PNG under a separate filename. Leave the supplied originals and modular layers in place.
+
+| Property | Current contract |
+| --- | --- |
+| Full sheet | 864 × 384, nine columns, four rows, no gutters or baked shadows |
+| Rows from top | Front, left, right, back |
+| Columns from left | Idle, blink, four walking poses, sit, two interaction poses |
+| Foot pivot in each cell | (48,92) from top left, soles ending on row 91 when standing |
+| Scale | About 86 visible pixels standing, 130 px door panel |
+
+Compare the black hoodie, white headphones and dark trousers against the warm apartment wall and in indigo night lighting. Start with one front idle and a side stride at actual size. Keep the supporting foot planted. A full-body sheet is a fixed outfit. Matching editable clothing needs separate synchronized layers.
+
+From the title open Character Studio. Pick Street or Weekend from Outfit, then On street. The fitting view composites existing street textures and Fumi at 2× for scale. It does not advance a world or overwrite the active save. Check assets validates HD metadata and texture dimensions. It cannot judge pose quality or alpha edges.
+
+[Street](wardrobe/street.png) · [Weekend](wardrobe/weekend.png) · [Close-up](wardrobe/studio.png)
+
+Both outfits reuse the director-supplied HD layers in assets/characters/hd with new tint choices and a short-sleeve clipping shader. No external reference pixels or new character sheets were imported.
