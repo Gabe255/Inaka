@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INAKA · Denim</title>
+<style>body{font:16px system-ui;text-align:center;color:#28283c;background:#fff2d9;margin:5vh auto;max-width:850px}main{background:#afc4be;display:flex;justify-content:center;padding:36px 0;margin:24px 0}canvas{width:min(24%,192px);image-rendering:pixelated}button,a{font:inherit;padding:9px;margin:3px;border:none;border-radius:6px;color:#29344b;background:#edddbf;cursor:pointer}button[aria-pressed=true]{color:white;background:#29344b}footer{margin:30px}</style>
+<h1>INAKA · Denim</h1><main></main><nav></nav><footer><a href="denim.png" download>Save transparent PNG</a></footer>
+<script>
+const art=new Image(),views=['Down','Left','Right','Up'].map(name=>{const c=document.createElement('canvas');c.width=64;c.height=96;c.setAttribute('aria-label',name);document.querySelector('main').append(c);return c.getContext('2d')});
+let start=4,count=6,fps=10;
+for(const [name,x,n=1,f=1] of [['Idle',0,4,2],['Walk',4,6,10],['Run',10,6,12],['Sit',16],['Phone',17],['Wave',18],['Reach',19]]){
+ const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',x===start);b.onclick=()=>{start=x;count=n;fps=f;document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b))};document.querySelector('nav').append(b)}
+function draw(t){views.forEach((v,i)=>{v.clearRect(0,0,64,96);v.drawImage(art,(start+Math.floor(t*fps/1000)%count)*64,i*96,64,96,0,0,64,96)});requestAnimationFrame(draw)}
+art.onload=()=>requestAnimationFrame(draw);art.src='denim.png'
+</script></html>
