@@ -1,6 +1,10 @@
 extends RefCounted
 ## Turn-based games serialize between moves. A board needs no active scene or timer.
+const Arcade=preload("res://scripts/digital/Arcade.gd")
 const TITLES := {
+	"stars":Arcade.TITLES.stars,
+	"delivery":Arcade.TITLES.delivery,
+	"word":Arcade.TITLES.word,
 	"garden":["Garden Squad","Water a plot and its neighbors. Get every flower blooming at once."],
 	"rush":["Block Rush","Slide a tile into the gap. Put the numbers in order, leaving the last space empty."],
 	"pairs":["Pocket Creatures","Remember where the animals hide. Find every pair."]
@@ -14,6 +18,7 @@ static func nearby(i:int,n:int) -> Array:
 	return cells
 
 static func start(id:String,hard:bool) -> Dictionary:
+	if id in Arcade.TITLES:return Arcade.start(id,hard,Clock.day_index())
 	var n:=4 if hard or id=="pairs" else 3
 	var board:={"n":n,"cells":[],"moves":0,"won":false,"shown":[],"matched":[],"hard":hard}
 	for i in n*n:
@@ -60,6 +65,9 @@ static func solved(b:Dictionary,id:String) -> bool:
 
 static func play(b:Dictionary,id:String,i:int) -> void:
 	if b.won or i<0 or i>=b.cells.size():return
+	if id in Arcade.TITLES:
+		Arcade.play(b,id,i)
+		return
 	match id:
 		"garden":water(b,i)
 		"rush":

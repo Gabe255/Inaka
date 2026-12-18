@@ -1,4 +1,5 @@
 # Electronics in Room 102
+See [Room 102 and moving day](ROOM_102.md) for the latest changes. The sections below describe the first device milestone.
 
 Start at [the green door](digital/street.png). Use the [desk](digital/desk.png) at the upper right to open [DoorOS](digital/desktop.png), or choose Browser on the phone. Type amazen.inaka or pick [Amazen](digital/amazen.png). Order a Samora Leaf, put the phone away and let ten game minutes pass. Unpack the [parcel](digital/delivery.png) left of the front door. Devices lets you switch between [PearOS](digital/pear.png) and [Samora](digital/droid.png). The two phones currently differ in launcher layout and clock or weather display.
 

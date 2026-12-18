@@ -116,11 +116,12 @@ func _home() -> void:
 	_clear()
 	if Save.exists(0):
 		_option("Continue", _resume)
+		_option("Replay moving day", _resume.bind(true))
 	else:
-		_option("Move in", _choose)
+		_option("Move in · Story intro", _choose)
 		_option("Take a walk", _resume)
 	_option("Character Studio", func(): get_tree().change_scene_to_file.call_deferred("res://scenes/Studio.tscn"))
-	var legacy := _option("The original story", func(): host._start(Game.look))
+	var legacy := _option("Original story · Legacy", func(): host._start(Game.look))
 	legacy.add_theme_font_size_override("font_size", 18)
 
 func _choose() -> void:
@@ -132,12 +133,13 @@ func _choose() -> void:
 	_option("Play as her", host._enter_3q.bind("girl"))
 	_option("Back", _home)
 
-func _resume() -> void:
+func _resume(replay:=false) -> void:
 	if not Save.exists(0) and Game.appearance.is_empty() and Game.look != "girl":
 		Game.appearance = CharacterPresets.make("player_denim").to_dict()
 	if Save.exists(0) and Save.load_slot(0).is_empty():
 		menu.get_child(0).text = "Save unreadable"
 		return
+	if replay:Game.replay_moving_day()
 	get_tree().change_scene_to_file.call_deferred("res://scenes/Street3Q.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:

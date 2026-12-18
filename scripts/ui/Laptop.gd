@@ -4,14 +4,20 @@ const Devices = preload("res://scripts/digital/Devices.gd")
 const Porch = preload("res://scripts/ui/Porch.gd")
 const Pocket = preload("res://scripts/ui/Pocket.gd")
 const Commerce = preload("res://scripts/world3q/Commerce.gd")
+const Review=preload("res://scripts/digital/RetroPocket.gd")
 const Sites := {
+	"viewtube":["ViewTube","camera","Retro Pocket   /   The morning commute","a0424b"],
+	"ayo":["AYO","menu","Thor handheld","32575b"],
+	"gamewiki":["GameWiki","journal","How to play","546a54"],
+	"tuneid":["TuneID","music","Identify the current track","634265"],
+	"beatcloud":["BeatCloud","music","Local listening","425480"],
 	"amazen":["Amazen","bag","New electronics","ab6234"],
 	"citylist":["CityList","wallet","Used handhelds","436554"],
 	"delivery":["Delivery","map","Order tracking","506589"],
 	"dasheat":["DashEat","flower","Dinner in Room 102","9e4946"],
 	"pocketbank":["PocketBank","wallet","Balance and receipts","30675d"],
 	"messenger":["Messenger","messages","Mail from friends","8c5371"],
-	"instapic":["InstaPic","photos","Private photo roll","714d81"],
+	"instapic":["InstaPic","photos","Local friend photos","714d81"],
 	"calendar":["Calendar","journal","Plans and notes","396b78"],
 	"inn":["INN","feed","Local news","814a37"],
 	"weather":["Weather","clear","Three-day forecast","386386"],
@@ -140,7 +146,7 @@ func show_page(id:String) -> void:
 		if Sites.has(page):button(bar,"Unpin" if page in db.pins else "Pin",pin)
 	var scroll:=ScrollContainer.new()
 	scroll.follow_focus=true
-	scroll.custom_minimum_size=Vector2(850,510 if page in ["desktop","devices","play","games","shift","pocket"] else 398)
+	scroll.custom_minimum_size=Vector2(850,510 if page in ["desktop","devices","play","games","shift","pocket","thor"] else 398)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	body=VBoxContainer.new()
@@ -181,7 +187,7 @@ func desktop() -> void:
 	button(dock,"Browser",open.bind(db.tabs[int(db.tab)]),"map")
 	for id in ["messenger","instapic","calendar","gamevault","wallspace","delivery","amazen"]:
 		button(dock,Sites[id][0],open.bind(id),Sites[id][1])
-	button(dock,"My games",open.bind("games"),"flower")
+	button(dock,"ViewTube",open.bind("viewtube"),"camera")
 	if "eclipse" in db.downloads:button(body,"Launch ECLIPSE",open.bind("eclipse"))
 
 func switch_tab(n:int) -> void:
@@ -229,6 +235,35 @@ func order(id:String) -> void:
 
 func content() -> void:
 	match page:
+		"viewtube":
+			var review:=Review.new()
+			body.add_child(review)
+			review.setup(self)
+		"ayo":
+			var product:=TextureRect.new()
+			product.texture=Review.art(0,1)
+			product.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			product.texture_filter=TEXTURE_FILTER_NEAREST
+			body.add_child(product)
+			label("AYO Thor    ·    ¥1450    ·    Includes Caterpillar")
+			button(body,"Watch Retro Pocket",open.bind("viewtube"))
+			if "thor" in db.owned:button(body,"Open Caterpillar",open.bind("thor"))
+			elif Devices.pending("thor"):button(body,"Track parcel",open.bind("delivery"))
+			else:button(body,"Order from Amazen",open.bind("amazen"))
+		"gamewiki":
+			for id in Boards.TITLES:
+				label(Boards.TITLES[id][0]+"    ·    "+Boards.TITLES[id][1])
+			button(body,"Browse GameVault",open.bind("gamevault"))
+		"tuneid":
+			label("Neighborhood lo-fi   ·   INAKA soundtrack" if w.ambience.playing and not w.ambience.stream_paused else "No music is playing.")
+			button(body,"Open BeatCloud",open.bind("beatcloud"))
+		"beatcloud":
+			label("Neighborhood lo-fi   /   INAKA soundtrack")
+			button(body,"Pause" if w.radio_on else "Play",toggle_track)
+			button(body,"Remove from favorites" if db.get("music_favorite",false) else "Favorite",func():
+				db.music_favorite=not db.get("music_favorite",false)
+				save()
+				show_page(page))
 		"amazen","citylist":
 			label("Room 102    ·    ¥%d available"%Commerce.wallet(Game.flags))
 			for id in Devices.PRODUCTS:
@@ -265,6 +300,9 @@ func content() -> void:
 			for job in w.Districts.JOBS.values():
 				label("%s   ·   %02d:00 – %02d:00   ·   ¥%d"%[job.label,job.opens,job.closes,job.pay])
 		"messenger":
+			if not db.shared.is_empty():
+				label(db.shared[0].reply)
+				button(body,"See shared picture",shared_picture)
 			if Game.flags.get("met_daichi",false):
 				label("Daichi    /    Hey, the cardboard dried out. You can still read the ‘home’ bit. Want me to keep it?")
 				if not Game.flags.get("kept_sign",false):button(body,"Yeah. Save it for me.",keep_sign)
@@ -308,9 +346,30 @@ func gallery() -> void:
 			view.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			view.custom_minimum_size.y=220
 			body.add_child(view)
+	for post in db.shared:
+		if post.file==path:label(post.reply)
+	if path.begins_with("user://photos/") and FileAccess.file_exists(path) and not db.shared.any(func(p):return p.file==path):
+		button(body,"Share with friends in INAKA",share.bind(entry))
 	var nav:=row(body)
 	button(nav,"Earlier",func():photo-=1;show_page(page))
 	button(nav,"Later",func():photo+=1;show_page(page))
+
+func share(entry:Dictionary) -> void:
+	if Devices.share_photo(entry):save()
+	show_page(page)
+
+func shared_picture() -> void:
+	var album:Array=w.Life.entries(Game.flags,"photo_memories")
+	for index in album.size():
+		if album[index].get("file","")==db.shared[0].file:
+			photo=index
+			open("instapic")
+			return
+
+func toggle_track() -> void:
+	w.set_music_enabled(not w.radio_on)
+	save()
+	show_page(page)
 
 func food(id:String) -> void:
 	notice=Commerce.buy(Game.flags,id)
@@ -360,17 +419,34 @@ func library() -> void:
 			if page=="eclipse" and "eclipse" not in db.downloads:
 				button(body,"Install ECLIPSE   ·   Free",install.bind("eclipse"))
 				return
-			if page in Devices.PRODUCTS:label(Devices.PRODUCTS[page][0])
+			if page in Devices.PRODUCTS:
+				var header:=row(body)
+				var product:=TextureRect.new()
+				product.texture=Review.art(Review.ICONS.find(page),1)
+				header.add_child(product)
+				var brand:=Label.new()
+				Porch.headline(brand,36)
+				brand.text={"thor":"Caterpillar   /   AYO Thor","pocket":"Pocket   /   Cartridge shelf","shift":"Shift   /   Home"}[page]
+				header.add_child(brand)
+				if "eclipse" in db.downloads:button(body,"Open ECLIPSE",open.bind("eclipse"))
+			if page=="thor":
+				var recent:String=db.get("recent","")
+				if recent in Boards.TITLES:button(body,"Resume   ·   "+Boards.TITLES[recent][0],launch.bind(recent))
+				label("Library")
+
 			if page=="games":
-				for id in ["shift","pocket"]:
+				for id in ["shift","pocket","thor"]:
 					if id in db.owned:button(body,Devices.PRODUCTS[id][0],open.bind(id))
 				if "eclipse" in db.downloads:button(body,"Open ECLIPSE",open.bind("eclipse"))
-			var titles:=grid(3 if page=="shift" else 1)
+			var titles:=grid(3 if page=="shift" else 2 if page=="thor" else 1)
 			for id in db.downloads:
 				if id not in Boards.TITLES:continue
 				var line:=row(titles)
 				var b:=button(line,Boards.TITLES[id][0],launch.bind(id),"flower" if id=="garden" else "menu")
 				if page=="shift":b.custom_minimum_size.y=135
+				if page in ["shift","thor","pocket","eclipse"]:
+					var color:String={"shift":"9e473d","thor":"356969","pocket":"5b4066","eclipse":"353e77"}[page]
+					b.add_theme_stylebox_override("normal",Porch.surface(Color(color),Color.TRANSPARENT,8))
 				if page=="eclipse":button(line,"Unfavorite" if id in db.likes else "Favorite",favorite.bind(id))
 			button(body,"Get games on GameVault",open.bind("gamevault"))
 			button(body,"Records",open.bind("gametracker"))
@@ -396,6 +472,7 @@ func favorite(id:String) -> void:
 
 func launch(id:String) -> void:
 	active_game=id
+	db.recent=id
 	cursor=0
 	if not db.games.has(id):db.games[id]={"wins":0,"board":Boards.start(id,false)}
 	save()
@@ -424,12 +501,14 @@ func board_view() -> void:
 	var info:Array=Boards.TITLES[active_game]
 	label("%s    /    %d moves   %s"%[info[0],b.moves," ·   Cleared!" if b.won else ""])
 	label(info[1])
+	if not b.won and active_game in Boards.Arcade.TITLES:label(Boards.Arcade.status(b,active_game))
 	var tiles:=grid(b.n)
 	for i in b.cells.size():
 		var value:=int(b.cells[i])
 		var caption:=""
 		var icon:=""
 		match active_game:
+			"stars","delivery","word":caption=Boards.Arcade.caption(b,active_game,i)
 			"garden":icon="flower" if value else "rain"
 			"rush":caption=str(value) if value!=b.cells.size() else ""
 			"pairs":caption=["Fox","Owl","Frog","Koi","Cat","Finch","Hare","Pup"][value] if i in b.shown or i in b.matched else "?"

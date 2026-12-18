@@ -162,11 +162,12 @@ func update_mode(outdoors: bool) -> void:
 	mode = Settings.get_v("hud_mode","minimal")
 	plaque.visible = mode != "ambient"
 	location.visible = mode == "full"
-	home.visible = world.area in ["station","street"]
+	home.visible = world.area in ["station","street"] or world.area not in world.OUTDOOR
 	if home.visible:
 		var dx:float = (world.PLAZA_EXIT.x if world.area=="station" else world.Heights.DOORS.room102.x)-world.player.position.x
 		var title := "Room 102"
 		if world.pending_spot.get("home",false): title="Stop walking"
+		elif world.area not in world.OUTDOOR: title="Go outside"
 		elif absf(dx)>50: title="Room 102  >" if dx>0 else "<  Room 102"
 		else: title="Room 102"
 		if home.text!=title: home.text=title

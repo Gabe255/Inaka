@@ -1653,6 +1653,186 @@
    "label": "Desk",
    "occluder": false,
    "license": "INAKA, OpenAI ImageGen source in art_src/heights. See tools/heights_props.gd"
+  },
+  "flat_kitchen": {
+   "size": [
+    150,
+    104
+   ],
+   "foot": [
+    -75,
+    -24,
+    150,
+    24
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "kitchen",
+   "occluder": false,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_shelf": {
+   "size": [
+    64,
+    120
+   ],
+   "foot": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "shelf",
+   "occluder": false,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_bed": {
+   "size": [
+    136,
+    76
+   ],
+   "foot": [
+    -68,
+    -40,
+    136,
+    40
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "bed",
+   "occluder": true,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_table": {
+   "size": [
+    110,
+    76
+   ],
+   "foot": [
+    -46,
+    -18,
+    92,
+    18
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "table",
+   "occluder": true,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_palm": {
+   "size": [
+    54,
+    66
+   ],
+   "foot": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "palm",
+   "occluder": true,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_stereo": {
+   "size": [
+    60,
+    60
+   ],
+   "foot": [
+    -28,
+    -14,
+    56,
+    14
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "stereo",
+   "occluder": false,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_plums": {
+   "size": [
+    24,
+    30
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "plums",
+   "occluder": false,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_coat": {
+   "size": [
+    62,
+    108
+   ],
+   "foot": [
+    -28,
+    -20,
+    56,
+    20
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "coat",
+   "occluder": true,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
+  },
+  "flat_shoes": {
+   "size": [
+    92,
+    44
+   ],
+   "foot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "interact": [
+    0,
+    10
+   ],
+   "lit": false,
+   "label": "shoes",
+   "occluder": false,
+   "license": "INAKA original, art_src/heights/apartment.png via tools/room_props.gd"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

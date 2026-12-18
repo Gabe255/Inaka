@@ -83,6 +83,16 @@ func _ready() -> void:
 	for id in Boards.TITLES:
 		var b:Dictionary=JSON.parse_string(JSON.stringify(Boards.start(id,false)))
 		match id:
+			"stars":
+				for cell in b.pilots:Boards.play(b,id,cell)
+			"delivery":
+				while not b.won:
+					var dx:=int(b.stops[0])%int(b.n)-int(b.bike)%int(b.n)
+					Boards.play(b,id,int(b.bike)+(signi(dx) if dx else int(b.n)*signi(int(b.stops[0])-int(b.bike))))
+			"word":
+				for k in b.cells.size():
+					for i in b.cells.size():
+						if int(b.cells[i])==k:Boards.play(b,id,i)
 			"rush":
 				b.cells=[1,2,3,4,5,6,7,9,8]
 				Boards.play(b,id,0)

@@ -16,6 +16,7 @@ var petals: Array[Sprite2D] = []
 var man: Dictionary
 var area := "street"
 var ground: TileMapLayer
+const GameNight = preload("res://scripts/world3q/GameNight.gd")
 const Devices = preload("res://scripts/digital/Devices.gd")
 var ysort: Node2D
 var lights: CanvasLayer
@@ -157,6 +158,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		"ramen_inside", "arcade_inside", "furniture", "library": _new_interior(id)
 		"shopping", "community", "shrine": _new_outdoor(id)
 		_: _district(id)
+	if id not in OUTDOOR and not paths:
+		paths=Footpaths.new()
+		paths.setup(self,Rect2(0,0,672,480),Vector2(336,440))
 	if id=="station":
 		paths = Footpaths.new()
 		paths.setup(self,bounds,Vector2(768,420))
@@ -321,30 +325,47 @@ func _room() -> void:
 	paint(6, 13, 8, 13, "doorstep")
 	var back := Sprite2D.new(); back.texture = load(ART + "room102_back.png"); back.centered = false
 	back.position = Vector2(-16, 0); back.z_index = -15; add_child(back)
-	var bl := Sprite2D.new(); bl.texture = load(ART + "room102_back_lit.png"); bl.centered = false
-	bl.position = back.position; lights_root.add_child(bl)
+	add_child(preload("res://scripts/world3q/ApartmentWindow.gd").new())
+	decal("flat_window",Vector2(224,76),-13)
+	var glow := Sprite2D.new()
+	glow.texture = load(ART+"lane_halo.png")
+	glow.position = Vector2(364,112)
+	glow.scale = Vector2.ONE*0.75
+	glow.use_parent_material = true
+	lights_root.add_child(glow)
 	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; add_child(dark)
 	_draw_home_decor()
 	if Game.flags.get("sill_bouquet",false): _bouquet()
-	prop("kitchen", Vector2(78, 196))
-	prop("bookshelf", Vector2(318, 176))
-	prop("writing_desk", Vector2(398, 196))
-	prop("plant", Vector2(28, 430))
-	prop("kotatsu", Vector2(232, 340))
-	prop("bed", Vector2(372, 424))
+	prop("flat_kitchen",Vector2(78,196))
+	prop("flat_shelf",Vector2(306,176))
+	prop("writing_desk",Vector2(394,196))
+	prop("flat_palm",Vector2(32,426))
+	prop("flat_table",Vector2(232,340))
+	prop("flat_bed",Vector2(372,424))
+	prop("flat_stereo",Vector2(246,182))
+	prop("flat_coat",Vector2(414,328))
+	var jar:=prop("flat_plums",Vector2(40,138))
+	jar.z_index=1
+	decal("flat_shoes",Vector2(240,429))
 	wall(Rect2(-40, 0, 40, 500)); wall(Rect2(448, 0, 40, 500)); wall(Rect2(0, 120, 448, 36))
 	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
-	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Heights.ARRIVALS.room102, "down"), 50)
+	# The doormat is an interaction, never a gap out of the playable floor.
+	wall(Rect2(188,452,104,40))
+	paths=Footpaths.new()
+	paths.setup(self,bounds,Vector2(240,410))
+	spot(Vector2(240, 430), "Door", "Go outside", _leave_room, 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
 	spot(Vector2(398, 206), "Laptop", "Open laptop", func(): _open_shop("laptop"))
-	spot(Vector2(210, 170), "Window", "Look outside", _window_view, 45)
+	spot(Vector2(185, 172), "Window", "Look outside", _window_view, 45)
 	spot(Vector2(28, 410), "Houseplant", "Care for plant", func(): _hobby("plant"), 45)
 	spot(Vector2(112, 235), "Kitchen counter", "Cook", func(): _start_activity("cook"), 45)
-	spot(Vector2(260, 190), "Record player", "Music", func(): _open_shop("music"), 40)
-	spot(Vector2(425, 270), "Wardrobe", "Change outfit", _wardrobe, 45)
+	spot(Vector2(247, 189), "Record player", "Music", func(): _open_shop("music"), 40)
+	spot(Vector2(408, 328), "Wardrobe", "Change outfit", _wardrobe, 45)
 	spot(Vector2(185, 260), "Apartment", "Decorate", func(): _open_shop("decorate"), 45)
+	spot(Vector2(36, 201), "Fumi’s jar", "Pour plum juice", _plum_juice, 36)
 	spot(Vector2(78, 206), "Kitchen", "Make tea", func(): Clock.advance(10); say(["You boil water and make tea. Ten quiet minutes."]))
 	spot(Vector2(318, 186), "Bookshelf", "Browse", func(): say(["Manga, a city guide with folded corners, and a notebook that's still empty."]))
+	if Game.flags.get("daichi_over",false):GameNight.seat(self)
 	spot(Vector2(232, 350), "Kotatsu", "Sit", func(): _sit_at(Vector2(232, 356)))
 
 
@@ -809,8 +830,9 @@ func _render_neighborhood_menu(message: String) -> void:
 		if area in ["street","station"]:
 			first = _menu_button(rows,"Walk home   ·   Room 102",walk_home)
 			_life_label(rows,"Leave Minami Station to the right. Follow the lane to the green door under the balcony. Steer to cancel.")
-		elif area=="room102":
-			_life_label(rows,"You’re home. The door at the bottom leads to Sakura Heights.")
+		elif area not in OUTDOOR:
+			first = _menu_button(rows,"Walk outside",walk_home)
+			_life_label(rows,"The door is at the bottom of the room.")
 		elif area in ["country","coast"]:
 			_life_label(rows,"Take the return train on the left to Minami Station. Open Michi there to walk home.")
 		else:
@@ -1022,7 +1044,7 @@ func go(id: String, at: Vector2, face := "down", continue_home := false) -> void
 	tw.tween_callback(func():
 		build(id, at, face)
 		Game.flags["w3q_x"] = player.position.x; Game.flags["w3q_y"] = player.position.y
-		if not Save.save(0): toast_msg("Could not autosave. Your session is still active."))
+		if Game.moving_day_return.is_empty() and not Save.save(0): toast_msg("Could not autosave. Your session is still active."))
 	tw.tween_property(fade, "color:a", 0.0, duration)
 	tw.parallel().tween_property(transition_caption, "modulate:a", 0.0, duration)
 	tw.tween_callback(func():
@@ -1145,12 +1167,47 @@ func _finish_cinema() -> void:
 	cinema_actor = null
 	player.busy = false
 	Cinema.complete(Game.flags,id)
+	if not Game.moving_day_return.is_empty():
+		if id=="welcome":
+			go("room102",Vector2(240,410),"up")
+			return
+		if id=="room":
+			Game.restore_after_replay()
+			_transit=true
+			get_tree().reload_current_scene.call_deferred()
+			return
 	if id=="arrival" and Game.flags.get("walk_with_daichi",false):
 		Game.flags.erase("walk_with_daichi")
 		go("street",Vector2(651,362),"right")
 		return
 	_commerce_save_note()
 
+
+func _indoor_exit() -> Dictionary:
+	if area in OUTDOOR:return {}
+	for it in interactables:
+		if it.label in ["Door","Exit"] or it.pos==Vector2(336,456):return it
+	return {}
+
+func _step_outside() -> void:
+	var door:=_indoor_exit()
+	if door.is_empty():return
+	_close_shop()
+	_use(door)
+
+func _leave_room() -> void:
+	if area!="room102":return
+	if shop_panel.visible:_close_shop()
+	Game.flags.erase("daichi_over")
+	go("street",Heights.ARRIVALS.room102,"down")
+
+func _plum_juice() -> void:
+	var first:=not Game.flags.has("plum_day")
+	Game.flags.plum_day=Clock.day_index()
+	Clock.advance(3)
+	var line:="The ice shifts in the glass. Rain ticks against the kitchen window." if Clock.raining() else "A plum bumps against the side of the jar. The last sip is always the sweetest."
+	if first:line="Under the lid there’s a folded note. “One spoonful of syrup, plenty of cold water. Keep the jar. — Fumi”"
+	say([line+_commerce_save_note()])
 
 func _window_view() -> void:
 	var text := "Laundry moves gently in the breeze. Someone is walking home."
@@ -1166,6 +1223,8 @@ func _setup_audio() -> void:
 	add_child(ambience)
 	ambience.finished.connect(func(): ambience.play())
 	ambience.play()
+	radio_on=Game.flags.get("music_enabled",true)
+	ambience.stream_paused=not radio_on
 	rain_audio = AudioStreamPlayer.new()
 	rain_audio.stream = load("res://assets/sfx/rain.wav")
 	add_child(rain_audio)
@@ -1214,6 +1273,13 @@ func _sleep() -> void:
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.6)
 	tw.tween_callback(func():
+		if Game.flags.get("daichi_over",false):
+			Game.flags.erase("daichi_over")
+			for guest in npcs.duplicate():
+				if guest.name=="daichi":
+					npcs.erase(guest)
+					guest.queue_free()
+			interactables=interactables.filter(func(p):return p.label!="Daichi")
 		Clock.sleep_until(7.0)
 		_commerce_save_note()
 		_update_time())
@@ -1228,6 +1294,11 @@ func _talk(id: String, who: Actor3Q) -> void:
 		_start_cinema("welcome",who)
 		return
 	who.busy = true
+	if id=="fumi" and Game.flags.has("plum_day") and not Game.flags.get("plum_recipe",false):
+		Game.flags.plum_recipe=true
+		say(["Fumi: You found the plum syrup! Did I remember to put instructions on the lid?",
+			"Fumi: Daichi drank it straight once. Said his eyebrows hurt." + _commerce_save_note()],func():who.busy=false)
+		return
 	who.spr.face(LayeredSprite.dir_from_vector(player.global_position - who.global_position))
 	player.spr.face(LayeredSprite.dir_from_vector(who.global_position - player.global_position))
 	if id == "ren" and area == "park" and Clock.hour_f() >= 22.0 and not Cinema.seen(Game.flags,"night_music"):
@@ -1400,11 +1471,21 @@ func _tap(screen: Vector2) -> void:
 const PLAZA_EXIT := Vector2(1470,490)
 
 func walk_home() -> void:
-	if area not in ["station","street"] or _transit or journey_active or dialog.visible or not cinema_id.is_empty(): return
+	if (area in OUTDOOR and area not in ["station","street"]) or _transit or journey_active or dialog.visible or not cinema_id.is_empty(): return
 	if shop_panel.visible:
 		if shop_mode!="map": return
 		_close_shop()
 	if player.sitting: player.sit(false)
+	if area not in OUTDOOR:
+		var door:=_indoor_exit()
+		if door.is_empty():return
+		if player.position.distance_to(door.pos)<door.r:
+			_use(door)
+		else:
+			pending_spot=door.duplicate()
+			pending_spot.home=true
+			navigate(door.pos,door.r)
+		return
 	var at_station := area=="station"
 	var goal:Vector2 = PLAZA_EXIT if at_station else Heights.DOORS.room102
 	var reach := 65 if at_station else 46
@@ -1541,8 +1622,14 @@ func _render_life_menu(message: String) -> void:
 	if not message.is_empty(): _life_label(rows, message)
 	match shop_mode:
 		"messages":
+			if area=="room102":
+				if Game.flags.get("daichi_over",false):
+					first=_menu_button(rows,"Play a round with Daichi",_open_shop.bind("paper"))
+				else:
+					first=_menu_button(rows,"Invite Daichi over for a game",GameNight.invite.bind(self))
 			Pocket.messages(self,rows)
-			first = _menu_button(rows, "Send a hello to the group", _send_hello)
+			var hello:=_menu_button(rows,"Send a hello to the group",_send_hello)
+			if not first:first=hello
 		"weather":
 			_life_label(rows, "Now: " + Clock.weather_now().capitalize())
 			for i in range(3):
@@ -1646,9 +1733,14 @@ func _browse_photo(step: int) -> void:
 	photo_index += step
 	_render_shop()
 
+func set_music_enabled(enabled:bool) -> void:
+	radio_on=enabled
+	Game.flags.music_enabled=enabled
+	ambience.stream_paused=not enabled
+
 func _toggle_music() -> void:
-	radio_on = not radio_on
-	ambience.stream_paused = not radio_on
+	set_music_enabled(not radio_on)
+	_commerce_save_note()
 	_render_shop()
 
 func _hobby(id: String) -> void:
@@ -1791,6 +1883,8 @@ func _open_shop(mode: String) -> void:
 
 func _pause_menu() -> void:
 	Pocket.panorama(shop_content,Districts.title(area),Clock.clock_text()+"    /    "+Clock.date_text(),122)
+	if area not in OUTDOOR:
+		_menu_button(shop_content,"Step outside",_step_outside)
 	if area in OUTDOOR:
 		var row := HBoxContainer.new()
 		shop_content.add_child(row)
@@ -1844,6 +1938,9 @@ func _render_shop(message := "") -> void:
 		var computer := preload("res://scripts/ui/Laptop.gd").new()
 		shop_content.add_child(computer)
 		computer.setup(self,{"laptop":"desktop","browser":"home","device":"devices","games":"games"}[shop_mode])
+		return
+	if shop_mode=="paper":
+		GameNight.render(self,message)
 		return
 	if shop_mode=="brew":
 		Clock.paused = true

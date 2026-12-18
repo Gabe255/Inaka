@@ -3,6 +3,7 @@ extends RefCounted
 const Commerce = preload("res://scripts/world3q/Commerce.gd")
 const PRODUCTS := {
 	"samora":["Samora Leaf",950,"DroidOS · app drawer and split weather view"],
+	"thor":["AYO Thor",1450,"Dual screen · Caterpillar library"],
 	"shift":["Nintaro Shift",1120,"Handheld · play at home or outdoors"],
 	"pocket":["PlaySphere Pocket",640,"Secondhand · a few scratches on the lid"]
 }
@@ -11,7 +12,7 @@ const DOOR := Vector2(144,411)
 static func data() -> Dictionary:
 	if not Game.flags.get("devices") is Dictionary: Game.flags.devices={}
 	var d: Dictionary = Game.flags.devices
-	d.merge({"owned":["pear","laptop"],"phone":"pear","orders":[],"pins":[],"history":[],"tabs":["home"],"tab":0,"notes":{},"games":{},"downloads":[],"likes":[]})
+	d.merge({"owned":["pear","laptop"],"phone":"pear","orders":[],"pins":[],"history":[],"tabs":["home"],"tab":0,"notes":{},"games":{},"downloads":[],"likes":[],"shared":[]})
 	# JSON numbers load as floats. Array.find and membership compare Variant types.
 	for game in d.games.values():
 		var board:Dictionary=game.board
@@ -71,3 +72,18 @@ static func refresh_room(w:Node) -> void:
 		refresh_room(w)
 		w.say(["Inside the box, wrapped in yesterday’s paper, is your "+device+"."+w._commerce_save_note()])
 	,39)
+
+static func share_photo(entry:Dictionary) -> bool:
+	var file:String=entry.get("file","")
+	if not file.begins_with("user://photos/") or file!=file.simplify_path() or not FileAccess.file_exists(file):return false
+	var d:=data()
+	for post in d.shared:
+		if post.file==file:return false
+	var reply:String={
+		"room102":"Daichi: Oh good, the desk fits. We did NOT measure that right.",
+		"station":"Daichi: You can almost hear the train in this one.",
+		"cafe":"Hana: Wait, is that the table by the window? My favorite!",
+		"park":"Mika: Zoom in. I swear there was a cat there."
+	}.get(entry.area,"Hana: I want to try those colors in my sketchbook.")
+	d.shared.push_front({"file":file,"reply":reply,"day":Clock.day_index()})
+	return true

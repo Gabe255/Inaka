@@ -56,3 +56,9 @@ Read [device implementation notes](DIGITAL.md) and run tests/digital.tscn. Prese
 ## Playtest follow-up · Walking home
 
 The director prefers a relaxed stride and the parcel's warm amber, cream highlights and dark plum outlines. Player walking speed is now 88 world pixels per second. Keep the 118 stride reference for distance-based animation, the 200 jog and original NPC pace. From Minami Station, head right toward Sakura Heights. Tap the amber Room 102 shortcut or open Michi and choose Walk home. Steering cancels the route. Run tests/home_route.tscn in an isolated profile. The original story is a separate legacy mode. Move in starts the current rainy opening on a fresh profile.
+
+## Current handoff · Room 102 and offline media
+
+Work from the latest development branch. Read ROOM_102.md and inspect its screenshots. Preserve the indoor grid, save recovery, quick exit and replay protections. Tests now include real off-map recovery, every interior door, a Daichi visit, six game wins, a review, an AYO purchase, a shared photo and a replay that restores progress. Keep future playtests isolated. The director requested holding the web upload until the full specification is ready. Do not deploy a partial build.
+
+Next, verify real iOS and Android interactions, improve the remaining older environments with the approved parcel palette, and develop the media, animation, social and career systems in stages. Keep platform-specific UI distinct and additions functional. The full roadmap remains open.

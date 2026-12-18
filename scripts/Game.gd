@@ -101,3 +101,23 @@ func objective() -> String:
 	if not flags.get("met_hana", false):
 		return "Grandma Fumi said to try the café down the ramen street lane"
 	return "Explore the neighborhood"
+
+# A replay is transient. The regular game stays in memory, including unknown fields.
+var moving_day_return:Dictionary={}
+
+func replay_moving_day() -> void:
+	if not moving_day_return.is_empty():return
+	moving_day_return={"flags":flags,"clock":Clock.to_dict(),"hearts":hearts,"seen":seen}
+	flags={"intro_pending":true,"moving_day_train":true,"w3q_area":"station","w3q_x":768,"w3q_y":420}
+	hearts={}
+	seen={}
+	Clock.total_minutes=1044
+	Clock.seed=1247
+
+func restore_after_replay() -> void:
+	if moving_day_return.is_empty():return
+	flags=moving_day_return.flags
+	hearts=moving_day_return.hearts
+	seen=moving_day_return.seen
+	Clock.from_dict(moving_day_return.clock)
+	moving_day_return={}

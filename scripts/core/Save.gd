@@ -35,6 +35,7 @@ func exists(slot: int) -> bool:
 
 ## Writes every registered section. Returns false (and sets last_error) if the write failed; the old save stays intact.
 func save(slot: int) -> bool:
+	if not Game.moving_day_return.is_empty():return false
 	if _busy:
 		return false   # never two saves interleaved
 	_busy = true

@@ -95,7 +95,11 @@ static func home(w: Node) -> void:
 	grid.get_child(w.phone_selection).grab_focus()
 
 static func messages(w: Node, rows: Control) -> void:
-	for text in w.Life.messages(Clock.day_index(),Clock.raining()):
+	var messages:Array=w.Life.messages(Clock.day_index(),Clock.raining())
+	if Game.flags.has("last_game_night"):messages.push_front("Daichi: The notebook’s still on your table, right? I want a rematch.")
+	var shared:Array=Devices.data().shared
+	if not shared.is_empty():messages.push_front(shared[0].reply)
+	for text in messages:
 		var person: String = text.get_slice(": ",0)
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation",12)
