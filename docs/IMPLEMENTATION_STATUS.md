@@ -47,3 +47,11 @@ Godot 4.3 import and Web export completed. Run `XDG_DATA_HOME=$(mktemp -d) godot
 - 7e1bd92 added Golden hour and the compact sheet contract. See [day](gold/day.png), [sunset](gold/sunset.png), [rain at night](gold/wetnight.png) and [Studio](gold/studio.png). See CHARACTER_STUDIO.md for pose reuse and pending details.
 
 Godot 4.3 isolated runs all exited zero for runner (569 checks), wardrobe, komorebi, interface, presentation, heights, daily, commerce, neighborhood_expansion, districts, home_cinema, life and street_shot. Two expected JSON errors came from the intentional corrupt-save test. No cleanup warnings appeared in this run after allowing the neighborhood mixer more teardown time. Graphical captures used GL Compatibility with software rendering. Web release loaded in touch-enabled Chromium at 844 × 390. Take a walk and opening the phone worked. The served package matched the exported SHA-256. Physical devices, Safari, real controllers, refresh persistence and sustained frame rate remain unverified in this batch.
+
+## Stride motion preview · d593242
+
+[Recording and source caveats](stride/README.md). The original attachment was only available as an inline image. This is a playable edit pending comparison with the original.
+
+Godot 4.3 ran the previous 13 isolated scenes successfully (runner reported 660 checks). The new stride test initially wrote to the player analog property which the HUD replaces each update. The corrected test sends a virtual-stick touch through the HUD and passed on rerun in normal headless mode and graphical GL Compatibility mode. The graphical run observed 64 cells, four directional stops and camera tracking, collision, tree fade, virtual-stick release, simulated D-pad movement, gait phase retention, seating and interaction. Reviewed the recorded gameplay in frame sequences. A separate accelerated headless run reported two resources at exit. Normal speed and the final graphical capture exited without cleanup diagnostics. The graphical virtual display lacks V-Sync. Save recovery intentionally logs two invalid JSON fixtures.
+
+Chromium at 844 × 390 entered Take a walk and opened the phone by touch in the Web release. Physical controllers, iOS and Android hardware remain untested. The served package and review assets matched their exported SHA-256 values.
