@@ -12,6 +12,13 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	Clock.paused = true
 	check(w.bounds.size == Vector2(3840,2560), "expanded district")
+	var lights = w.windows
+	for sample in [[12.0,0],[18.0,2],[20.0,6],[0.75,2],[3.0,0]]:
+		lights.update_hour(sample[0])
+		var lit := 0
+		for pane in lights.get_children():
+			if pane.modulate.a>0.5: lit+=1
+		check(lit==sample[1],"apartment windows at "+str(sample[0]))
 	var valid := true
 	for cell in w.ground.get_used_cells():
 		if w.ground.get_cell_tile_data(cell) == null: valid = false

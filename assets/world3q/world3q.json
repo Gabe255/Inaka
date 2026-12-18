@@ -1517,6 +1517,57 @@
    "interact": null,
    "label": "lane_mint3",
    "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_cooler": {
+   "size": [
+    76,
+    136
+   ],
+   "foot": [
+    -34,
+    -17,
+    68,
+    17
+   ],
+   "lit": true,
+   "occluder": true,
+   "interact": null,
+   "label": "lane_cooler",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_menu": {
+   "size": [
+    60,
+    78
+   ],
+   "foot": [
+    -22,
+    -10,
+    44,
+    10
+   ],
+   "lit": false,
+   "occluder": true,
+   "interact": null,
+   "label": "lane_menu",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "lane_island": {
+   "size": [
+    150,
+    80
+   ],
+   "foot": [
+    -65,
+    -14,
+    130,
+    14
+   ],
+   "lit": false,
+   "occluder": true,
+   "interact": null,
+   "label": "lane_island",
+   "license": "Original INAKA pixel artwork (tools/lanes.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

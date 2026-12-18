@@ -10,6 +10,7 @@ const T := 32
 const Heights = preload("res://scripts/world3q/Heights.gd")
 const Footpaths = preload("res://scripts/world3q/Footpaths.gd")
 var paths: Footpaths
+var windows: Node2D
 var garden: Node
 var petals: Array[Sprite2D] = []
 var man: Dictionary
@@ -111,6 +112,7 @@ func _ready() -> void:
 # ------------------------------------------------------------------------------------------ building areas
 func _clear() -> void:
 	paths = null
+	windows = null
 	garden = null
 	petals.clear()
 	grove.clear()
@@ -1347,8 +1349,11 @@ func _update_time() -> void:
 	if area not in OUTDOOR: c = c.lerp(Color(1, 0.95, 0.88), 0.55)   # warm lamp light indoors
 	tint.color = c
 	var n := clampf((1.0 - c.v) / 0.45, 0.0, 1.0) if area in OUTDOOR else clampf((1.0 - c.v) / 0.3, 0.0, 1.0)
+	if area == "street":
+		n = smoothstep(16.9,19.5,h) if h>=12 else 1.0-smoothstep(5.0,7.0,h)
 	if lights_root: lights_root.modulate.a = n
 	if area == "street":
+		windows.update_hour(h)
 		garden.refresh()
 		if foliage != Clock.season():
 			foliage = Clock.season()

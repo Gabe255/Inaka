@@ -448,4 +448,95 @@ for plant in ["bare","soil","tomato","sweet_pea","mint"]:
                 for a,b in [(9,10),(19,16),(15,7)]: flowers(a,b,["#d774a0","#ffc7cf"])
         png("lane_"+plant+str(level),[-21,-12,42,12])
 
+# Courtyard drink cooler, with separate coin return, can shelves and emissive strip.
+begin(38,68)
+for x in [3,28]: box(x,63,6,5,plum,ink)
+box(0,2,38,63,"#893842",ink)
+box(1,1,35,62,"#ba4748",ink)
+box(2,2,32,3,"#ef8960")
+box(2,5,32,31,"#bfdcdd",ink)
+for row in range(3):
+    y=6+row*10
+    box(3,y,30,7,"#568893")
+    for i in range(6):
+        x=i*5+4
+        c=[ivory,"#5284ad",red,"#f1a446","#89b173","#cf637c"][(i+row*2)%6]
+        box(x,y,3,6,c)
+        box(x,y,3,1,ivory)
+        box(x,y+2,2,1,"#ffebbb")
+        box(x,y+7,3,2,pine)
+        box(x+1,y+7,1,1,"#7affeb")
+box(3,36,30,2,"#ec8564")
+box(4,40,13,7,ink)
+d.text((5,39),"120",ivory,font=ImageFont.load_default(7))
+box(20,39,13,10,plum,ink)
+dot(24,43,3,3,"#bfb699",ink)
+box(23,43,3,1,ink)
+box(29,41,2,4,"#96c973")
+box(5,51,26,9,wood,ink)
+box(6,52,24,6,ink)
+box(7,52,22,1,"#847d74")
+box(2,61,32,1,"#ef8865")
+png("lane_cooler",[-34,-17,68,17],True,True)
+begin(38,68)
+box(3,6,30,29,(75,183,205,126))
+for y in [6,16,26]: box(3,y,30,1,"#aadadb")
+box(29,41,2,4,"#91d370")
+png("lane_cooler_lit")
+
+# Café menu, slices of toast and a little hand-painted coffee cup.
+begin(30,39)
+for x in [2,24]:
+    box(x,1,4,38,wood,ink)
+    box(x+1,2,1,35,peach)
+box(1,2,28,31,"#b67650",ink)
+box(3,4,24,27,"#254749",plum)
+dot(20,15,4,4,ivory)
+dot(20,15,2,2,pine)
+box(8,11,11,8,ivory)
+box(9,12,9,2,wood)
+for x in [11,16]: ln([x,9,x+1,8,x,6],ivory)
+box(7,20,15,1,peach)
+for y in [24,27]:
+    box(6,y,10,1,ivory)
+    box(19,y,5,1,gold)
+png("lane_menu",[-22,-10,44,10],True)
+
+# Curved stone runs and edging in the shared garden.
+begin(88,60)
+for x,y,r in [(20,9,14),(56,9,13),(39,25,15),(68,36,13),(26,47,11)]:
+    pts=[(x-r,y-3),(x-6,y-7),(x+r-5,y-6),(x+r,y+1),(x+r-4,y+6),(x-6,y+7),(x-r,y+3)]
+    for dy,c in [(3,"#936954"),(1,"#be9e7f"),(0,"#dfc7a5")]:
+        d.polygon([(u,v+dy) for u,v in pts],c)
+    ln(pts[:3],"#ffdfb8")
+    ln([x-3,y+2,x+3,y+2,x+5,y],"#c8af94")
+for u,v in [(8,28),(61,55),(82,16),(6,51)]:
+    ln([u-4,v-4,u,v,u+2,v-6],greens[2],2)
+    dot(u-4,v-5,1,1,ivory)
+png("lane_flagstones")
+
+# Timber-edged planting islands soften the long curb in front of the flats.
+begin(75,40)
+dot(37,31,36,8,"#946958",plum)
+dot(37,29,36,8,"#c39c79",plum)
+dot(37,28,33,6,"#62764d")
+for x,y,r in [(13,26,7),(55,23,11),(38,20,10),(23,25,7),(50,28,5)]:
+    crown(x,y,r,greens)
+for x,y in [(10,25),(26,22),(38,18),(51,21),(63,23)]:
+    flowers(x,y,["#e87d83","#ffc9b2",ivory])
+png("lane_island",[-65,-14,130,14],True)
+
+# Upper and lower apartment windows share exact frame coordinates with heights.py.
+for floor in range(2):
+    begin(46,43)
+    if floor==0:
+        for u in [1,24]:
+            for a,b in [(1,6),(9,31)]:
+                box(u,a,21,b,(255,153,80,135))
+                for offset in [1,4,18]: box(u+offset,a,2,b,(255,194,94,164))
+    else:
+        for u in [1,11]:
+            for a,b in [(1,7),(9,15)]: box(u,a,9,b,(255,155,76,160))
+    png("lane_pane"+str(floor))
+
 (root/"world3q.json").write_text(json.dumps(meta,indent=1,ensure_ascii=False)+"\n")

@@ -21,8 +21,8 @@ const STOOPS := [
 	["heights_mori",1530,1450], ["heights_mori",2820,1512]
 ]
 const PLACES := [
-	["vending",896,346],["bikes",1524,183],["lane_seat",1104,960],["lane_seat",718,1208],
-	["mirror",2156,540],["aframe",1040,288],["bins",2184,826],["bikes",1832,978],
+	["lane_cooler",896,346],["bikes",1524,183],["lane_seat",1104,960],["lane_seat",718,1208],
+	["mirror",2156,540],["lane_menu",1040,288],["bins",2184,826],["bikes",1832,978],
 	["lane_lamp",411,451],["lane_lamp",1440,372],["lane_lamp",2110,996],["lane_lamp",306,800],
 	["lane_lamp",1228,988],["lane_lamp",2360,236],["lane_lamp",922,-218],["lane_lamp",88,-146],
 	["lane_lamp",2330,1320],["lane_lamp",2782,534],["lane_lamp",-296,666],
@@ -49,6 +49,12 @@ func build(world: Node) -> void:
 		if id == "heights_mori" and p.x != 80 and int(p.x)%3 != 0:
 			id = "lane_home" + str(int(p.x+p.y)%5 & 1)
 		var building: Sprite2D = w.prop(id,p)
+		if id=="heights_flats":
+			w.windows = preload("res://scripts/world3q/WindowLights.gd").new()
+			var mask: Sprite2D = building.get_meta("light")
+			mask.add_child(w.windows)
+			w.windows.position = mask.offset
+			w.windows.setup()
 		var width := building.texture.get_width()
 		w.wall(Rect2(p-Vector2(width/2-10,134),Vector2(width-20,126)))
 		if not building in w.occluders: w.occluders.append(building)
@@ -115,6 +121,7 @@ func _interactions() -> void:
 	w.spot(DOORS.station,"Minami Station","Walk to station",func(): w.go("station",Vector2(1470,490),"left"),65)
 	w.spot(DOORS.park,"Hoshino Park","Walk to park",func(): w.go("park",Vector2(72,490),"right"),65)
 	w.spot(DOORS.shopping,"Shopping Lane","Walk south",func(): w.go("shopping",Vector2(760,100),"down"),65)
+	w.spot(Vector2(1040,294),"Today’s menu","Read",func(): w.say(["Komorebi   /   8 am to 8 pm","Hana’s drawn a tiny cat in the foam. Below it, in smaller letters, ‘I can do the ears. Still working on the whiskers.’"]),48)
 	w.spot(VENDOR+Vector2.DOWN*8,"Vending machine","Buy a drink",w._vend)
 	w.spot(TREE+Vector2.DOWN*8,"Cherry tree","Look",w._tree_line)
 	w.spot(Vector2(1152,1170),"Blossom garden","Look",w._tree_line)
@@ -184,14 +191,18 @@ func _detail() -> void:
 	w.add_child(w.garden)
 	w.garden.setup(w)
 	_west_garden()
-	for bed in [[774,446],[1136,326],[1256,326],[207,235],[1990,1012],[1840,1012],[844,1180],[341,1260],[2700,1090],[800,-170],[1902,-175],[2075,298],[2668,325],[2410,1230],[30,1158]]:
+	for bed in [[779,447],[1142,346],[1979,345],[2788,284],[-182,451],[948,1136]]:
+		w.prop("lane_island",Vector2(bed[0],bed[1]))
+	for stone in [[589,823],[761,818],[997,823],[1059,1020],[807,1101],[-187,1112],[42,1074],[1294,374]]:
+		w.decal("lane_flagstones",Vector2(stone[0],stone[1]),-17)
+	for bed in [[207,235],[1990,1012],[1840,1012],[844,1180],[341,1260],[2700,1090],[800,-170],[1902,-175],[2075,298],[2668,325],[2410,1230],[30,1158]]:
 		w.prop("lane_bed"+str((bed[0]+bed[1])%3),Vector2(bed[0],bed[1]))
 	for f in [[74,335],[-104,335],[524,128],[702,128],[1112,46],[1794,232],[2566,256],[2750,256],
 			[672,-384],[102,-403],[1288,-282],[2200,-360],[2376,-360],[2810,-295],
 			[960,700],[784,700],[464,718],[1092,1100],[1268,1100],[506,1286],[2612,1136],[2790,1136],
 			[1750,670],[1928,670],[2106,670],[1752,1160],[1930,1160],[2108,1160]]:
 		w.prop("lane_fence",Vector2(f[0],f[1]))
-	for a in [["lane_post",373,333],["lane_cuttings",970,338],["lane_pergola",1515,340],
+	for a in [["lane_post",373,333],["lane_cuttings",1018,440],["lane_pergola",1515,340],
 		["lane_cuttings",1764,932],["lane_cuttings",220,229],["lane_pergola",72,398],["lane_board",904,166],["lane_parasol",1514,334],["lane_parasol",1660,346],
 		["lane_shrine",1080,-778],["lane_board",2440,790],["lane_board",436,816],
 		["lane_park",3024,348],["lane_station",-460,458],["lane_south",2320,1448]]:
@@ -239,15 +250,21 @@ func _shade() -> void:
 			halo.use_parent_material = true
 			w.lights_root.add_child(halo)
 	for p in DOORS.values(): _glow(p+Vector2.DOWN*10,1.1)
-	_glow(VENDOR,0.6)
+	_glow(VENDOR,0.72,Color("#63e5ff"))
+	_glow(Vector2(1114,244),0.73)
+	_glow(Vector2(1508,339),0.64)
+	_glow(Vector2(1870,904),0.84,Color("#99e9ff"))
 	_glow(Vector2(1080,-775),0.75)
 
-func _glow(p: Vector2, strength: float) -> void:
+func _glow(p: Vector2, strength: float, hue := Color.WHITE) -> void:
 	var light := Sprite2D.new()
 	light.position = p
+	light.modulate = hue
+	light.modulate.a = 0.70
 	light.texture = load("res://assets/world3q/lane_pool.png")
 	light.scale = Vector2(1.45,1.32)*strength
 	light.use_parent_material = true
 	w.lights_root.add_child(light)
 	var reflection: Sprite2D = w.decal("lane_glint",p+Vector2.DOWN*62,-11)
+	reflection.modulate = hue
 	w.reflections.append(reflection)

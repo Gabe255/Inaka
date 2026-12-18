@@ -182,10 +182,10 @@ def apartment():
     roof(240,2,6)
     trim(240,101,180)
     for i,x in enumerate([31,101,171]):
-        window(x-8,47,46,43,i!=1)
+        window(x-8,47,46,43,False)
         door(x,180,[wood,teal,"79464a"][i])
         entrance(x,180,i)
-        window(x+22,120,21,25,i==1)
+        window(x+22,120,21,25,False)
         box(x+21,153,24,17,"cbc1ae",shade)
         box(x+23,155,13,13,"8b8482",shade)
         for j in range(156,168,2):
