@@ -15,6 +15,9 @@ func _ready() -> void:
 	var s = load("res://scenes/Studio.tscn").instantiate()
 	add_child(s)
 	await get_tree().process_frame
+	check(s.look.get_item("sheet")=="sheet_player_stride","Studio opens on playable male")
+	s.preset_btn.select(0)
+	s.preset_btn.item_selected.emit(0)
 	var menu: OptionButton = s.outfit_btn
 	var bad := CharacterCatalog.sheets().duplicate(true)
 	bad.pivot = [48.0,88.0]
@@ -58,6 +61,25 @@ func _ready() -> void:
 	s._load_look()
 	check(s.look.get_item("sheet")=="sheet_player_gold" and s.look.color("head")==Color("#ff9372") and s.look.color("bottom")==Color("#b3d6ff"),"save both accents without losing compact sheet")
 	await shot("gold")
+	Game.flags = {"w3q_area":"street","keepsake":42}
+	Game.appearance = CharacterPresets.make("player_gold").to_dict()
+	check(Save.save(0),"legacy save")
+	Game.flags = {}
+	s.look = CharacterPresets.make("player_stride")
+	s.look.colors.head = "#ff9372"
+	s._use()
+	Game.appearance = {}
+	check(Save.load_slot(0)=="ok" and Game.flags.get("keepsake")==42 and Game.appearance.colors.head=="#ff9372","title Studio survives Continue without resetting progress")
+	var w = load("res://scenes/Street3Q.tscn").instantiate()
+	add_child(w)
+	check(w.player.spr._motion!=null and w.player.spr.appearance.color("head")==Color("#ff9372"),"loaded actor uses tinted Stride")
+	w.queue_free()
+	for old in ["player_gold","player_m"]:
+		var previous := CharacterPresets.make(old).to_dict()
+		check(CharacterPresets.player(previous,"boy",{}).get_item("sheet")=="sheet_player_stride","old default displays Stride")
+		check(CharacterPresets.player(previous,"boy",{"studio_selected":true}).get_item("sheet")=="sheet_"+old,"explicit legacy choice retained")
+	check(CharacterPresets.player({},"girl",{}).get_item("sheet")=="sheet_player_f","female fallback intact")
 	s.queue_free()
+	await get_tree().create_timer(0.6).timeout
 	await get_tree().process_frame
 	get_tree().quit(failures)

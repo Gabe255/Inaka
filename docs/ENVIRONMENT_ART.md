@@ -10,3 +10,7 @@ Original pixel-grid SVG source rasterized at native integer sizes by Godot, near
 | assets/characters/sheets/player_gold*.png | Director design reference, OpenAI ImageGen pose artwork in art_src/gold/poses.png | Godot atlas import, palette reduction, mirrored profile and accent separation | Project use under applicable generation terms, no third-party assets added |
 
 The game screenshots supplied for layout and lighting reference are not distributed in the game.
+
+## Minami local
+
+assets/world3q/minami_local.png is original OpenAI ImageGen carriage art created for INAKA, used under applicable generation terms with no external attribution required. MinamiLocal.gd clips the window, pans the scenery, adds animated droplets and seats the current character separately. The opening is a cinematic view. The station and courtyard remain playable tilemaps with individual props.

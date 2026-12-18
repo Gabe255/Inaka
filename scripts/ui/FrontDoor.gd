@@ -106,7 +106,7 @@ func _option(caption: String, action: Callable) -> Button:
 	button.text = caption
 	Porch.feedback(button)
 	button.custom_minimum_size.y = 68
-	button.pressed.connect(action)
+	button.pressed.connect(action,CONNECT_DEFERRED)
 	menu.add_child(button)
 	if menu.get_child_count() == 1: button.grab_focus()
 	return button
@@ -126,6 +126,8 @@ func _home() -> void:
 func _choose() -> void:
 	choosing = true
 	_clear()
+	if Game.flags.get("studio_selected",false) and not Game.appearance.is_empty():
+		_option("Use my look", host._enter_3q.bind("studio"))
 	_option("Play as him", host._enter_3q.bind("boy"))
 	_option("Play as her", host._enter_3q.bind("girl"))
 	_option("Back", _home)

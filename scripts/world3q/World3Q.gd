@@ -156,7 +156,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		"ramen_inside", "arcade_inside", "furniture", "library": _new_interior(id)
 		"shopping", "community", "shrine": _new_outdoor(id)
 		_: _district(id)
-	var look := CharacterAppearance.from_dict(Game.appearance) if not Game.appearance.is_empty() else CharacterPresets.make("player_f" if Game.look == "girl" else "player_m")
+	var look := CharacterPresets.player(Game.appearance,Game.look,Game.flags)
 	player = Player3Q.new()
 	player.setup(look)
 	player.position = paths.recover(at) if paths else at
@@ -165,7 +165,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	player.spr.face(face)
 	cam = Camera2D.new()
 	cam.position_smoothing_enabled = not Settings.get_v("reduced_motion", false)
-	cam.position_smoothing_speed = 7.0
+	cam.position_smoothing_speed = 10.0
 	cam.limit_left = int(bounds.position.x); cam.limit_top = int(bounds.position.y)
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
 	cam.zoom = Vector2.ONE * clampf(float(Settings.get_v("zoom", 1.75)), 1.0, 2.5)
@@ -173,10 +173,10 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		cam.position.y = -50
 		cam.drag_horizontal_enabled = true
 		cam.drag_vertical_enabled = true
-		cam.drag_left_margin = 0.045
-		cam.drag_right_margin = 0.045
-		cam.drag_top_margin = 0.045
-		cam.drag_bottom_margin = 0.045
+		cam.drag_left_margin = 0.018
+		cam.drag_right_margin = 0.018
+		cam.drag_top_margin = 0.018
+		cam.drag_bottom_margin = 0.018
 		player.add_child(cam)
 	else:
 		# small rooms: fixed camera framing the whole room, zoomed to fill the screen
@@ -659,6 +659,7 @@ func _district(id: String) -> void:
 	wall(Rect2(0, -32, 1536, 32))
 	wall(Rect2(0, 960, 1536, 32))
 	for p in [Vector2(260, 390), Vector2(760, 390), Vector2(1240, 390), Vector2(380, 700), Vector2(1180, 700)]:
+		if id=="station" and p==Vector2(760,390): continue
 		prop("lamp", p)
 	for p in [Vector2(385, 640), Vector2(1180, 640)]:
 		prop("bench", p)
@@ -669,8 +670,32 @@ func _district(id: String) -> void:
 			paint(3, 6, 44, 6, "road_line")
 			paint(3, 9, 44, 11, "paver_a")
 			wall(Rect2(96, 160, 1344, 128))
-			_sign("MINAMI STATION", Vector2(768, 335))
-			prop("minami_station", Vector2(768, 330))
+			paint(14,10,32,16,"paver_a")
+			paint(14,16,32,16,"curb_top")
+			prop("lane_lamp",Vector2(560,373))
+			prop("lane_bed1",Vector2(690,348))
+			prop("lane_bed2",Vector2(952,349))
+			prop("lane_cooler",Vector2(602,348))
+			prop("bikes",Vector2(499,416))
+			prop("lane_camphor",Vector2(470,347))
+			prop("lane_blossom",Vector2(1038,381))
+			prop("lane_island",Vector2(1008,404))
+			petals.append(decal("lane_petals",Vector2(963,417),-12))
+			puddles.append(decal("puddle",Vector2(747,474),-9))
+			spot(Vector2(602,358),"Vending machine","Buy a drink",_vend)
+			var station := prop("minami_station", Vector2(768, 330))
+			var signboard := Label.new()
+			signboard.position = station.offset+Vector2(110,74)
+			signboard.size = Vector2(154,26)
+			signboard.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			signboard.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var enamel := Porch.surface(Color("#29545a"),Color("#352f3b"),2)
+			enamel.set_content_margin_all(0)
+			enamel.shadow_size = 0
+			signboard.add_theme_stylebox_override("normal",enamel)
+			Porch.headline(signboard,21)
+			signboard.text = "MINAMI STATION"
+			station.add_child(signboard)
 			prop("house", Vector2(310, 380))
 			prop("danbini", Vector2(1210, 380))
 			spot(Vector2(845, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
@@ -944,6 +969,14 @@ func _finish_journey() -> void:
 	if is_instance_valid(journey_view):
 		journey_view.hide()
 		journey_view.queue_free()
+	if Game.flags.get("moving_day_train",false):
+		Game.flags.erase("moving_day_train")
+		Game.flags["walk_with_daichi"] = true
+		Clock.paused = journey_clock_paused
+		player.busy = false
+		_sound("bell")
+		_check_intro()
+		return
 	Clock.advance(journey_minutes)
 	Clock.paused = journey_clock_paused
 	Districts.remember(Game.flags, "ticket_" + journey_destination)
@@ -987,16 +1020,34 @@ func go(id: String, at: Vector2, face := "down") -> void:
 
 
 # ------------------------------------------------------------------------------------------ in-world cinematics
+func _opening_ride() -> void:
+	journey_active = true
+	journey_clock_paused = Clock.paused
+	Clock.paused = true
+	player.busy = true
+	overlay.hide()
+	var ride := preload("res://scripts/ui/MinamiLocal.gd").new()
+	journey_view = ride
+	hud.add_child(ride)
+	ride.setup(player.spr.appearance,_finish_journey)
+	journey_tween = create_tween()
+	journey_tween.tween_interval(9)
+	journey_tween.tween_callback(_finish_journey)
+
 func _check_intro() -> void:
+	if journey_active: return
 	if not Game.flags.get("intro_pending", false) or _transit or not cinema_id.is_empty(): return
 	if area == "station" and not Cinema.seen(Game.flags,"arrival"):
+		if Game.flags.get("moving_day_train",false):
+			_opening_ride()
+			return
 		var daichi := _npc("daichi", player.global_position + Vector2(80, 18), "left")
 		_start_cinema("arrival", daichi)
 	elif area == "street" and not Cinema.seen(Game.flags,"welcome"):
 		# Welcome is delivered when the player reaches Fumi, not from across the map.
 		for n in npcs:
 			if n.name == "fumi":
-				if player.global_position.distance_to(n.global_position) < 100:
+				if player.global_position.distance_to(n.global_position) < 140:
 					_start_cinema("welcome", n)
 				return
 	elif area == "room102" and not Cinema.seen(Game.flags,"room"):
@@ -1079,6 +1130,10 @@ func _finish_cinema() -> void:
 	cinema_actor = null
 	player.busy = false
 	Cinema.complete(Game.flags,id)
+	if id=="arrival" and Game.flags.get("walk_with_daichi",false):
+		Game.flags.erase("walk_with_daichi")
+		go("street",Vector2(651,362),"right")
+		return
 	_commerce_save_note()
 
 
@@ -1197,7 +1252,7 @@ func _process(delta: float) -> void:
 		overlay.update_mode(area in OUTDOOR)
 	player.analog = overlay.stick if overlay.visible else Vector2.ZERO
 	if area in OUTDOOR and cinema_id.is_empty() and not Settings.get_v("reduced_motion",false):
-		var lead := player.velocity.limit_length(118) * 0.19
+		var lead := player.velocity.limit_length(118) * 0.095
 		cam.position = cam.position.lerp(Vector2(0,-50)+lead,1.0-exp(-4*delta))
 	if _transit or journey_active or not cinema_id.is_empty(): return
 	if shop_panel.visible or taking_photo: return
@@ -1634,14 +1689,14 @@ func _return_title() -> void:
 	if not note.is_empty():
 		toast_msg("Save failed. Try again before leaving.")
 		return
-	get_tree().change_scene_to_file("res://scenes/Main.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/Main.tscn")
 
 func _wardrobe() -> void:
 	if not _commerce_save_note().is_empty():
 		say(["Could not save your position. Try again."])
 		return
 	Game.set_meta("studio_return", true)
-	get_tree().change_scene_to_file("res://scenes/Studio.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/Studio.tscn")
 
 func _refresh_wallet() -> void:
 	if wallet_btn:

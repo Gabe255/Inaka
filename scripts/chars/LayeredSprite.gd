@@ -39,7 +39,9 @@ func set_appearance(a: CharacterAppearance) -> void:
 static func dir_from_vector(v: Vector2, current := "down") -> String:
 	if v.length() < 0.01:
 		return current
-	if absf(v.x) >= absf(v.y) * 0.85:
+	# Keep the current axis through small thumbstick changes near a diagonal.
+	var threshold := 0.82 if current in ["left","right"] else 0.97
+	if absf(v.x) >= absf(v.y) * threshold:
 		return "right" if v.x > 0 else "left"
 	return "down" if v.y > 0 else "up"
 

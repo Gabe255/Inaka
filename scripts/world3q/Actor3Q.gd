@@ -5,8 +5,8 @@ extends CharacterBody2D
 
 const WALK := 118.0
 const JOG := 200.0
-const ACCEL := 1100.0
-const FRICTION := 1500.0
+const ACCEL := 1450.0
+const FRICTION := 1800.0
 
 var spr: LayeredSprite
 var want := Vector2.ZERO        # desired direction (0..1 length)

@@ -40,9 +40,9 @@ func _button(bar: Control, title: String, action: Callable, icon := "") -> Butto
 	for state in ["normal","hover","pressed"]:
 		var panel := Porch.surface(Porch.PAPER if state=="normal" else Porch.HONEY,INK,23)
 		if bar == actions:
-			panel = Porch.surface(Color.TRANSPARENT if state=="normal" else Color("#fcdb9644"),Color.TRANSPARENT,26)
+			panel = Porch.surface(Porch.PAPER if state=="normal" else Porch.HONEY, Color("#643e39"), 14)
 			panel.shadow_size = 0
-			panel.shadow_offset = Vector2.ZERO
+			panel.shadow_offset = Vector2(0,3)
 		panel.set_content_margin_all(2)
 		panel.set_border_width_all(3)
 		panel.shadow_color = Color("#5b384bc0")
@@ -58,8 +58,8 @@ func setup(w: Node) -> void:
 	size = Vector2(1344,756)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_NEAREST
-	var plate := Porch.surface(GLASS, RIM, 36)
-	plate.set_border_width_all(2)
+	var plate := Porch.surface(Color("#fff1d6f5"), Color("#643e39"), 14)
+	plate.set_border_width_all(3)
 	plate.shadow_color = Color("#291a283e")
 	plaque.add_theme_stylebox_override("panel",plate)
 	plaque.size = Vector2(228,76)
@@ -69,23 +69,24 @@ func setup(w: Node) -> void:
 	weather.position = Vector2(6,6)
 	weather.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	weather.size = Vector2(64,64)
-	tray.add_theme_stylebox_override("panel",plate)
+	tray.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	tray.position = Vector2(1058,18)
 	tray.size = Vector2(266,76)
 	add_child(tray)
 	for label in [clock,date,location]:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
-		label.add_theme_color_override("font_color",Porch.PAPER if label==clock else RIM)
+		label.add_theme_color_override("font_color",INK if label==clock else Color("#824836"))
 		label.add_theme_font_size_override("font_size",26 if label==clock else 17)
 		plaque.add_child(label)
-	Porch.headline(clock,40)
+	Porch.headline(clock,38)
+	clock.add_theme_color_override("font_color",INK)
 	clock.position = Vector2(80,0)
 	date.position = Vector2(81,41)
 	location.position = Vector2(0,90)
 	location.add_theme_stylebox_override("normal",Porch.surface(Porch.PINE, INK))
 	location.add_theme_color_override("font_color",Porch.PAPER)
 	for bar in [actions,zoom]:
-		bar.add_theme_constant_override("separation",2)
+		bar.add_theme_constant_override("separation",5)
 		add_child(bar)
 	actions.position = Vector2(1064,25)
 	zoom.position = Vector2(1160,118)
@@ -96,7 +97,7 @@ func setup(w: Node) -> void:
 	_button(zoom,"−",w._zoom.bind(-0.25))
 	_button(zoom,"+",w._zoom.bind(0.25))
 	prompt.add_theme_font_size_override("font_size",19)
-	prompt.add_theme_stylebox_override("normal",Porch.surface(GLASS,RIM,23))
+	prompt.add_theme_stylebox_override("normal",Porch.surface(Color("#392c30f0"),RIM,13))
 	prompt.add_theme_color_override("font_color",Porch.PAPER)
 	prompt.mouse_filter = MOUSE_FILTER_STOP
 	prompt.mouse_default_cursor_shape = CURSOR_POINTING_HAND
@@ -107,6 +108,8 @@ func setup(w: Node) -> void:
 	add_child(prompt)
 	prompt.hide()
 	use = _button(self,"A",_use)
+	use.add_theme_font_override("font",Porch.DISPLAY)
+	use.add_theme_font_size_override("font_size",54)
 	use.custom_minimum_size = Vector2(106,106)
 	use.position = Vector2(1198,588)
 	use.hide()

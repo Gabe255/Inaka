@@ -107,7 +107,7 @@ func busy() -> bool:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("studio"):
-		get_tree().change_scene_to_file("res://scenes/Studio.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://scenes/Studio.tscn")
 		return
 	if not box.visible:
 		return
@@ -136,13 +136,17 @@ func _enter_3q(look: String) -> void:
 	if Save.exists(0):
 		if Save.load_slot(0).is_empty(): return
 	else:
+		Clock.seed = 1247 # Day one has a rainy evening on this forecast.
 		Game.flags["intro_pending"] = true
+		Game.flags["moving_day_train"] = true
 		Game.flags["w3q_area"] = "station"
 		Game.flags["w3q_x"] = 768.0
 		Game.flags["w3q_y"] = 420.0
-		Game.look = look
-		Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_stride").to_dict()
-	get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
+		if look != "studio":
+			Game.flags.erase("studio_selected")
+			Game.look = look
+			Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_stride").to_dict()
+	get_tree().change_scene_to_file.call_deferred("res://scenes/Street3Q.tscn")
 
 func _start(look: String) -> void:
 	Game.look = look

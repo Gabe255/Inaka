@@ -44,6 +44,28 @@ func save(slot: int) -> bool:
 	data["version"] = VERSION
 	data["saved_at"] = Time.get_datetime_string_from_system()
 	data["summary"] = "%s  ·  %s" % [Clock.date_text(), Clock.clock_text()]
+	return _commit(slot, data)
+
+
+## Change only wardrobe fields. Title Studio has no loaded clock or district.
+func apply_appearance(appearance: Dictionary) -> bool:
+	if _busy: return false
+	if exists(0):
+		var data := peek(0)
+		if not data.get("story") is Dictionary or not data.story.get("flags", {}) is Dictionary:
+			last_error = "Couldn’t read your saved game. Kept your previous look."
+			return false
+		data.story.appearance = appearance
+		if not data.story.has("flags"): data.story.flags = {}
+		data.story.flags.studio_selected = true
+		_busy = true
+		if not _commit(0, data): return false
+	Game.appearance = appearance
+	Game.flags.studio_selected = true
+	return true
+
+
+func _commit(slot: int, data: Dictionary) -> bool:
 	var p := path(slot)
 	var tmp := p + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)

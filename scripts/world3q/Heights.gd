@@ -191,6 +191,13 @@ func _detail() -> void:
 	w.add_child(w.garden)
 	w.garden.setup(w)
 	_west_garden()
+	# Room 102 shares its front step with Fumi’s little nursery.
+	w.prop("lane_cuttings",Vector2(514,323))
+	w.prop("lane_bed1",Vector2(813,325))
+	w.prop("lane_bed2",Vector2(247,477))
+	w.prop("bikes",Vector2(346,470))
+	for patch in [Vector2(452,383),Vector2(528,427),Vector2(858,416)]:
+		w.petals.append(w.decal("lane_petals",patch,-12))
 	for bed in [[779,447],[1142,346],[1979,345],[2788,284],[-182,451],[948,1136]]:
 		w.prop("lane_island",Vector2(bed[0],bed[1]))
 	for stone in [[589,823],[761,818],[997,823],[1059,1020],[807,1101],[-187,1112],[42,1074],[1294,374]]:

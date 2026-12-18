@@ -29,7 +29,11 @@ var hd_options := false
 func _ready() -> void:
 	theme = Porch.theme(17)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	look = CharacterAppearance.from_dict(Game.appearance) if Game.has_meta("studio_return") and not Game.appearance.is_empty() else CharacterPresets.make("player_m_hd")
+	look = CharacterPresets.player(Game.appearance,Game.look,Game.flags)
+	if not Game.has_meta("studio_return") and Save.exists(0):
+		var story = Save.peek(0).get("story")
+		if story is Dictionary and story.get("appearance",{}) is Dictionary and story.get("flags",{}) is Dictionary:
+			look = CharacterPresets.player(story.get("appearance",{}),str(story.get("look","boy")),story.get("flags",{}))
 	_ui()
 	_refresh()
 	first_focus.grab_focus.call_deferred()
@@ -297,8 +301,10 @@ func _zoom(s: int) -> void:
 	_place()
 
 func _use() -> void:
-	Game.appearance = look.to_dict()
-	status.text = "Saved as your look (kept in your save file)."
+	if Save.apply_appearance(look.to_dict()):
+		status.text = "Look applied. Back to return."
+	else:
+		status.text = Save.last_error
 
 func _save_look() -> void:
 	DirAccess.make_dir_recursive_absolute(LOOK_DIR)
@@ -342,9 +348,9 @@ func _validate() -> void:
 func _back() -> void:
 	if Game.has_meta("studio_return"):
 		Game.remove_meta("studio_return")
-		get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://scenes/Street3Q.tscn")
 	else:
-		get_tree().change_scene_to_file("res://scenes/Main.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://scenes/Main.tscn")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("cancel"):

@@ -27,7 +27,8 @@ func _process(_delta: float) -> void:
 func _ready() -> void:
 	if capture: DirAccess.make_dir_recursive_absolute("user://reel")
 	Game.flags = {}
-	Game.appearance = CharacterPresets.make("player_stride").to_dict()
+	Game.appearance = CharacterPresets.make("player_gold").to_dict()
+	check(Save.save(0) and Save.load_slot(0)=="ok","continue from older male save")
 	world = load("res://scenes/Street3Q.tscn").instantiate()
 	add_child(world)
 	Clock.total_minutes = 660

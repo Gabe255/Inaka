@@ -4,6 +4,15 @@ extends RefCounted
 
 const BASE := {"body": "body_a", "face": "face_soft", "eyes": "eyes_iris"}
 
+## Upgrade the display of legacy defaults without rewriting the stored outfit.
+static func player(ap: Dictionary, identity: String, flags: Dictionary) -> CharacterAppearance:
+	if ap.is_empty():
+		return make("player_f" if identity=="girl" else "player_stride")
+	var saved := CharacterAppearance.from_dict(ap)
+	if identity!="girl" and not flags.get("studio_selected",false) and saved.colors.is_empty() and saved.items.size()==1 and saved.get_item("sheet") in ["sheet_player_m","sheet_player_gold"]:
+		return make("player_stride")
+	return saved
+
 static func ids() -> Array:
 	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi", "player_gold", "player_stride"]
 
