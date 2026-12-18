@@ -31,3 +31,7 @@ Outdoor framing defaults to 1.75× and keeps existing saved zoom choices. Change
 Design references include the slow daily routines in [Japanese Rural Life Adventure](https://apps.apple.com/us/app/japanese-rural-life-adventure/id1634749545) and the choice to wander in [A Short Hike](https://www.ashorthike.com/). The street shortcut lets new players explore immediately. Reading and choosing a reply take no game time.
 
 Run tests/presentation.tscn with Godot 4.3 and an empty isolated HOME and XDG_DATA_HOME. With a graphical display the test also writes PNGs to user://. This passed along with commerce, neighborhood_expansion, districts, life and home_cinema. Chromium WebGL reached the updated street via Explore the street. Physical controllers, iOS/Android, browser save persistence and every menu layout still need device checks.
+
+## Sakura Heights and interface checkpoint
+
+See [current handoff and verification](CLAUDE_HANDOFF.md) and [street asset manifest](SAKURA_HEIGHTS_MAP.md). These notes supersede earlier street dimensions, camera defaults, HUD and photo limits. The current build is a private playtest. Sprite redesign is pending.

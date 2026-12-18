@@ -1,6 +1,7 @@
 # Sakura Heights art benchmark
-Playable 2560 × 1000 world extent, 32 px tile grid, orthogonal three-quarter view. Reference: current repository player_m sheet, 96 × 96 cells, pivot (48,92), approximately 85 px visible standing sprite. Doors around 100 px tall; no character asset changes.
-New original indexed-color PNGs: sakura_apartment, sakura_cafe, sakura_danbini, sakura_house, their separate additive light masks and sakura_tiles atlas. Muted charcoal/wood/slate tones, individual balconies, ventilation, storefront stock, curtains, pixel lettering, textured pavement, no gradients or smooth vector art. Existing door coordinates, collision footprints and saves preserved. Garden pockets and south shopping path added. This is a first benchmark, not a claim of final art matching. Only street uses the new atlas; remaining districts retain their existing art pending visual approval. Verify screenshot at native camera zoom with Claude's final sprite sheet, plus controller and touch routes.
+The current street spans 3840 × 2560 world pixels from (−640, −960) on a 32 px grid. Heights.gd contains the doors, arrival points, paths and prop placement. Footpaths.gd builds routing from the same walls used by the physics engine. Check the [overview](heights/overview.png), [pond](heights/pond.png) and [garden walk](heights/morning.png).
+
+The earlier 2560 × 1000 layout and sakura_* artwork are historical references. Keep the other districts intact pending review.
 
 ## Street benchmark after 5ff90a6
 
@@ -21,8 +22,19 @@ All entries below are original INAKA project art by Codex drawn from scratch in 
 
 ### Godot 4.3 captures
 
-Run res://tests/street_capture.tscn graphically with a disposable XDG_DATA_HOME after import. It writes four PNGs to user:// and changes the clock and active game state. The captures use the actual Street3Q scene, default male player and live schedules.
+Run res://tests/street_capture.tscn graphically with a disposable XDG_DATA_HOME after import. It writes seven PNGs to user:// and changes the clock and active game state. The captures use the actual Street3Q scene, default male player and live schedules.
 
 [Day](heights/day.png) · [Sunset](heights/sunset.png) · [Night](heights/night.png) · [Rain](heights/rain.png)
 
 Known limitations include matching shop rooflines, repeated houses, sparse road detail and a HUD that can overlap rooftop signs. Lights use a shared dusk fade. Rain and seasons still use the existing systems. No mobile or physical controller validation yet.
+
+## New asset sources
+
+| Files | Creator and license | Reproduction and attribution |
+| --- | --- | --- |
+| assets/world3q/lane_*.png and heights_*.png | Original INAKA project art | tools/lanes.py and tools/heights.py, no third-party attribution |
+| assets/ui/pocket_*.png | Original INAKA project art | tools/pocket.py, no third-party attribution |
+| assets/fonts/jersey10-Jersey10-Regular.ttf | The Soft Type Project Authors, SIL OFL 1.1 | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/jersey10), unmodified, distribute jersey10-OFL.txt |
+| assets/fonts/mplusrounded1c-MPLUSRounded1c-Medium.ttf | The Rounded M+ Project Authors, SIL OFL 1.1 | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/mplusrounded1c), unmodified, distribute mplusrounded1c-OFL.txt |
+
+The lane atlas uses eight columns and ten rows. The first six rows cover grass, two paving colors, asphalt, gravel and flowering grass. The final four encode sixteen grass-edge masks for each path family. Footprints and light masks are recorded in assets/world3q/world3q.json.
