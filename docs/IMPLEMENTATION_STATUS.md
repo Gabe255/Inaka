@@ -39,3 +39,11 @@ See [current handoff and verification](CLAUDE_HANDOFF.md) and [street asset mani
 ## M1 wardrobe benchmark · 43af2ec
 
 Godot 4.3 import and Web export completed. Run `XDG_DATA_HOME=$(mktemp -d) godot --headless res://tests/wardrobe.tscn` from the project root after import. Omit --headless for three captures. The test exercises invalid metadata, compatible outfits, reload, shared pivots and frames in four directions, and editing a saved Hana sheet. Runner passed 470 assertions including intentional malformed JSON fixtures that log parse errors. The ten prior isolated regression scenes also exited zero. Chromium touch emulation at 844 × 390 exercised Studio entry, zoom and the street comparison. Real devices and gamepads remain unverified. M1 remains open for sprite review, finer clothing masks and device testing.
+
+## December 18 · Sakura Heights benchmark
+
+- d79aba9 added six scheduled windows, cooler lighting and a planted café approach. The path tests cover the repositioned crate and all street interactions.
+- e05a756 added a furnished Komorebi and an interactive shift board. Slide or tap to line up three pours, or use assistance. The paid order rotates between drip coffee, iced latte and mint tea. One shift earns ¥420 for one game hour. Practice is unpaid. Mint tea practice can use one homegrown mint for a take-home tea. See [counter](komorebi/inside.png) and [pour](komorebi/pour.png).
+- 7e1bd92 added Golden hour and the compact sheet contract. See [day](gold/day.png), [sunset](gold/sunset.png), [rain at night](gold/wetnight.png) and [Studio](gold/studio.png). See CHARACTER_STUDIO.md for pose reuse and pending details.
+
+Godot 4.3 isolated runs all exited zero for runner (569 checks), wardrobe, komorebi, interface, presentation, heights, daily, commerce, neighborhood_expansion, districts, home_cinema, life and street_shot. Two expected JSON errors came from the intentional corrupt-save test. No cleanup warnings appeared in this run after allowing the neighborhood mixer more teardown time. Graphical captures used GL Compatibility with software rendering. Web release loaded in touch-enabled Chromium at 844 × 390. Take a walk and opening the phone worked. The served package matched the exported SHA-256. Physical devices, Safari, real controllers, refresh persistence and sustained frame rate remain unverified in this batch.
