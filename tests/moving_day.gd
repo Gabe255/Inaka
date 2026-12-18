@@ -15,7 +15,7 @@ func shot(id: String) -> void:
 func _ready() -> void:
 	Clock.seed=1247
 	Game.flags={"intro_pending":true,"moving_day_train":true,"w3q_area":"station","w3q_x":768,"w3q_y":420}
-	Game.appearance=CharacterPresets.make("player_stride").to_dict()
+	Game.appearance=CharacterPresets.make("player_denim").to_dict()
 	var w=load("res://scenes/Street3Q.tscn").instantiate()
 	add_child(w)
 	await shot("train")

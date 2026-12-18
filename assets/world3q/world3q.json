@@ -1602,6 +1602,57 @@
    "interact": null,
    "label": "table",
    "license": "Original INAKA pixel artwork (tools/coffee.py)"
+  },
+  "residence": {
+   "size": [
+    480,
+    360
+   ],
+   "foot": [
+    -240,
+    -26,
+    480,
+    26
+   ],
+   "interact": null,
+   "lit": true,
+   "label": "Sakura Heights",
+   "occluder": false,
+   "license": "INAKA, OpenAI ImageGen source in art_src/heights. See tools/heights_props.gd",
+   "doors": [
+    [
+     -177,
+     0
+    ],
+    [
+     -37,
+     0
+    ],
+    [
+     103,
+     0
+    ]
+   ]
+  },
+  "writing_desk": {
+   "size": [
+    110,
+    96
+   ],
+   "foot": [
+    -54,
+    -16,
+    108,
+    16
+   ],
+   "interact": [
+    0,
+    6
+   ],
+   "lit": false,
+   "label": "Desk",
+   "occluder": false,
+   "license": "INAKA, OpenAI ImageGen source in art_src/heights. See tools/heights_props.gd"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

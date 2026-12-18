@@ -7,14 +7,14 @@ const BASE := {"body": "body_a", "face": "face_soft", "eyes": "eyes_iris"}
 ## Upgrade the display of legacy defaults without rewriting the stored outfit.
 static func player(ap: Dictionary, identity: String, flags: Dictionary) -> CharacterAppearance:
 	if ap.is_empty():
-		return make("player_f" if identity=="girl" else "player_stride")
+		return make("player_f" if identity=="girl" else "player_denim")
 	var saved := CharacterAppearance.from_dict(ap)
-	if identity!="girl" and not flags.get("studio_selected",false) and saved.colors.is_empty() and saved.items.size()==1 and saved.get_item("sheet") in ["sheet_player_m","sheet_player_gold"]:
-		return make("player_stride")
+	if identity!="girl" and not flags.get("studio_selected",false) and saved.colors.is_empty() and saved.items.size()==1 and saved.get_item("sheet") in ["sheet_player_m","sheet_player_gold","sheet_player_stride"]:
+		return make("player_denim")
 	return saved
 
 static func ids() -> Array:
-	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi", "player_gold", "player_stride"]
+	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi", "player_gold", "player_stride", "player_denim"]
 
 ## Mix & match look built from the hand-drawn layer set.
 static func make_hd() -> CharacterAppearance:
@@ -49,7 +49,7 @@ static func make_layered(id: String) -> CharacterAppearance:
 	if id == "player_m_hd":
 		return make_hd()
 	match id:
-		"player_m", "player_gold", "player_stride":
+		"player_m", "player_gold", "player_stride", "player_denim":
 			return _mk("You (he)", {"hair": "hair_messy", "top": "top_tee", "outer": "outer_zip_hoodie", "bottom": "bottom_cargo",
 				"shoes": "shoes_sneakers", "head": "head_headphones", "back_item": "back_backpack"},
 				{"hair": "#1d1b22", "top": "#f4f2ee", "outer": "#2a2a30", "bottom": "#5f6a44", "head": "#26262c"})

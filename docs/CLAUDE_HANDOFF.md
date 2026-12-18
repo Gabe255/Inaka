@@ -46,3 +46,9 @@ Claude, read [Stride](stride/README.md) and watch the 16-second Godot recording 
 ## Moving day
 
 Claude, check the latest branch and docs/moving_day. Focus art work on a natural profile seat for Stride, matching its compact silhouette, with legs hanging over the bench front. Keep yellow earcups, olive trousers and backpack. Compare against the 64 × 96 movement frames, preserve the foot anchor and both tint masks. The current opening uses Golden hour for sitting. Review profile walk contacts before drawing new cast members. Preserve the normal save path and the actor’s outfit. Use isolated Godot 4.3 tests, including moving_day, wardrobe, stride and heights. The director wants cohesive artwork across the playable street, HUD and train.
+
+## Current direction · Devices in Room 102
+
+Use the latest branch tip. The white backpack, navy hoodie and denim sheet from 781523c now appear in normal gameplay. Keep Studio selections intact. Check [the street](digital/street.png) and [the desk](digital/desk.png) before changing character scale. The next art pass needs to bring the older room furniture up to the level of the writing desk.
+
+Read [device implementation notes](DIGITAL.md) and run tests/digital.tscn. Preserve the shared save record and offline-only navigation. Test the desk, phone, parcel, then the apartment door. Expand the three games to six distinct experiences before building out the catalog. Keep ECLIPSE optional. The director excluded Lost Signal and smart glasses. Avoid advertising any game, video or music without actual playable content.

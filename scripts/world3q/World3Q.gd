@@ -16,6 +16,7 @@ var petals: Array[Sprite2D] = []
 var man: Dictionary
 var area := "street"
 var ground: TileMapLayer
+const Devices = preload("res://scripts/digital/Devices.gd")
 var ysort: Node2D
 var lights: CanvasLayer
 var lights_root: Node2D
@@ -324,7 +325,7 @@ func _room() -> void:
 	if Game.flags.get("sill_bouquet",false): _bouquet()
 	prop("kitchen", Vector2(78, 196))
 	prop("bookshelf", Vector2(318, 176))
-	prop("desk", Vector2(398, 196))
+	prop("writing_desk", Vector2(398, 196))
 	prop("plant", Vector2(28, 430))
 	prop("kotatsu", Vector2(232, 340))
 	prop("bed", Vector2(372, 424))
@@ -332,7 +333,7 @@ func _room() -> void:
 	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
 	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Heights.ARRIVALS.room102, "down"), 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
-	spot(Vector2(398, 206), "Desk", "Memory Lane", func(): _open_shop("memories"))
+	spot(Vector2(398, 206), "Laptop", "Open laptop", func(): _open_shop("laptop"))
 	spot(Vector2(210, 170), "Window", "Look outside", _window_view, 45)
 	spot(Vector2(28, 410), "Houseplant", "Care for plant", func(): _hobby("plant"), 45)
 	spot(Vector2(112, 235), "Kitchen counter", "Cook", func(): _start_activity("cook"), 45)
@@ -440,7 +441,7 @@ func _new_interior(id: String) -> void:
 			for x in [135, 270, 405]: prop("arcade_cabinet", Vector2(x, 140))
 			prop("vending", Vector2(540, 140))
 			prop("desk", Vector2(530, 310))
-			spot(Vector2(135, 158), "Lost Signal", "Play", func(): _start_activity("arcade"), 55)
+			spot(Vector2(135, 158), "Signal Steps", "Play", func(): _start_activity("arcade"), 55)
 			spot(Vector2(270, 158), "ECLIPSE display", "Inspect", func(): _hidden("arcade"), 55)
 			spot(Vector2(405, 158), "Music cabinet", "Play", func(): _start_activity("music"), 55)
 			spot(Vector2(540, 158), "Vending", "Buy drink", _vend, 55)
@@ -1219,6 +1220,9 @@ func _talk(id: String, who: Actor3Q) -> void:
 		_start_cinema("night_music", who)
 		return
 	var lines := SmallTalk.visit(id, Clock.raining())
+	if id=="daichi" and Game.flags.get("kept_sign",false) and not Game.flags.get("sign_recalled",false):
+		lines = ["Daichi: You actually kept that soggy sign?", "Daichi: Hang on. I spent ages doing the back. Did you turn it over?", "Daichi: …Okay, it just says ‘this way up’."]
+		Game.flags.sign_recalled = true
 	if id == "fumi":
 		var reply := int(Game.flags.get("fumi_windowsill", -1))
 		if not Game.flags.has("fumi_windowsill"):
@@ -1325,7 +1329,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if shop_panel.visible:
 		if e.is_action_pressed("cancel"):
-			if from_phone and shop_mode!="phone": _open_shop("phone")
+			if shop_content.has_node("Computer"): shop_content.get_node("Computer").back()
+			elif from_phone and shop_mode!="phone": _open_shop("phone")
 			else: _close_shop()
 			get_viewport().set_input_as_handled()
 		return
@@ -1401,6 +1406,12 @@ func _use(it: Dictionary) -> void:
 
 # ------------------------------------------------------------------------------------------ time of day
 func _update_time() -> void:
+	if Game.flags.has("devices"):
+		Devices.refresh_room(self)
+		var parcel := Devices.arrived()
+		if toast and not parcel.is_empty() and not parcel.get("notified",false) and not shop_panel.visible:
+			parcel.notified=true
+			toast_msg("Your parcel is by the door in Room 102.")
 	if tint == null: return
 	var h := Clock.hour_f()
 	var day := Color(1, 1, 1)
@@ -1725,12 +1736,15 @@ func _open_shop(mode: String) -> void:
 	player.cancel_route()
 	player.velocity = Vector2.ZERO
 	player.busy = true
+	if not player.sitting:
+		player.spr.play("phone" if (mode=="phone" or shop_mode=="phone" or from_phone) and player.spr.appearance.get_item("sheet")=="sheet_player_denim" else "idle")
 	pending_spot.clear()
 	prompt.hide()
 	touch_btn.hide()
 	if not shop_panel.visible:
 		shop_was_paused = Clock.paused
 		if mode == "pause" or Settings.get_v("pause_in_menus", true): Clock.paused = true
+	if shop_content.has_node("Computer") and shop_panel.visible:_commerce_save_note()
 	if shop_mode=="phone" and mode!="phone":
 		from_phone = true
 		var app := get_viewport().gui_get_focus_owner()
@@ -1792,6 +1806,11 @@ func _render_shop(message := "") -> void:
 		shop_content.remove_child(child)
 		child.queue_free()
 	Pocket.layout(self)
+	if shop_mode in ["laptop","browser","device","games"]:
+		var computer := preload("res://scripts/ui/Laptop.gd").new()
+		shop_content.add_child(computer)
+		computer.setup(self,{"laptop":"desktop","browser":"home","device":"devices","games":"games"}[shop_mode])
+		return
 	if shop_mode=="brew":
 		Clock.paused = true
 		var counter := Komorebi.new()
@@ -1883,13 +1902,16 @@ func _commerce_save_note() -> String:
 	return "" if Save.save(0) else " (Autosave failed; changes remain in memory.)"
 
 func _close_shop() -> void:
+	if shop_content.has_node("Computer"): _commerce_save_note()
 	from_phone = false
 	scrim.hide()
 	shop_panel.hide()
 	shop_mode = ""
 	activity_kind = ""
 	Clock.paused = shop_was_paused
-	if is_instance_valid(player): player.busy = false
+	if is_instance_valid(player):
+		player.busy = false
+		if player.spr.anim=="phone": player.spr.play("idle")
 
 var _on_done = null
 func say(lines: Array, done = null) -> void:

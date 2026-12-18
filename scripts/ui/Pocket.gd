@@ -1,10 +1,12 @@
 extends RefCounted
 const Porch = preload("res://scripts/ui/Porch.gd")
+const Devices = preload("res://scripts/digital/Devices.gd")
 const ICON := "res://assets/ui/pocket_"
 const APPS := [
 	["Mochi","messages","messages"], ["Pika","camera","camera"], ["Hibi","photos","photos"],
 	["Michi","map","map"], ["Sora","weather","clear"], ["Oto","music","music"],
-	["Nikki","journal","journal"], ["Chirpy","feed","feed"], ["YenGo","bag","wallet"]
+	["Nikki","journal","journal"], ["Chirpy","feed","feed"], ["YenGo","bag","wallet"],
+	["Browser","browser","moon"], ["Devices","device","phone"], ["Games","games","menu"]
 ]
 
 static func layout(w: Node) -> void:
@@ -15,6 +17,7 @@ static func layout(w: Node) -> void:
 	var skin := Porch.surface(Color("#20383e"),Porch.HONEY,20)
 	if phone:
 		skin = Porch.surface(Color("#273248"),Color("#171625"),42)
+		if Devices.data().phone=="samora": skin=Porch.surface(Color("#204346"),Color("#16282d"),18)
 		skin.set_border_width_all(9)
 	elif pause:
 		skin = Porch.surface(Color("#1c343a"),Porch.HONEY,24)
@@ -55,10 +58,14 @@ static func panorama(rows: Control, title: String, sub: String, height: int) -> 
 
 static func home(w: Node) -> void:
 	var rows: Control = w.shop_content
-	panorama(rows,Clock.clock_text(),Clock.date_text(),144)
+	var drawer:bool=Devices.data().phone=="samora"
+	if drawer:
+		panorama(rows,Clock.weather_now().capitalize(), "Samora   /   DroidOS     "+Clock.clock_text(),112)
+	else:
+		panorama(rows,Clock.clock_text(),"PearOS    "+Clock.date_text(),108)
 	var grid := GridContainer.new()
 	grid.name = "Apps"
-	grid.columns = 3
+	grid.columns = 2 if drawer else 3
 	grid.add_theme_constant_override("h_separation",6)
 	grid.add_theme_constant_override("v_separation",4)
 	rows.add_child(grid)
@@ -69,13 +76,18 @@ static func home(w: Node) -> void:
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.custom_minimum_size = Vector2(124,102)
+		b.add_theme_constant_override("icon_max_width",34)
+		b.custom_minimum_size = Vector2(119,83)
+		if drawer:
+			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.custom_minimum_size = Vector2(180,54)
 		b.add_theme_font_size_override("font_size",18)
 		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		b.add_theme_constant_override("h_separation",2)
 		Porch.feedback(b)
 		grid.add_child(b)
-		b.pressed.connect(w._open_shop.bind(app[1]))
+		b.pressed.connect(w._open_shop.bind(app[1]),CONNECT_DEFERRED)
 	var album: Button = w._menu_button(rows,"Memory Lane",w._open_shop.bind("memories"))
 	album.icon = load(ICON+"flower.png")
 	album.add_theme_constant_override("icon_max_width",34)

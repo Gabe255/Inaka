@@ -13,7 +13,7 @@ const BENCH := Vector2(1104,960)
 const TREE := Vector2(936,892)
 const VENDOR := Vector2(896,346)
 const STOOPS := [
-	["heights_flats",620,320], ["heights_tea",1190,224], ["heights_mart",1936,896],
+	["residence",620,320], ["heights_tea",1190,224], ["heights_mart",1936,896],
 	["heights_mori",80,224], ["heights_mori",1830,112], ["heights_mori",2640,64],
 	["heights_mori",-144,-348], ["heights_mori",506,-512], ["heights_mori",1090,-416],
 	["heights_mori",1610,-592], ["heights_mori",2260,-512], ["heights_mori",2870,-420],
@@ -49,7 +49,7 @@ func build(world: Node) -> void:
 		if id == "heights_mori" and p.x != 80 and int(p.x)%3 != 0:
 			id = "lane_home" + str(int(p.x+p.y)%5 & 1)
 		var building: Sprite2D = w.prop(id,p)
-		if id=="heights_flats":
+		if id=="residence":
 			w.windows = preload("res://scripts/world3q/WindowLights.gd").new()
 			var mask: Sprite2D = building.get_meta("light")
 			mask.add_child(w.windows)

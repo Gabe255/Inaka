@@ -206,6 +206,29 @@
     "head": "res://assets/characters/stride/head.tres",
     "bottom": "res://assets/characters/stride/bottom.tres"
    }
+  },
+  {
+   "id": "sheet_player_denim",
+   "label": "You · Denim",
+   "slot": "sheet",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "files": {
+    "main": "res://assets/characters/denim/denim.png"
+   },
+   "motion": {
+    "main": "res://assets/characters/denim/denim.tres"
+   },
+   "palettes": [],
+   "excludes": [],
+   "tint": "#ffffff",
+   "license": "INAKA Denim. See assets/characters/denim/README.md"
   }
  ]
 }

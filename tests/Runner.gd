@@ -222,12 +222,13 @@ func test_cast_sheets() -> void:
 		var it := CharacterCatalog.item("sheet_" + id)
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
-		var fw := 64 if id in ["player_gold","player_stride"] else 96
-		eq(Vector2i(t.get_size()), Vector2i(fw * 9, 96 * 4), "%s sheet is 9x4" % id)
+		var fw := 64 if id in ["player_gold","player_stride","player_denim"] else 96
+		var columns := 20 if id=="player_denim" else 9
+		eq(Vector2i(t.get_size()), Vector2i(fw * columns, 96 * 4), "%s sheet dimensions" % id)
 		# every frame has a character in it, feet near the baseline
 		var img := t.get_image()
 		for row in 4:
-			for col in 9:
+			for col in columns:
 				var used := img.get_region(Rect2i(col * fw, row * 96, fw, 96)).get_used_rect()
 				if id in ["player_gold","player_stride"]:
 					eq(used.end.y,92,"Golden hour foot baseline")

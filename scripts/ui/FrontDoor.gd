@@ -17,15 +17,15 @@ func setup(main: Node) -> void:
 	_sprite("skyline", 0, 89, 1.0).modulate = Color("#f3c7be")
 	_sprite("heights_garden", 470, 232, 1.6)
 	_sprite("heights_garden", 1180, 232, 1.6)
-	_sprite("heights_flats", 570, 75, 1.5).modulate = Color("#ffd9c9")
-	_sprite("heights_flats_lit", 570, 75, 1.5)
+	_sprite("residence", 570, 75, 1.5).modulate = Color("#ffd9c9")
+	_sprite("residence_lit", 570, 75, 1.5)
 	_sprite("lane_blossom", 1110, 124, 1.8)
 	_sprite("bikes", 1155, 587, 1.6)
 	_sprite("lane_blossom", 242, 49, 2.28)
 	for i in 2:
 		var actor := LayeredSprite.new()
 		add_child(actor)
-		actor.set_appearance(CharacterPresets.make(["player_stride", "player_f"][i]))
+		actor.set_appearance(CharacterPresets.make(["player_denim", "player_f"][i]))
 		actor.position = Vector2(854 + i*138, 690 - i*12)
 		actor.scale = Vector2.ONE * 3
 		actor.face("right" if i == 0 else "left")
@@ -134,7 +134,7 @@ func _choose() -> void:
 
 func _resume() -> void:
 	if not Save.exists(0) and Game.appearance.is_empty() and Game.look != "girl":
-		Game.appearance = CharacterPresets.make("player_stride").to_dict()
+		Game.appearance = CharacterPresets.make("player_denim").to_dict()
 	if Save.exists(0) and Save.load_slot(0).is_empty():
 		menu.get_child(0).text = "Save unreadable"
 		return

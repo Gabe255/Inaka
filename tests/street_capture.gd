@@ -2,7 +2,7 @@ extends Node
 
 func _ready() -> void:
 	Game.flags = {}
-	Game.appearance = CharacterPresets.make("player_gold").to_dict()
+	Game.appearance = CharacterPresets.make("player_denim").to_dict()
 	var world = load("res://scenes/Street3Q.tscn").instantiate()
 	add_child(world)
 	Clock.paused = true

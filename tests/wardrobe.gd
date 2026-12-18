@@ -15,7 +15,7 @@ func _ready() -> void:
 	var s = load("res://scenes/Studio.tscn").instantiate()
 	add_child(s)
 	await get_tree().process_frame
-	check(s.look.get_item("sheet")=="sheet_player_stride","Studio opens on playable male")
+	check(s.look.get_item("sheet")=="sheet_player_denim","Studio opens on playable male")
 	s.preset_btn.select(0)
 	s.preset_btn.item_selected.emit(0)
 	var menu: OptionButton = s.outfit_btn
@@ -74,9 +74,9 @@ func _ready() -> void:
 	add_child(w)
 	check(w.player.spr._motion!=null and w.player.spr.appearance.color("head")==Color("#ff9372"),"loaded actor uses tinted Stride")
 	w.queue_free()
-	for old in ["player_gold","player_m"]:
+	for old in ["player_gold","player_m","player_stride"]:
 		var previous := CharacterPresets.make(old).to_dict()
-		check(CharacterPresets.player(previous,"boy",{}).get_item("sheet")=="sheet_player_stride","old default displays Stride")
+		check(CharacterPresets.player(previous,"boy",{}).get_item("sheet")=="sheet_player_denim","old default displays Denim")
 		check(CharacterPresets.player(previous,"boy",{"studio_selected":true}).get_item("sheet")=="sheet_"+old,"explicit legacy choice retained")
 	check(CharacterPresets.player({},"girl",{}).get_item("sheet")=="sheet_player_f","female fallback intact")
 	s.queue_free()

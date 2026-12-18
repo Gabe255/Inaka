@@ -145,7 +145,7 @@ func _enter_3q(look: String) -> void:
 		if look != "studio":
 			Game.flags.erase("studio_selected")
 			Game.look = look
-			Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_stride").to_dict()
+			Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_denim").to_dict()
 	get_tree().change_scene_to_file.call_deferred("res://scenes/Street3Q.tscn")
 
 func _start(look: String) -> void:

@@ -143,8 +143,8 @@ func update_mode(outdoors: bool) -> void:
 	plaque.visible = mode != "ambient"
 	location.visible = mode == "full"
 	zoom.visible = outdoors and mode == "full"
-	for i in 3: actions.get_child(i).visible = mode != "ambient"
-	actions.position.x = 1255 if mode=="ambient" else 1064
+	for i in 3: actions.get_child(i).visible = mode=="full" or (mode=="minimal" and i==1)
+	actions.position.x = 1255 if mode=="ambient" else 1190 if mode=="minimal" else 1064
 	tray.size.x = 76 if mode=="ambient" else 266
 	tray.position.x = 1324 - tray.size.x
 	var active := Settings.device=="touch" or stick_id>=0

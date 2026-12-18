@@ -53,7 +53,7 @@ static func remember(flags: Dictionary, id: String) -> void:
 		memories.append(id)
 		flags["hidden_memories"] = memories
 static func memory_name(id: String) -> String:
-	return {"night_music":"A song after midnight","sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Lost Signal arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
+	return {"night_music":"A song after midnight","sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Signal Steps arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
 static func moment(id: String, hour: float, season: String, wet: bool) -> Dictionary:
 	match id:
 		"overlook":
@@ -64,5 +64,5 @@ static func moment(id: String, hour: float, season: String, wet: bool) -> Dictio
 			if wet: return {"memory":"rainwater","lines":["Tiny circles spread across the water. You stay a little longer."]}
 			return {"lines":["The water reflects the sky."]}
 		"letter": return {"memory":"letter","lines":["A faded letter: 'When the blossoms return, remember to come home.'"]}
-		"arcade": return {"memory":"arcade","lines":["An old cabinet reads LOST SIGNAL. Next to it, a fictional ECLIPSE handheld sits in the window."]}
+		"arcade": return {"memory":"arcade","lines":["An old cabinet reads SIGNAL STEPS. Next to it, a fictional ECLIPSE handheld sits in the window."]}
 	return {"lines":["A quiet moment."]}

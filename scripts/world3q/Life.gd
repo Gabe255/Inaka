@@ -43,7 +43,7 @@ static func question(id: String, round_no: int, day: int) -> Dictionary:
 		"work_ramen":[["Order: miso ramen.","Miso","Shoyu","Gyoza"],["Order: gyoza.","Gyoza","Miso","Shoyu"],["Order: shoyu ramen.","Shoyu","Gyoza","Miso"]],
 		"cook":[["First, wash the rice.","Wash rice","Serve","Turn off stove"],["Rice is ready to cook.","Cook rice","Serve","Wash rice"],["Rice is cooked. Finish up.","Serve","Wash rice","Cook rice"]],
 		"fish":[["The float bobs gently. Wait for a clear dip.","Wait","Reel","Pack up"],["The float dips below the water.","Reel","Wait","Pack up"],["The line is ashore. End the cast.","Pack up","Wait","Reel"]],
-		"arcade":[["Lost Signal: match the signal ▲.","▲","●","■"],["Lost Signal: match the signal ●.","●","■","▲"],["Lost Signal: match the signal ■.","■","▲","●"]],
+		"arcade":[["Signal Steps: match the signal ▲.","▲","●","■"],["Signal Steps: match the signal ●.","●","■","▲"],["Signal Steps: match the signal ■.","■","▲","●"]],
 		"music":[["Practice the note DO.","DO","RE","MI"],["Practice the note MI.","MI","DO","RE"],["Practice the note RE.","RE","MI","DO"]],
 	}
 	var pool: Array = sets.get(id, sets.arcade)
