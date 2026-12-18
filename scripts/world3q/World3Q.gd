@@ -199,6 +199,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	atmospheric_fx = Atmosphere.new()
 	add_child(atmospheric_fx)
 	atmospheric_fx.setup(player, bounds, id in OUTDOOR, track_wet_shoes)
+	_world_ignores_taps()
 	track_wet_shoes = false
 	cam.reset_smoothing.call_deferred()
 	_update_time()
@@ -219,6 +220,17 @@ func _tileset() -> TileSet:
 		src.create_tile(Vector2i(i % per, i / per))
 	ts.add_source(src, 0)
 	return ts
+
+## Scenery made of Controls (backdrops, water) lives in world space; a Control's default mouse
+## filter would swallow every tap and touch before _unhandled_input, freezing touch players.
+func _world_ignores_taps() -> void:
+	for c in find_children("*", "Control", true, false):
+		var n: Node = c
+		var in_ui := false
+		while n and n != self:
+			if n is CanvasLayer: in_ui = true; break
+			n = n.get_parent()
+		if not in_ui: (c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func tile(name: String) -> Vector2i:
 	var i: int = man.tiles.find(name)
@@ -333,7 +345,7 @@ func _room() -> void:
 	glow.scale = Vector2.ONE*0.75
 	glow.use_parent_material = true
 	lights_root.add_child(glow)
-	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; add_child(dark)
+	var dark := ColorRect.new(); dark.color = Color("#3b3446"); dark.position = Vector2(-600, -600); dark.size = Vector2(1700, 1700); dark.z_index = -40; dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(dark)
 	_draw_home_decor()
 	if Game.flags.get("sill_bouquet",false): _bouquet()
 	prop("flat_kitchen",Vector2(78,196))
@@ -445,6 +457,7 @@ func _new_interior(id: String) -> void:
 	bg.position = Vector2(-800, -800)
 	bg.size = Vector2(2300, 2100)
 	bg.z_index = -40
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	for x in [128, 384, 640]: prop("low_wall", Vector2(x, 34))
 	prop("plant", Vector2(42, 82))
@@ -584,6 +597,7 @@ func _shop(store: bool) -> void:
 	bg.position = Vector2(-800, -800)
 	bg.size = Vector2(2300, 2100)
 	bg.z_index = -40
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	if store:
 		for x in [128,384,640]: prop("low_wall",Vector2(x,34))
@@ -764,6 +778,7 @@ func _district(id: String) -> void:
 				wave.size = Vector2(1350, 2)
 				wave.color = Color(0.65, 0.82, 0.83, 0.35)
 				wave.z_index = -17
+				wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				add_child(wave)
 			wall(Rect2(0, 730, 1536, 230))
 			paint(0, 21, 47, 22, "gravel")

@@ -62,3 +62,11 @@ The director prefers a relaxed stride and the parcel's warm amber, cream highlig
 Work from the latest development branch. Read ROOM_102.md and inspect its screenshots. Preserve the indoor grid, save recovery, quick exit and replay protections. Tests now include real off-map recovery, every interior door, a Daichi visit, six game wins, a review, an AYO purchase, a shared photo and a replay that restores progress. Keep future playtests isolated. The director requested holding the web upload until the full specification is ready. Do not deploy a partial build.
 
 Next, verify real iOS and Android interactions, improve the remaining older environments with the approved parcel palette, and develop the media, animation, social and career systems in stages. Keep platform-specific UI distinct and additions functional. The full roadmap remains open.
+
+## Indoor softlock · fixed by Claude
+
+Cause: full-screen ColorRect backdrops in world space (Room 102 `dark`, the shop and interior `bg`, river/coast waves) kept Godot's default mouse filter (STOP). On touch and mouse, every tap hit them before `_unhandled_input`, so the Room 102 introduction could not be advanced and the joystick, tap-to-walk and A button did nothing in any interior. Keyboard and controller were unaffected, which is why earlier suites passed.
+
+Fix: those rects use MOUSE_FILTER_IGNORE, and `build()` now calls `_world_ignores_taps()`, which sets IGNORE on every world-space Control outside a CanvasLayer, so new scenery can't bring it back.
+
+Regression tests: `tests/opening_flow.tscn` (title-to-Room-102 opening, interact only) and `tests/interiors_flow.tscn` (enter, move, exit and re-enter all seven interiors, save and continue inside Room 102). Run both with `TOUCH=1` for touch input and without it for keyboard. The touch opening run failed before the fix and passes after. All 19 scene suites and the unit runner (759 passed) pass.
