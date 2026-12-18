@@ -169,7 +169,12 @@ static func validate_hd(cast: Dictionary, layers: Dictionary) -> Array:
 			if id.is_empty() or seen.has(id): errors.append("Invalid or repeated HD id "+id)
 			seen[id] = true
 			if entry.get("files",{}).is_empty(): errors.append("No HD artwork for "+id)
-			var compact := id == "sheet_player_gold"
+			var compact := id in ["sheet_player_gold","sheet_player_stride"]
+			if id=="sheet_player_stride":
+				for part in ["main","head","bottom"]:
+					var path: String = entry.get("motion",{}).get(part,"")
+					if not ResourceLoader.exists(path,"SpriteFrames"):
+						errors.append("Missing stride animation for "+part)
 			var size := Vector2(576,384) if compact else Vector2(864,384)
 			if compact and (entry.get("frame") != [64.0,96.0] or entry.get("pivot") != [32.0,92.0]):
 				errors.append("Golden hour needs 64 × 96 cells with feet at (32,92).")

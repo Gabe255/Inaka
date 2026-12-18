@@ -67,7 +67,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if target != null and get_slide_collision_count() > 0 and global_position.distance_to(before) < 0.3:
 		target = null   # blocked: give up instead of grinding against a wall
-	var sp := velocity.length()
+	# Measure the actual slide, so a blocked character rests even with input held.
+	var distance := global_position.distance_to(before)
+	var sp := distance / delta
 	if sp > 150.0:
 		spr.play("jog")
 		spr.speed_scale = 1.0
@@ -75,7 +77,9 @@ func _physics_process(delta: float) -> void:
 		spr.play("walk")
 		spr.speed_scale = clampf(sp / WALK, 0.6, 1.2)
 	elif spr.anim in ["walk", "jog"]:
+		spr.speed_scale = 1.0
 		spr.play("idle")
+	spr.travel(distance,JOG if spr.anim=="jog" else WALK)
 
 func sit(on: bool) -> void:
 	sitting = on

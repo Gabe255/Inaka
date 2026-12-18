@@ -49,3 +49,7 @@ The director's newer yellow-headphone board supersedes the white headphones for 
 Run `godot --headless --script tools/gold_atlas.gd` then reimport. The isolated source has 15 poses. The importer reduces them to 25 colors, mirrors the right profile, and writes three aligned transparent 576 × 384 atlases. Cells measure 64 × 96 with pivot (32,92), 86 visible pixels standing and 72 seated. The actor keeps its foot collider. All three parts share nearest sampling, frame, pivot and sorting origin. The two tint masks contain selected color clusters, not removable garments.
 
 The walk uses two contacts, a passing pose and neutral. Jog uses faster playback. Blink holds idle and interaction reuses passing and neutral poses. A separate wristwatch, distinct blink, hand reach and a stronger opposing arm swing still need art review. Check [scale beside Fumi](gold/studio.png) before drawing other characters.
+
+## Stride · alternate 64-frame motion preview
+
+Fresh male starts and fresh Take a walk now use player_stride. Saved player_gold and all earlier looks stay available. The three SpriteFrames resources share a pivot and phase. Head and Bottom color controls tint synchronized layers. As in Golden hour, changing individual clothing pieces switches to the older editable set. Studio previews play by elapsed time, while world locomotion advances by distance traveled. See [the asset notes and limitations](stride/README.md).

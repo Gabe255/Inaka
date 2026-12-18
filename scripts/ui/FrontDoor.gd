@@ -25,7 +25,7 @@ func setup(main: Node) -> void:
 	for i in 2:
 		var actor := LayeredSprite.new()
 		add_child(actor)
-		actor.set_appearance(CharacterPresets.make(["player_gold", "player_f"][i]))
+		actor.set_appearance(CharacterPresets.make(["player_stride", "player_f"][i]))
 		actor.position = Vector2(854 + i*138, 690 - i*12)
 		actor.scale = Vector2.ONE * 3
 		actor.face("right" if i == 0 else "left")
@@ -132,7 +132,7 @@ func _choose() -> void:
 
 func _resume() -> void:
 	if not Save.exists(0) and Game.appearance.is_empty() and Game.look != "girl":
-		Game.appearance = CharacterPresets.make("player_gold").to_dict()
+		Game.appearance = CharacterPresets.make("player_stride").to_dict()
 	if Save.exists(0) and Save.load_slot(0).is_empty():
 		menu.get_child(0).text = "Save unreadable"
 		return

@@ -141,7 +141,7 @@ func _enter_3q(look: String) -> void:
 		Game.flags["w3q_x"] = 768.0
 		Game.flags["w3q_y"] = 420.0
 		Game.look = look
-		Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_gold").to_dict()
+		Game.appearance = CharacterPresets.make("player_f" if look == "girl" else "player_stride").to_dict()
 	get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
 
 func _start(look: String) -> void:

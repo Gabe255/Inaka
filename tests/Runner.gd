@@ -222,14 +222,14 @@ func test_cast_sheets() -> void:
 		var it := CharacterCatalog.item("sheet_" + id)
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
-		var fw := 64 if id == "player_gold" else 96
+		var fw := 64 if id in ["player_gold","player_stride"] else 96
 		eq(Vector2i(t.get_size()), Vector2i(fw * 9, 96 * 4), "%s sheet is 9x4" % id)
 		# every frame has a character in it, feet near the baseline
 		var img := t.get_image()
 		for row in 4:
 			for col in 9:
 				var used := img.get_region(Rect2i(col * fw, row * 96, fw, 96)).get_used_rect()
-				if id == "player_gold":
+				if id in ["player_gold","player_stride"]:
 					eq(used.end.y,92,"Golden hour foot baseline")
 				ok(used.size.y > 40 and used.end.y >= 88 and used.end.y <= 96, "%s r%d c%d has a sprite on the baseline (%s)" % [id, row, col, used])
 	var spr := LayeredSprite.new(); add_child(spr)

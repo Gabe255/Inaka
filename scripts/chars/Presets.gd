@@ -5,7 +5,7 @@ extends RefCounted
 const BASE := {"body": "body_a", "face": "face_soft", "eyes": "eyes_iris"}
 
 static func ids() -> Array:
-	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi", "player_gold"]
+	return ["player_m_hd", "player_m", "player_f", "hana", "mika", "ren", "daichi", "fumi", "player_gold", "player_stride"]
 
 ## Mix & match look built from the hand-drawn layer set.
 static func make_hd() -> CharacterAppearance:
@@ -40,7 +40,7 @@ static func make_layered(id: String) -> CharacterAppearance:
 	if id == "player_m_hd":
 		return make_hd()
 	match id:
-		"player_m", "player_gold":
+		"player_m", "player_gold", "player_stride":
 			return _mk("You (he)", {"hair": "hair_messy", "top": "top_tee", "outer": "outer_zip_hoodie", "bottom": "bottom_cargo",
 				"shoes": "shoes_sneakers", "head": "head_headphones", "back_item": "back_backpack"},
 				{"hair": "#1d1b22", "top": "#f4f2ee", "outer": "#2a2a30", "bottom": "#5f6a44", "head": "#26262c"})

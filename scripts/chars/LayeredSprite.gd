@@ -16,6 +16,11 @@ var _t := 0.0
 var _blink_at := 2.5
 var _layers: Array = []          # [{sprite, slot, part, entry}]
 var _cat: Dictionary
+var _motion: SpriteFrames
+var _phase := 0.0
+var _clip := ""
+var _pose := -1
+var _finished := false
 var sort_as_actor := false
 static var tee_mask: ShaderMaterial
 
@@ -46,7 +51,10 @@ func face(d: String) -> void:
 
 func play(a: String) -> void:
 	if a != anim:
+		if not (anim in ["walk","jog"] and a in ["walk","jog"]):
+			_phase = 0.0
 		anim = a
+		_finished = false
 		_t = 0.0
 		_apply_frame()
 
@@ -54,6 +62,9 @@ func _build() -> void:
 	for l in _layers:
 		l.sprite.queue_free()
 	_layers.clear()
+	_motion = null
+	_clip = ""
+	_pose = -1
 	_cat = CharacterCatalog.data()
 	if appearance.uses_sheet() and CharacterCatalog.has(appearance.get_item("sheet")):
 		_build_sheet(appearance.get_item("sheet"))
@@ -103,15 +114,20 @@ func _build_sheet(id: String) -> void:
 	var piv: Array = entry.get("pivot",_cat.pivot)
 	for part in entry.files:
 		var s := Sprite2D.new()
-		s.texture = CharacterCatalog.texture(id, part)
+		var frames: SpriteFrames
+		if entry.has("motion"):
+			frames = load(entry.motion[part])
+			if part=="main": _motion = frames
+		else:
+			s.texture = CharacterCatalog.texture(id, part)
+			s.hframes = int(_cat.cols)
+			s.vframes = int(_cat.rows)
 		s.centered = false
 		s.offset = Vector2(-piv[0], -piv[1])
-		s.hframes = int(_cat.cols)
-		s.vframes = int(_cat.rows)
 		if part != "main":
 			s.modulate = appearance.color(part)
 		add_child(s)
-		_layers.append({"sprite": s, "slot": "sheet", "part": part, "missing": false})
+		_layers.append({"sprite": s, "slot": "sheet", "part": part, "missing": false, "frames": frames})
 	_apply_frame()
 
 ## z order from the catalog order table for the current direction.
@@ -157,8 +173,39 @@ func _process(delta: float) -> void:
 		_blink_at -= delta
 	_apply_frame()
 
+## One phase for the whole outfit. Distance advances it once per physics tick.
+## A turn or a change of gait keeps the supporting foot in the same half-cycle.
+func travel(distance: float, nominal_speed: float) -> void:
+	if not _motion or anim not in ["walk","jog"]: return
+	var rate := _motion.get_animation_speed(_clip) / _motion.get_frame_count(_clip)
+	_phase = fposmod(_phase + distance * rate / nominal_speed,1.0)
+	_apply_frame()
+
+func _apply_motion() -> void:
+	var name_key := ("run" if anim=="jog" else anim)+"_"+dir
+	if not _motion.has_animation(name_key): name_key = "idle_"+dir
+	var count := _motion.get_frame_count(name_key)
+	var position_in_clip := _t*_motion.get_animation_speed(name_key)
+	if sort_as_actor and anim in ["walk","jog"]:
+		position_in_clip = _phase*count
+	var index := int(position_in_clip)%count
+	if not _motion.get_animation_loop(name_key):
+		index = mini(int(position_in_clip),count-1)
+		if position_in_clip>=count and not _finished:
+			_finished = true
+			anim_finished.emit(anim)
+			return
+	if _clip==name_key and _pose==index: return
+	_clip = name_key
+	_pose = index
+	for layer in _layers:
+		layer.sprite.texture = layer.frames.get_frame_texture(_clip,_pose)
+
 func _apply_frame() -> void:
 	if _layers.is_empty():
+		return
+	if _motion:
+		_apply_motion()
 		return
 	var key := "jog" if anim == "jog" else anim
 	var fr := frames_of("walk" if anim == "jog" else anim)
@@ -179,6 +226,7 @@ func _apply_frame() -> void:
 		l.sprite.frame = f
 
 func current_frame() -> int:
+	if _motion: return _pose
 	return _layers[0].sprite.frame if not _layers.is_empty() else -1
 
 func layer_count() -> int:
