@@ -1568,6 +1568,40 @@
    "interact": null,
    "label": "lane_island",
    "license": "Original INAKA pixel artwork (tools/lanes.py)"
+  },
+  "komorebi_bar": {
+   "size": [
+    216,
+    124
+   ],
+   "foot": [
+    -106,
+    -34,
+    212,
+    34
+   ],
+   "lit": false,
+   "occluder": true,
+   "interact": null,
+   "label": "bar",
+   "license": "Original INAKA pixel artwork (tools/coffee.py)"
+  },
+  "komorebi_table": {
+   "size": [
+    104,
+    98
+   ],
+   "foot": [
+    -47,
+    -32,
+    94,
+    32
+   ],
+   "lit": false,
+   "occluder": true,
+   "interact": null,
+   "label": "table",
+   "license": "Original INAKA pixel artwork (tools/coffee.py)"
   }
  },
  "origin": "bottom-center of each sprite = feet line used for y-sorting"

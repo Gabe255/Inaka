@@ -85,6 +85,9 @@ var track_wet_shoes := false
 const Life = preload("res://scripts/world3q/Life.gd")
 const Home = preload("res://scripts/world3q/Home.gd")
 var home_decor: Array[Sprite2D] = []
+const Komorebi = preload("res://scripts/ui/Komorebi.gd")
+var brew_recipe := 0
+var brew_paid := false
 var activity_kind := ""
 var activity_round := 0
 var activity_score := 0
@@ -543,7 +546,7 @@ func _enter_cafe() -> void:
 
 # Uses the existing original tile atlas and props. Store-specific art can replace these later.
 func _shop(store: bool) -> void:
-	bounds = Rect2(-24, -24, 720, 520)
+	bounds = Rect2(-24, -24, 720, 520) if store else Rect2(-24,-105,720,610)
 	paint(0, 0, 20, 14, "wood_a" if not store else "kitchen_tile")
 	if not store:
 		for y in range(0, 15, 2):
@@ -557,9 +560,10 @@ func _shop(store: bool) -> void:
 	bg.size = Vector2(2300, 2100)
 	bg.z_index = -40
 	add_child(bg)
-	# Top wall and sides are temporary reusable fixtures, not final store artwork.
-	for x in [128, 384, 640]:
-		prop("low_wall", Vector2(x, 34))
+	if store:
+		for x in [128,384,640]: prop("low_wall",Vector2(x,34))
+	else:
+		decal("komorebi_wall",Vector2(336,-31),-14)
 	wall(Rect2(0, -32, 672, 68))
 	wall(Rect2(-32, 0, 32, 480))
 	wall(Rect2(672, 0, 32, 480))
@@ -581,19 +585,24 @@ func _shop(store: bool) -> void:
 			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
 		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Heights.ARRIVALS.danbini, "down"), 50)
 	else:
-		prop("kitchen", Vector2(520, 100))
-		prop("desk", Vector2(510, 200))
+		prop("komorebi_bar",Vector2(534,200))
+		prop("lane_menu",Vector2(410,104))
+		prop("lane_cuttings",Vector2(64,419))
+		prop("lane_cuttings",Vector2(594,419))
 		for x in [145, 330]:
-			decal("rug", Vector2(x, 255), -12)
-			prop("kotatsu", Vector2(x, 246))
+			decal("rug", Vector2(x, 275), -12)
+			prop("komorebi_table", Vector2(x, 266))
 			prop("bench", Vector2(x, 310))
-		var hana := _npc("hana", Vector2(515, 260), "down")
+		var hana := _npc("hana", Vector2(569, 102), "down")
 		spot(hana.position, "Hana", "Talk", func(): _talk("hana", hana), 56)
 		spot(Vector2(510, 218), "Counter", "Order", func(): _open_shop("cafe"))
 		spot(Vector2(410, 118), "Shift board", "Help at café", func(): _open_shop("work_cafe"), 45)
 		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
 		spot(Vector2(330, 328), "Table seat", "Sit", func(): _sit_at(Vector2(330, 323)))
 		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Heights.ARRIVALS.cafe, "down"), 50)
+
+		paths = Footpaths.new()
+		paths.setup(self,Rect2(0,0,672,480),Vector2(336,440))
 
 func _park() -> void:
 	bounds = Rect2(0, 0, 1536, 960)
@@ -804,6 +813,11 @@ func _render_neighborhood_menu(message: String) -> void:
 			first.disabled = not Districts.can_work(Game.flags, shop_mode, Clock.day_index(), Clock.hour_f())
 			var simple := _menu_button(rows, "Simple shift (skip activity)", _work_shift.bind(shop_mode))
 			simple.disabled = first.disabled
+			if shop_mode=="work_cafe":
+				_life_label(rows,"Practice at the counter   /   No pay or time limit")
+				for recipe in Komorebi.RECIPES.size():
+					var practice := _menu_button(rows,Komorebi.RECIPES[recipe],_practice.bind(recipe))
+					if first.disabled: first = practice
 			var l := Label.new()
 			l.text = "Optional. No penalty for skipping. One paid shift per location per day."
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1543,8 +1557,20 @@ func _hobby(id: String) -> void:
 	_commerce_save_note()
 	say([message])
 
+func _practice(recipe: int) -> void:
+	if area!="cafe" or shop_mode!="work_cafe" or recipe<0 or recipe>=Komorebi.RECIPES.size(): return
+	brew_paid = false
+	brew_recipe = recipe
+	_open_shop("brew")
+
 func _begin_work(id: String) -> void:
 	if not Districts.can_work(Game.flags, id, Clock.day_index(), Clock.hour_f()): return
+	if id=="work_cafe":
+		if area!="cafe" or shop_mode!=id: return
+		brew_paid = true
+		brew_recipe = Clock.day_index()%Komorebi.RECIPES.size()
+		_open_shop("brew")
+		return
 	_start_activity(id)
 
 func _start_activity(id: String) -> void:
@@ -1711,6 +1737,12 @@ func _render_shop(message := "") -> void:
 		shop_content.remove_child(child)
 		child.queue_free()
 	Pocket.layout(self)
+	if shop_mode=="brew":
+		Clock.paused = true
+		var counter := Komorebi.new()
+		shop_content.add_child(counter)
+		counter.setup(self,brew_recipe,brew_paid)
+		return
 	if shop_mode == "phone":
 		Pocket.home(self)
 		return

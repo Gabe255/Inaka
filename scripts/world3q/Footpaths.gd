@@ -6,7 +6,7 @@ var blocks: Array[Rect2] = []
 var limits: Rect2
 var origin: Vector2i
 
-func setup(world: Node, bounds: Rect2) -> void:
+func setup(world: Node, bounds: Rect2, spawn := Vector2(583,352)) -> void:
 	limits = bounds.grow(-14)
 	grid.region = Rect2i(Vector2i(bounds.position / STEP), Vector2i(bounds.size / STEP))
 	grid.cell_size = Vector2.ONE * STEP
@@ -25,7 +25,7 @@ func setup(world: Node, bounds: Rect2) -> void:
 			blocks.append(box.grow_individual(13,5,13,13))
 			var padded := box.grow_individual(16,8,16,16)
 			grid.fill_solid_region(Rect2i(cell(padded.position), cell(padded.end) - cell(padded.position) + Vector2i.ONE).intersection(grid.region))
-	origin = cell(Vector2(583,352))
+	origin = cell(spawn)
 
 func cell(p: Vector2) -> Vector2i:
 	return Vector2i((p / STEP).floor())
