@@ -119,7 +119,7 @@ func _home() -> void:
 	else:
 		_option("Move in", _choose)
 		_option("Take a walk", _resume)
-	_option("Character Studio", func(): get_tree().change_scene_to_file("res://scenes/Studio.tscn"))
+	_option("Character Studio", func(): get_tree().change_scene_to_file.call_deferred("res://scenes/Studio.tscn"))
 	var legacy := _option("The original story", func(): host._start(Game.look))
 	legacy.add_theme_font_size_override("font_size", 18)
 
@@ -134,7 +134,7 @@ func _resume() -> void:
 	if Save.exists(0) and Save.load_slot(0).is_empty():
 		menu.get_child(0).text = "Save unreadable"
 		return
-	get_tree().change_scene_to_file("res://scenes/Street3Q.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://scenes/Street3Q.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if choosing and event.is_action_pressed("cancel"):
