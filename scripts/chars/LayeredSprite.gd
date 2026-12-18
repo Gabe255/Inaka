@@ -17,6 +17,7 @@ var _blink_at := 2.5
 var _layers: Array = []          # [{sprite, slot, part, entry}]
 var _cat: Dictionary
 var sort_as_actor := false
+static var tee_mask: ShaderMaterial
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -73,12 +74,18 @@ func _build() -> void:
 		var legless: bool = slot == "body" and CharacterCatalog.item(appearance.get_item("bottom")).get("hides_legs", false)
 		for part in ["main", "front", "detail"]:
 			var tex: Texture2D = CharacterCatalog.placeholder() if missing and part == "main" else CharacterCatalog.texture(id, part) if not missing else null
-			if legless and part == "main" and CharacterCatalog.item(id).get("files", {}).has("nolegs"):
+			var short_sleeves: bool = legless and part=="main" and id=="hd_body_m" and appearance.get_item("outer")=="" and appearance.get_item("top")=="hd_top_tee"
+			if legless and not short_sleeves and part == "main" and CharacterCatalog.item(id).get("files", {}).has("nolegs"):
 				tex = CharacterCatalog.texture(id, "nolegs")
 			if tex == null:
 				continue
 			var s := Sprite2D.new()
 			s.texture = tex
+			if short_sleeves:
+				if not tee_mask:
+					tee_mask = ShaderMaterial.new()
+					tee_mask.shader = preload("res://scripts/chars/TeeMask.gdshader")
+				s.material = tee_mask
 			s.centered = false
 			s.offset = Vector2(-piv[0], -piv[1])
 			s.hframes = int(_cat.get("cols", 10))

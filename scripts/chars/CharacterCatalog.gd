@@ -6,6 +6,7 @@ extends RefCounted
 const PATH := "res://assets/characters/catalog.json"
 const SHEETS := "res://assets/characters/sheets/sheets.json"
 const HD := "res://assets/characters/hd/hd.json"              # hand-drawn mix & match layers (same frames as sheets)     # full-body hand-made sheets (fixed outfits)
+static var _hd: Dictionary = {}
 static var _sheets: Dictionary = {}
 static var _data: Dictionary = {}
 static var _items: Dictionary = {}
@@ -32,6 +33,7 @@ static func data() -> Dictionary:
 		if hf:
 			var hd = JSON.parse_string(hf.get_as_text())
 			if hd is Dictionary:
+				_hd = hd
 				for it in hd.get("items", []):
 					_items[it.id] = it
 	return _data
@@ -143,4 +145,32 @@ static func validate() -> Array:
 	for s in d.get("required", []):
 		if items_for(s).is_empty():
 			probs.append("required slot '%s' has no items" % s)
+	probs.append_array(validate_hd(_sheets,_hd))
 	return probs
+
+# The cast and modular HD garments share a fixed animation contract.
+# Keep this out of _process. "Check assets" and the test suite call it on demand.
+static func validate_hd(cast: Dictionary, layers: Dictionary) -> Array:
+	var errors := []
+	if cast.get("frame") != [96.0,96.0] or cast.get("pivot") != [48.0,92.0] or cast.get("cols") != 9 or cast.get("rows") != 4:
+		errors.append("HD sheets need 9 × 4 cells of 96 px with feet at (48,92).")
+	if cast.get("directions") != {"down":0.0,"left":1.0,"right":2.0,"up":3.0}:
+		errors.append("HD row order must be down, left, right, up.")
+	var clips := {"idle":[0.0],"blink":[1.0],"walk":[2.0,3.0,4.0,5.0],"sit":[6.0],"interact":[7.0,8.0]}
+	for key in clips:
+		if cast.get("anims",{}).get(key) != clips[key]:
+			errors.append("Unexpected HD frames for "+key)
+	var seen := {}
+	for manifest in [cast,layers]:
+		if manifest.get("items",[]).is_empty():
+			errors.append("Missing HD catalog entries.")
+		for entry in manifest.get("items",[]):
+			var id: String = entry.get("id","")
+			if id.is_empty() or seen.has(id): errors.append("Invalid or repeated HD id "+id)
+			seen[id] = true
+			if entry.get("files",{}).is_empty(): errors.append("No HD artwork for "+id)
+			for path in entry.get("files",{}).values():
+				var tex := load(path) as Texture2D if ResourceLoader.exists(path) else null
+				if not tex or tex.get_size()!=Vector2(864,384):
+					errors.append("%s requires an 864 × 384 PNG." % id)
+	return errors

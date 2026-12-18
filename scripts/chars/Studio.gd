@@ -17,9 +17,19 @@ var rows := {}         # slot -> {label: Label, color: Button}
 var status: Label
 var preset_btn: OptionButton
 var first_focus: Control
+const Porch = preload("res://scripts/ui/Porch.gd")
+var outfit_btn := OptionButton.new()
+var view := Panel.new()
+var street := preload("res://scripts/chars/FittingRoom.gd").new()
+var compare_btn: Button
+var shadow := Polygon2D.new()
+var options: Array = []
+var hd_options := false
 
 func _ready() -> void:
-	look = CharacterPresets.make("player_m_hd")
+	theme = Porch.theme(17)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	look = CharacterAppearance.from_dict(Game.appearance) if Game.has_meta("studio_return") and not Game.appearance.is_empty() else CharacterPresets.make("player_m_hd")
 	_ui()
 	_refresh()
 	first_focus.grab_focus.call_deferred()
@@ -27,7 +37,8 @@ func _ready() -> void:
 func _theme_btn(b: Button) -> void:
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_size_override("font_size", 18)
-	b.custom_minimum_size.y = 34
+	b.custom_minimum_size.y = 44
+	Porch.feedback(b)
 
 func _btn(text: String, cb: Callable, parent: Node) -> Button:
 	var b := Button.new()
@@ -39,7 +50,7 @@ func _btn(text: String, cb: Callable, parent: Node) -> Button:
 
 func _ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color("#1f2430")
+	bg.color = Color("#1d333a")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var root := HBoxContainer.new()
@@ -54,18 +65,18 @@ func _ui() -> void:
 	root.add_child(left)
 	var title := Label.new()
 	title.text = "Character Studio"
-	title.add_theme_font_size_override("font_size", 28)
+	Porch.headline(title,44)
 	left.add_child(title)
-	var view := Panel.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.clip_contents = true
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#a8c3a0"); sb.set_corner_radius_all(10)
+	sb.bg_color = Color("#ebd4ad"); sb.set_corner_radius_all(10)
 	view.add_theme_stylebox_override("panel", sb)
 	left.add_child(view)
+	view.add_child(street)
+	street.hide()
 	stage = Node2D.new()
 	view.add_child(stage)
-	var shadow := Polygon2D.new()
 	var pts := PackedVector2Array()
 	for k in 20:
 		var a := TAU * k / 20.0
@@ -75,14 +86,16 @@ func _ui() -> void:
 	stage.add_child(shadow)
 	spr = LayeredSprite.new()
 	stage.add_child(spr)
-	view.resized.connect(func(): stage.position = Vector2(view.size.x / 2, view.size.y * 0.86))
+	view.resized.connect(_place)
 	var ctl := HBoxContainer.new()
 	left.add_child(ctl)
-	first_focus = _btn("⟲ Turn", func(): _turn(-1), ctl)
-	_btn("Turn ⟳", func(): _turn(1), ctl)
-	_btn("Anim ▸", func(): _anim(1), ctl)
+	first_focus = _btn("Left", func(): _turn(-1), ctl)
+	_btn("Right", func(): _turn(1), ctl)
+	_btn("Pose", func(): _anim(1), ctl)
 	_btn("−", func(): _zoom(-1), ctl)
 	_btn("+", func(): _zoom(1), ctl)
+	compare_btn = _btn("On street",_compare,ctl)
+	for b in ctl.get_children(): b.size_flags_horizontal = SIZE_EXPAND_FILL
 	status = Label.new()
 	status.add_theme_font_size_override("font_size", 16)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,20 +114,15 @@ func _ui() -> void:
 		preset_btn.add_item(CharacterPresets.make(id).display_name)
 	preset_btn.item_selected.connect(func(i): look = CharacterPresets.make(CharacterPresets.ids()[i]); _refresh())
 	top.add_child(preset_btn)
-	var outfit_btn := OptionButton.new()
+	_match_preset()
 	_theme_btn(outfit_btn)
-	outfit_btn.add_item("Outfit…")
-	for o in CharacterPresets.outfits():
-		outfit_btn.add_item(o.label)
-	outfit_btn.item_selected.connect(func(i):
-		if i > 0:
-			look.wear(CharacterPresets.outfits()[i - 1]); _refresh()
-		outfit_btn.select(0))
+	outfit_btn.item_selected.connect(_wear)
 	top.add_child(outfit_btn)
 	_btn("Random", _randomize, top)
 	_btn("Reset", func(): look = CharacterPresets.make(CharacterPresets.ids()[preset_btn.selected]); _refresh(), top)
 
 	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
 	right.add_child(scroll)
@@ -129,15 +137,15 @@ func _ui() -> void:
 		name.custom_minimum_size.x = 110
 		name.add_theme_font_size_override("font_size", 17)
 		r.add_child(name)
-		_btn("◀", func(): _cycle(slot, -1), r)
+		_btn("‹", func(): _cycle(slot, -1), r).custom_minimum_size.x = 52
 		var lab := Label.new()
-		lab.custom_minimum_size.x = 210
+		lab.size_flags_horizontal = SIZE_EXPAND_FILL
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.add_theme_font_size_override("font_size", 17)
 		r.add_child(lab)
-		_btn("▶", func(): _cycle(slot, 1), r)
+		_btn("›", func(): _cycle(slot, 1), r).custom_minimum_size.x = 52
 		var col := _btn("  color  ", func(): _color(slot, 1), r)
-		rows[slot] = {"label": lab, "color": col}
+		rows[slot] = {"label": lab, "color": col, "row":r}
 
 	var bottom := HBoxContainer.new()
 	right.add_child(bottom)
@@ -147,14 +155,43 @@ func _ui() -> void:
 	_btn("Check assets", _validate, bottom)
 	_btn("Back", _back, bottom)
 
+func _place() -> void:
+	var center := roundf(view.size.x / 2.0)
+	street.position = Vector2(center,roundf(view.size.y*0.78))
+	stage.position = street.position-Vector2(84,0) if street.visible else Vector2(center,roundf(view.size.y*0.88))
+	stage.scale = Vector2.ONE*(2.0 if street.visible else minf(zoom,floorf(stage.position.y/92.0)))
+	if is_instance_valid(compare_btn):
+		compare_btn.text = "Close-up" if street.visible else "On street"
+		status.text = "%s   /   %s   /   %d×" % [DIRS[dir_i].capitalize(), ANIMS[anim_i].capitalize(),int(stage.scale.x)]
+		if look.uses_sheet(): status.text += "    •    Edits switch to layers"
+
+func _compare() -> void:
+	street.visible = not street.visible
+	_place()
+
+func _wear(i: int) -> void:
+	if i<=0 or i>options.size(): return
+	_to_layers()
+	look.wear(options[i-1])
+	outfit_btn.select(0)
+	_refresh()
+
 func _refresh() -> void:
 	look.fill_required()
 	look.enforce_rules()
 	spr.set_appearance(look)
 	spr.face(DIRS[dir_i])
 	spr.play(ANIMS[anim_i])
-	spr.scale = Vector2(zoom, zoom)
+	_place()
+	var hd := look.family()=="hd"
+	if options.is_empty() or hd!=hd_options:
+		hd_options = hd
+		options = CharacterPresets.hd_outfits() if hd else CharacterPresets.outfits()
+		outfit_btn.clear()
+		outfit_btn.add_item("Outfit…")
+		for o in options: outfit_btn.add_item(o.label)
 	for slot in rows:
+		rows[slot].row.visible = not hd or not CharacterCatalog.items_for(slot,"hd").is_empty()
 		rows[slot].label.modulate.a = 0.45 if look.uses_sheet() else 1.0
 		var id := look.get_item(slot)
 		var it := CharacterCatalog.item(id)
@@ -162,6 +199,7 @@ func _refresh() -> void:
 		var cb: Button = rows[slot].color
 		var pals: Array = it.get("palettes", [])
 		cb.disabled = pals.is_empty()
+		cb.visible = not pals.is_empty()
 		var c := look.color(slot)
 		var st := StyleBoxFlat.new()
 		st.bg_color = c if not pals.is_empty() else Color(0.3, 0.3, 0.35)
@@ -174,12 +212,10 @@ func _refresh() -> void:
 		cb.add_theme_stylebox_override("disabled", st)
 		cb.add_theme_stylebox_override("focus", stf)
 		cb.add_theme_color_override("font_color", Color.BLACK if c.get_luminance() > 0.5 else Color.WHITE)
-	status.text = "%s%s · %s · %s · zoom %d×" % [look.display_name if look.display_name != "" else "Custom", " (hand-drawn sheet; change any layer to customize)" if look.uses_sheet() else "", DIRS[dir_i], ANIMS[anim_i], int(zoom)]
-
 ## Hand-made sheets are fixed outfits; editing a layer switches to that character's layered version.
 func _to_layers() -> void:
 	if look.uses_sheet():
-		look = CharacterPresets.make_layered(CharacterPresets.ids()[preset_btn.selected])
+		look = CharacterPresets.make_layered(look.get_item("sheet").trim_prefix("sheet_"))
 		status.text = "Switched to the editable layered version."
 
 func _cycle(slot: String, step: int) -> void:
@@ -216,6 +252,9 @@ func _color(slot: String, step: int) -> void:
 	_refresh()
 
 func _randomize() -> void:
+	if look.family()=="hd":
+		_wear(randi_range(1,options.size()))
+		return
 	var a := CharacterAppearance.new()
 	a.display_name = "Random"
 	for slot in CharacterCatalog.slots():
@@ -237,13 +276,19 @@ func _randomize() -> void:
 	_refresh()
 
 func _turn(s: int) -> void:
-	dir_i = posmod(dir_i + s, DIRS.size()); _refresh()
+	dir_i = posmod(dir_i + s, DIRS.size())
+	spr.face(DIRS[dir_i])
+	_place()
 
 func _anim(s: int) -> void:
-	anim_i = posmod(anim_i + s, ANIMS.size()); _refresh()
+	anim_i = posmod(anim_i + s, ANIMS.size())
+	spr.play(ANIMS[anim_i])
+	_place()
 
 func _zoom(s: int) -> void:
-	zoom = clampf(zoom + s, 2, 7); _refresh()
+	zoom = clampf(stage.scale.x + s, 2, 7)
+	street.hide()
+	_place()
 
 func _use() -> void:
 	Game.appearance = look.to_dict()
@@ -252,7 +297,14 @@ func _use() -> void:
 func _save_look() -> void:
 	DirAccess.make_dir_recursive_absolute(LOOK_DIR)
 	var f := FileAccess.open(LOOK_DIR + "custom.json", FileAccess.WRITE)
+	if not f:
+		status.text = "Couldn’t save this look."
+		return
 	f.store_string(JSON.stringify(look.to_dict(), " "))
+	f.flush()
+	if f.get_error()!=OK:
+		status.text = "Couldn’t save this look."
+		return
 	status.text = "Look saved."
 
 func _load_look() -> void:
@@ -261,13 +313,25 @@ func _load_look() -> void:
 		status.text = "No saved look yet."
 		return
 	var d = JSON.parse_string(f.get_as_text())
-	look = CharacterAppearance.from_dict(d if d is Dictionary else {})
+	if not d is Dictionary or not d.get("items") is Dictionary:
+		status.text = "Couldn’t read that look. Kept your current one."
+		return
+	look = CharacterAppearance.from_dict(d)
+	_match_preset()
 	_refresh()
 	status.text = "Look loaded."
 
+func _match_preset() -> void:
+	var id := look.get_item("sheet").trim_prefix("sheet_")
+	if look.family()=="hd": id = "player_m_hd"
+	for key in CharacterPresets.ids():
+		if key==id or (id.is_empty() and CharacterPresets.make_layered(key).display_name==look.display_name):
+			preset_btn.select(CharacterPresets.ids().find(key))
+			return
+
 func _validate() -> void:
 	var p := CharacterCatalog.validate()
-	status.text = "Assets OK: %d items, no problems." % CharacterCatalog.data().items.size() if p.is_empty() else "%d problem(s): %s" % [p.size(), "; ".join(p.slice(0, 4))]
+	status.text = "Catalog and HD sheet checks passed." if p.is_empty() else "%d problem(s): %s" % [p.size(), "; ".join(p.slice(0, 4))]
 
 func _back() -> void:
 	if Game.has_meta("studio_return"):

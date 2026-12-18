@@ -26,7 +26,11 @@
     "main": "res://assets/characters/hd/hd_shoes_sneakers.png"
    },
    "tint": "#ffffff",
-   "palettes": [],
+   "palettes": [
+    "#ffffff",
+    "#ffe3c0",
+    "#e6b7b5"
+   ],
    "excludes": [],
    "license": "director-supplied layer art (art_src/layers/shoes_sneakers.png), fitted by tools/fit_layers.py"
   },
@@ -40,7 +44,11 @@
     "main": "res://assets/characters/hd/hd_bottom_baggy.png"
    },
    "tint": "#ffffff",
-   "palettes": [],
+   "palettes": [
+    "#ffffff",
+    "#ccc4dc",
+    "#bbcdb8"
+   ],
    "excludes": [],
    "license": "director-supplied layer art (art_src/layers/bottom_baggy.png), fitted by tools/fit_layers.py"
   },
@@ -54,7 +62,12 @@
     "main": "res://assets/characters/hd/hd_top_tee.png"
    },
    "tint": "#ffffff",
-   "palettes": [],
+   "palettes": [
+    "#ffffff",
+    "#9ecfca",
+    "#e6ac91",
+    "#b3bee5"
+   ],
    "excludes": [],
    "license": "director-supplied layer art (art_src/layers/top_tee.png), fitted by tools/fit_layers.py"
   },

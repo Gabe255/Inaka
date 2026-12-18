@@ -82,3 +82,11 @@ static func outfits() -> Array:
 		Outfit.make("casual_f", "Weekend (cropped hoodie)", {"top": "top_crop_hoodie", "outer": "", "bottom": "bottom_slim", "neck": "", "shoes": "shoes_sneakers"},
 			{"top": "#9fb7d6", "bottom": "#e8dcc2"}),
 	]
+
+static func hd_outfits() -> Array:
+	return [
+		Outfit.make("hd_street","Street",{"top":"hd_top_tee","bottom":"hd_bottom_baggy","outer":"hd_outer_zip_hoodie","shoes":"hd_shoes_sneakers"},
+			{"top":"#ffffff","bottom":"#ffffff","shoes":"#ffffff"}),
+		Outfit.make("hd_weekend","Weekend",{"top":"hd_top_tee","bottom":"hd_bottom_baggy","outer":"","shoes":"hd_shoes_sneakers"},
+			{"top":"#9ecfca","bottom":"#ccc4dc","shoes":"#ffe3c0"})
+	]
