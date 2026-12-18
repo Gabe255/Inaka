@@ -63,3 +63,187 @@ Additional design studies: Boku no Natsuyasumi, Natsu-Mon, A Short Hike, Unpacki
 8. Weather effects, accessories, physical belongings and small environmental animation reference.
 
 Keep art sources and export settings documented. Do not turn an inspiration screenshot into a game texture. Verify all art provenance before publication.
+
+
+## Complete repository image index — December 17, 2026
+
+The following 168 image files were verified in the repository tree. These include legacy concepts, source artwork and runtime assets, not 168 separately approved reference photos. Review their quality against the master specification before reuse. External references remain study-only links.
+
+### art_src/cast
+
+[daichi.png](../art_src/cast/daichi.png) · [fumi.png](../art_src/cast/fumi.png) · [hana.png](../art_src/cast/hana.png) · [mika.png](../art_src/cast/mika.png) · [player_f.png](../art_src/cast/player_f.png) · [player_m.png](../art_src/cast/player_m.png) · [ren.png](../art_src/cast/ren.png)
+
+### art_src/layers
+
+[body_m.png](../art_src/layers/body_m.png) · [bottom_baggy.png](../art_src/layers/bottom_baggy.png) · [hair_messy_a.png](../art_src/layers/hair_messy_a.png) · [hair_messy_b.png](../art_src/layers/hair_messy_b.png) · [head_headphones.png](../art_src/layers/head_headphones.png) · [outer_zip_hoodie.png](../art_src/layers/outer_zip_hoodie.png) · [shoes_sneakers.png](../art_src/layers/shoes_sneakers.png) · [top_tee.png](../art_src/layers/top_tee.png)
+
+### assets/characters/apron
+
+[apron_work.png](../assets/characters/apron/apron_work.png)
+
+### assets/characters/back_item
+
+[back_backpack.png](../assets/characters/back_item/back_backpack.png) · [back_backpack_f.png](../assets/characters/back_item/back_backpack_f.png) · [back_guitar.png](../assets/characters/back_item/back_guitar.png) · [back_guitar_f.png](../assets/characters/back_item/back_guitar_f.png)
+
+### assets/characters/bag
+
+[bag_satchel_f.png](../assets/characters/bag/bag_satchel_f.png) · [bag_tote_f.png](../assets/characters/bag/bag_tote_f.png)
+
+### assets/characters/body
+
+[body_a.png](../assets/characters/body/body_a.png) · [body_a_f.png](../assets/characters/body/body_a_f.png)
+
+### assets/characters/bottom
+
+[bottom_baggy.png](../assets/characters/bottom/bottom_baggy.png) · [bottom_cargo.png](../assets/characters/bottom/bottom_cargo.png) · [bottom_long_skirt.png](../assets/characters/bottom/bottom_long_skirt.png) · [bottom_pleated.png](../assets/characters/bottom/bottom_pleated.png) · [bottom_slim.png](../assets/characters/bottom/bottom_slim.png)
+
+### assets/characters/clip
+
+[clip_heart_d.png](../assets/characters/clip/clip_heart_d.png)
+
+### assets/characters/ears
+
+[ear_piercings_d.png](../assets/characters/ears/ear_piercings_d.png)
+
+### assets/characters/eyes
+
+[eyes_iris.png](../assets/characters/eyes/eyes_iris.png)
+
+### assets/characters/face
+
+[face_sharp_d.png](../assets/characters/face/face_sharp_d.png) · [face_soft_d.png](../assets/characters/face/face_soft_d.png)
+
+### assets/characters/face_acc
+
+[face_glasses_round_d.png](../assets/characters/face_acc/face_glasses_round_d.png) · [face_glasses_tinted_d.png](../assets/characters/face_acc/face_glasses_tinted_d.png)
+
+### assets/characters/hair
+
+[hair_bob.png](../assets/characters/hair/hair_bob.png) · [hair_bob_f.png](../assets/characters/hair/hair_bob_f.png) · [hair_long.png](../assets/characters/hair/hair_long.png) · [hair_long_f.png](../assets/characters/hair/hair_long_f.png) · [hair_medium_f.png](../assets/characters/hair/hair_medium_f.png) · [hair_messy_f.png](../assets/characters/hair/hair_messy_f.png) · [hair_spiky_f.png](../assets/characters/hair/hair_spiky_f.png) · [hair_wavy.png](../assets/characters/hair/hair_wavy.png) · [hair_wavy_f.png](../assets/characters/hair/hair_wavy_f.png)
+
+### assets/characters/hand
+
+[hand_can_d.png](../assets/characters/hand/hand_can_d.png) · [hand_keychain_d.png](../assets/characters/hand/hand_keychain_d.png)
+
+### assets/characters/hd
+
+[hd_body_m.png](../assets/characters/hd/hd_body_m.png) · [hd_body_m_nolegs.png](../assets/characters/hd/hd_body_m_nolegs.png) · [hd_bottom_baggy.png](../assets/characters/hd/hd_bottom_baggy.png) · [hd_hair_messy.png](../assets/characters/hd/hd_hair_messy.png) · [hd_head_headphones.png](../assets/characters/hd/hd_head_headphones.png) · [hd_outer_zip_hoodie.png](../assets/characters/hd/hd_outer_zip_hoodie.png) · [hd_shoes_sneakers.png](../assets/characters/hd/hd_shoes_sneakers.png) · [hd_top_tee.png](../assets/characters/hd/hd_top_tee.png)
+
+### assets/characters/head
+
+[head_beret_f.png](../assets/characters/head/head_beret_f.png) · [head_bows_f.png](../assets/characters/head/head_bows_f.png) · [head_headband_d.png](../assets/characters/head/head_headband_d.png) · [head_headband_f.png](../assets/characters/head/head_headband_f.png) · [head_headphones_d.png](../assets/characters/head/head_headphones_d.png) · [head_headphones_f.png](../assets/characters/head/head_headphones_f.png)
+
+### assets/characters/neck
+
+[neck_scarf_f.png](../assets/characters/neck/neck_scarf_f.png)
+
+### assets/characters/outer
+
+[outer_cardigan.png](../assets/characters/outer/outer_cardigan.png) · [outer_cardigan_f.png](../assets/characters/outer/outer_cardigan_f.png) · [outer_coat.png](../assets/characters/outer/outer_coat.png) · [outer_coat_f.png](../assets/characters/outer/outer_coat_f.png) · [outer_jacket.png](../assets/characters/outer/outer_jacket.png) · [outer_jacket_f.png](../assets/characters/outer/outer_jacket_f.png) · [outer_pinafore.png](../assets/characters/outer/outer_pinafore.png) · [outer_zip_hoodie.png](../assets/characters/outer/outer_zip_hoodie.png) · [outer_zip_hoodie_f.png](../assets/characters/outer/outer_zip_hoodie_f.png)
+
+### assets/characters/sheets
+
+[daichi.png](../assets/characters/sheets/daichi.png) · [fumi.png](../assets/characters/sheets/fumi.png) · [hana.png](../assets/characters/sheets/hana.png) · [mika.png](../assets/characters/sheets/mika.png) · [player_f.png](../assets/characters/sheets/player_f.png) · [player_m.png](../assets/characters/sheets/player_m.png) · [ren.png](../assets/characters/sheets/ren.png)
+
+### assets/characters/shoes
+
+[shoes_boots.png](../assets/characters/shoes/shoes_boots.png) · [shoes_loafers.png](../assets/characters/shoes/shoes_loafers.png) · [shoes_sneakers.png](../assets/characters/shoes/shoes_sneakers.png)
+
+### assets/characters/top
+
+[top_blouse.png](../assets/characters/top/top_blouse.png) · [top_blouse_f.png](../assets/characters/top/top_blouse_f.png) · [top_crop_hoodie.png](../assets/characters/top/top_crop_hoodie.png) · [top_crop_hoodie_f.png](../assets/characters/top/top_crop_hoodie_f.png) · [top_hoodie.png](../assets/characters/top/top_hoodie.png) · [top_hoodie_f.png](../assets/characters/top/top_hoodie_f.png) · [top_longsleeve.png](../assets/characters/top/top_longsleeve.png) · [top_longsleeve_f.png](../assets/characters/top/top_longsleeve_f.png) · [top_sweater.png](../assets/characters/top/top_sweater.png) · [top_sweater_f.png](../assets/characters/top/top_sweater_f.png) · [top_tee.png](../assets/characters/top/top_tee.png) · [top_tee_f.png](../assets/characters/top/top_tee_f.png)
+
+### assets/fx
+
+[glow.png](../assets/fx/glow.png) · [petal.png](../assets/fx/petal.png) · [rain.png](../assets/fx/rain.png)
+
+### assets/scenes/cafe
+
+[day.jpg](../assets/scenes/cafe/day.jpg) · [night.jpg](../assets/scenes/cafe/night.jpg) · [sunset.jpg](../assets/scenes/cafe/sunset.jpg)
+
+### assets/scenes/home_street
+
+[day.jpg](../assets/scenes/home_street/day.jpg) · [night.jpg](../assets/scenes/home_street/night.jpg) · [sunset.jpg](../assets/scenes/home_street/sunset.jpg)
+
+### assets/scenes/neon_street
+
+[day.jpg](../assets/scenes/neon_street/day.jpg) · [night.jpg](../assets/scenes/neon_street/night.jpg) · [sunset.jpg](../assets/scenes/neon_street/sunset.jpg)
+
+### assets/scenes/ramen_street
+
+[day.jpg](../assets/scenes/ramen_street/day.jpg) · [night.jpg](../assets/scenes/ramen_street/night.jpg) · [sunset.jpg](../assets/scenes/ramen_street/sunset.jpg)
+
+### assets/scenes/room_sunset
+
+[day.jpg](../assets/scenes/room_sunset/day.jpg) · [night.jpg](../assets/scenes/room_sunset/night.jpg) · [sunset.jpg](../assets/scenes/room_sunset/sunset.jpg)
+
+### assets/scenes/shrine
+
+[day.jpg](../assets/scenes/shrine/day.jpg) · [night.jpg](../assets/scenes/shrine/night.jpg) · [sunset.jpg](../assets/scenes/shrine/sunset.jpg)
+
+### assets/scenes/src
+
+[cafe.jpg](../assets/scenes/src/cafe.jpg) · [home_street.jpg](../assets/scenes/src/home_street.jpg) · [neon_street.jpg](../assets/scenes/src/neon_street.jpg) · [ramen_street.jpg](../assets/scenes/src/ramen_street.jpg) · [room_night.jpg](../assets/scenes/src/room_night.jpg) · [room_sunset.jpg](../assets/scenes/src/room_sunset.jpg) · [shrine.jpg](../assets/scenes/src/shrine.jpg) · [station.jpg](../assets/scenes/src/station.jpg)
+
+### assets/scenes/station
+
+[day.jpg](../assets/scenes/station/day.jpg) · [night.jpg](../assets/scenes/station/night.jpg) · [sunset.jpg](../assets/scenes/station/sunset.jpg)
+
+### assets/ui
+
+[btn_act.png](../assets/ui/btn_act.png) · [btn_left.png](../assets/ui/btn_left.png) · [btn_right.png](../assets/ui/btn_right.png) · [icon.png](../assets/ui/icon.png) · [icon_144.png](../assets/ui/icon_144.png) · [icon_180.png](../assets/ui/icon_180.png) · [icon_512.png](../assets/ui/icon_512.png)
+
+### assets/world3q
+
+[aframe.png](../assets/world3q/aframe.png) · [apartment.png](../assets/world3q/apartment.png) · [apartment_lit.png](../assets/world3q/apartment_lit.png) · [bed.png](../assets/world3q/bed.png) · [bench.png](../assets/world3q/bench.png) · [bikes.png](../assets/world3q/bikes.png) · [bins.png](../assets/world3q/bins.png) · [bookshelf.png](../assets/world3q/bookshelf.png) · [cafe.png](../assets/world3q/cafe.png) · [cafe_lit.png](../assets/world3q/cafe_lit.png) · [danbini.png](../assets/world3q/danbini.png) · [danbini_lit.png](../assets/world3q/danbini_lit.png) · [desk.png](../assets/world3q/desk.png) · [house.png](../assets/world3q/house.png) · [house_lit.png](../assets/world3q/house_lit.png) · [kitchen.png](../assets/world3q/kitchen.png) · [kotatsu.png](../assets/world3q/kotatsu.png) · [lamp.png](../assets/world3q/lamp.png) · [lamp_lit.png](../assets/world3q/lamp_lit.png) · [low_wall.png](../assets/world3q/low_wall.png) · [mirror.png](../assets/world3q/mirror.png) · [plant.png](../assets/world3q/plant.png) · [planter.png](../assets/world3q/planter.png) · [pole.png](../assets/world3q/pole.png) · [puddle.png](../assets/world3q/puddle.png) · [room102_back.png](../assets/world3q/room102_back.png) · [room102_back_lit.png](../assets/world3q/room102_back_lit.png) · [rug.png](../assets/world3q/rug.png) · [skyline.png](../assets/world3q/skyline.png) · [skyline_lit.png](../assets/world3q/skyline_lit.png) · [tiles.png](../assets/world3q/tiles.png) · [tree_sakura.png](../assets/world3q/tree_sakura.png) · [vending.png](../assets/world3q/vending.png) · [vending_lit.png](../assets/world3q/vending_lit.png)
+
+### docs
+
+[map_plan.png](map_plan.png)
+
+### docs/mockups
+
+[topdown_test.png](mockups/topdown_test.png)
+
+## Embedded cast and art benchmark gallery
+
+![ art_src/cast/daichi.png ](../art_src/cast/daichi.png)
+
+![ art_src/cast/fumi.png ](../art_src/cast/fumi.png)
+
+![ art_src/cast/hana.png ](../art_src/cast/hana.png)
+
+![ art_src/cast/mika.png ](../art_src/cast/mika.png)
+
+![ art_src/cast/player_f.png ](../art_src/cast/player_f.png)
+
+![ art_src/cast/player_m.png ](../art_src/cast/player_m.png)
+
+![ art_src/cast/ren.png ](../art_src/cast/ren.png)
+
+![ assets/characters/hd/hd_body_m.png ](../assets/characters/hd/hd_body_m.png)
+
+![ assets/characters/hd/hd_body_m_nolegs.png ](../assets/characters/hd/hd_body_m_nolegs.png)
+
+![ assets/characters/hd/hd_bottom_baggy.png ](../assets/characters/hd/hd_bottom_baggy.png)
+
+![ assets/characters/hd/hd_hair_messy.png ](../assets/characters/hd/hd_hair_messy.png)
+
+![ assets/characters/hd/hd_head_headphones.png ](../assets/characters/hd/hd_head_headphones.png)
+
+![ assets/characters/hd/hd_outer_zip_hoodie.png ](../assets/characters/hd/hd_outer_zip_hoodie.png)
+
+![ assets/characters/hd/hd_shoes_sneakers.png ](../assets/characters/hd/hd_shoes_sneakers.png)
+
+![ assets/characters/hd/hd_top_tee.png ](../assets/characters/hd/hd_top_tee.png)
+
+
+## Expanded external reference study list
+
+- Japanese Rural Life Adventure: outdoor, interior and night screenshots; primary style.
+- Kichijoji residential streets and Shimokitazawa shopping streets: modern architecture.
+- Unpacking: gaming room and physical placement; Eastward: restaurants and interiors.
+- Call of the Night: neon night; Weathering with You: rain and reflections; Blue Box: basketball and badminton gyms; summer festival riverside fireworks: cinematic lighting.
+- Original console and handheld packaging, device UI, fictional phone/desktop apps, vehicles, trains, airports, fashion, sports, creator recording rooms and news studios: separate production boards to be authored.
+
+The additional conversation-uploaded concept images are not yet embedded; the connector's text-file interface does not directly transfer library image bytes. Do not treat these as uploaded or use external copyrighted images as production assets.
