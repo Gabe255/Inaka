@@ -1,6 +1,7 @@
 extends Node
 ## Regression: entering, using, leaving and re-entering every interior with real input events
 ## (interact / cancel / movement), the way a player does it. Guards against the indoor softlock.
+const Cinema = preload("res://scripts/world3q/Cinema.gd")
 var failures := 0
 var w
 
@@ -47,7 +48,7 @@ func can_move(label: String) -> bool:
 
 func use_exit() -> bool:
 	for it in w.interactables:
-		if it.verb in ["Go outside", "Leave"] or it.label == "Exit" or it.label == "Door":
+		if it.verb in ["Go outside", "Leave", "Walk"] or it.label == "Exit" or it.label == "Door":
 			w.player.global_position = it.pos
 			await get_tree().create_timer(0.25).timeout
 			await tap("interact")
