@@ -52,3 +52,7 @@ Claude, check the latest branch and docs/moving_day. Focus art work on a natural
 Use the latest branch tip. The white backpack, navy hoodie and denim sheet from 781523c now appear in normal gameplay. Keep Studio selections intact. Check [the street](digital/street.png) and [the desk](digital/desk.png) before changing character scale. The next art pass needs to bring the older room furniture up to the level of the writing desk.
 
 Read [device implementation notes](DIGITAL.md) and run tests/digital.tscn. Preserve the shared save record and offline-only navigation. Test the desk, phone, parcel, then the apartment door. Expand the three games to six distinct experiences before building out the catalog. Keep ECLIPSE optional. The director excluded Lost Signal and smart glasses. Avoid advertising any game, video or music without actual playable content.
+
+## Playtest follow-up · Walking home
+
+The director prefers a relaxed stride and the parcel's warm amber, cream highlights and dark plum outlines. Player walking speed is now 88 world pixels per second. Keep the 118 stride reference for distance-based animation, the 200 jog and original NPC pace. From Minami Station, head right toward Sakura Heights. Tap the amber Room 102 shortcut or open Michi and choose Walk home. Steering cancels the route. Run tests/home_route.tscn in an isolated profile. The original story is a separate legacy mode. Move in starts the current rainy opening on a fresh profile.

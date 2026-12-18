@@ -5,6 +5,9 @@ extends Actor3Q
 var analog := Vector2.ZERO
 var route: Array[Vector2] = []
 
+func _init() -> void:
+	walk_speed = 88.0
+
 func cancel_route() -> void:
 	route.clear()
 	target = null

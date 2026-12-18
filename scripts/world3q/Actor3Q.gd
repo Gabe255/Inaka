@@ -8,6 +8,7 @@ const JOG := 200.0
 const ACCEL := 1450.0
 const FRICTION := 1800.0
 
+var walk_speed := WALK
 var spr: LayeredSprite
 var want := Vector2.ZERO        # desired direction (0..1 length)
 var jogging := false
@@ -57,7 +58,7 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * delta)
 		return
 	var dir := steer()
-	var top := JOG if jogging else WALK
+	var top := JOG if jogging else walk_speed
 	if dir.length() > 0.05:
 		velocity = velocity.move_toward(dir * top, ACCEL * delta)
 		spr.face(LayeredSprite.dir_from_vector(dir, spr.dir))
@@ -79,6 +80,7 @@ func _physics_process(delta: float) -> void:
 	elif spr.anim in ["walk", "jog"]:
 		spr.speed_scale = 1.0
 		spr.play("idle")
+	# Keep the original stride length so a slower walk also slows the foot cycle.
 	spr.travel(distance,JOG if spr.anim=="jog" else WALK)
 
 func sit(on: bool) -> void:

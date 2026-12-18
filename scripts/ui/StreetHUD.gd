@@ -22,6 +22,7 @@ var world: Node
 var points := {}
 var separation := 0.0
 var pinching := false
+var home := Button.new()
 var location := Label.new()
 var mode := "minimal"
 
@@ -65,6 +66,25 @@ func setup(w: Node) -> void:
 	plaque.size = Vector2(228,76)
 	plaque.position = Vector2(20,18)
 	add_child(plaque)
+	plaque.add_child(home)
+	home.position = Vector2(0,84)
+	home.custom_minimum_size = Vector2(228,54)
+	home.focus_mode = FOCUS_NONE
+	home.icon = load(ICON+"map.png")
+	home.add_theme_constant_override("icon_max_width",34)
+	home.add_theme_font_override("font",Porch.DISPLAY)
+	home.add_theme_font_size_override("font_size",29)
+	for state in ["normal","pressed","hover"]:
+		var skin := Porch.surface(Color("#f9b34b") if state=="normal" else Porch.PAPER,Color("#501832"),10)
+		skin.set_content_margin_all(5)
+		skin.set_border_width_all(3)
+		home.add_theme_stylebox_override(state,skin)
+		home.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("#411833"))
+	home.pressed.connect(func():
+		if world.pending_spot.get("home",false):
+			world.pending_spot.clear()
+			world.player.cancel_route()
+		else: world.walk_home())
 	plaque.add_child(weather)
 	weather.position = Vector2(6,6)
 	weather.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -82,7 +102,7 @@ func setup(w: Node) -> void:
 	clock.add_theme_color_override("font_color",INK)
 	clock.position = Vector2(80,0)
 	date.position = Vector2(81,41)
-	location.position = Vector2(0,90)
+	location.position = Vector2(0,146)
 	location.add_theme_stylebox_override("normal",Porch.surface(Porch.PINE, INK))
 	location.add_theme_color_override("font_color",Porch.PAPER)
 	for bar in [actions,zoom]:
@@ -142,6 +162,14 @@ func update_mode(outdoors: bool) -> void:
 	mode = Settings.get_v("hud_mode","minimal")
 	plaque.visible = mode != "ambient"
 	location.visible = mode == "full"
+	home.visible = world.area in ["station","street"]
+	if home.visible:
+		var dx:float = (world.PLAZA_EXIT.x if world.area=="station" else world.Heights.DOORS.room102.x)-world.player.position.x
+		var title := "Room 102"
+		if world.pending_spot.get("home",false): title="Stop walking"
+		elif absf(dx)>50: title="Room 102  >" if dx>0 else "<  Room 102"
+		else: title="Room 102"
+		if home.text!=title: home.text=title
 	zoom.visible = outdoors and mode == "full"
 	for i in 3: actions.get_child(i).visible = mode=="full" or (mode=="minimal" and i==1)
 	actions.position.x = 1255 if mode=="ambient" else 1190 if mode=="minimal" else 1064

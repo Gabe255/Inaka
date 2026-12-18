@@ -157,6 +157,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 		"ramen_inside", "arcade_inside", "furniture", "library": _new_interior(id)
 		"shopping", "community", "shrine": _new_outdoor(id)
 		_: _district(id)
+	if id=="station":
+		paths = Footpaths.new()
+		paths.setup(self,bounds,Vector2(768,420))
 	var look := CharacterPresets.player(Game.appearance,Game.look,Game.flags)
 	player = Player3Q.new()
 	player.setup(look)
@@ -673,7 +676,7 @@ func _district(id: String) -> void:
 			wall(Rect2(96, 160, 1344, 128))
 			paint(14,10,32,16,"paver_a")
 			paint(14,16,32,16,"curb_top")
-			prop("lane_lamp",Vector2(560,373))
+			prop("lane_lamp",Vector2(539,373))
 			prop("lane_bed1",Vector2(690,348))
 			prop("lane_bed2",Vector2(952,349))
 			prop("lane_cooler",Vector2(602,348))
@@ -701,7 +704,7 @@ func _district(id: String) -> void:
 			prop("danbini", Vector2(1210, 380))
 			spot(Vector2(845, 350), "Ticket gate", "Train tickets", func(): _open_shop("train"), 65)
 			spot(Vector2(300, 560), "Bus shelter", "Timetable", func(): _open_shop("bus"), 60)
-			_exit_to(Vector2(1470, 490), "street", Heights.ARRIVALS.station, "right")
+			_exit_to(PLAZA_EXIT, "street", Heights.ARRIVALS.station, "right")
 		"ramen":
 			paint(0, 18, 47, 22, "asphalt")
 			prop("ren_ramen", Vector2(440, 380))
@@ -803,6 +806,15 @@ func _render_neighborhood_menu(message: String) -> void:
 	scroll.add_child(rows)
 	var first: Button = null
 	if shop_mode == "map":
+		if area in ["street","station"]:
+			first = _menu_button(rows,"Walk home   ·   Room 102",walk_home)
+			_life_label(rows,"Leave Minami Station to the right. Follow the lane to the green door under the balcony. Steer to cancel.")
+		elif area=="room102":
+			_life_label(rows,"You’re home. The door at the bottom leads to Sakura Heights.")
+		elif area in ["country","coast"]:
+			_life_label(rows,"Take the return train on the left to Minami Station. Open Michi there to walk home.")
+		else:
+			_life_label(rows,"Home   ·   Room 102, Sakura Heights. Open Michi in Sakura Heights to walk to the green door.")
 		for id in AREAS:
 			var l := Label.new()
 			var visited: Array = Game.flags.get("districts_visited", [])
@@ -813,7 +825,8 @@ func _render_neighborhood_menu(message: String) -> void:
 		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk / Shrine\nSakura Heights — Shopping Lane — Community — Neon\nTrain: Station ↔ Coast / Countryside"
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rows.add_child(note)
-		first = _menu_button(rows, "Memory Lane", func(): _open_shop("memories"))
+		var memories := _menu_button(rows, "Memory Lane", func(): _open_shop("memories"))
+		if not first: first = memories
 	elif shop_mode == "memories":
 		var entries: Array = Game.flags.get("hidden_memories", [])
 		if entries.is_empty():
@@ -988,7 +1001,7 @@ func _finish_journey() -> void:
 
 
 # ------------------------------------------------------------------------------------------ actions
-func go(id: String, at: Vector2, face := "down") -> void:
+func go(id: String, at: Vector2, face := "down", continue_home := false) -> void:
 	if _transit or journey_active or not cinema_id.is_empty() or id not in AREAS: return
 	_transit = true
 	track_wet_shoes = area in OUTDOOR and id not in OUTDOOR and Clock.raining()
@@ -1016,7 +1029,8 @@ func go(id: String, at: Vector2, face := "down") -> void:
 		transition_caption.hide()
 		_transit = false
 		if is_instance_valid(player): player.busy = false
-		_check_intro())
+		_check_intro()
+		if continue_home: walk_home())
 
 
 
@@ -1382,6 +1396,26 @@ func _tap(screen: Vector2) -> void:
 	else:
 		pending_spot = chosen.duplicate()
 		navigate(chosen.pos, chosen.r)
+
+const PLAZA_EXIT := Vector2(1470,490)
+
+func walk_home() -> void:
+	if area not in ["station","street"] or _transit or journey_active or dialog.visible or not cinema_id.is_empty(): return
+	if shop_panel.visible:
+		if shop_mode!="map": return
+		_close_shop()
+	if player.sitting: player.sit(false)
+	var at_station := area=="station"
+	var goal:Vector2 = PLAZA_EXIT if at_station else Heights.DOORS.room102
+	var reach := 65 if at_station else 46
+	var arrive := func():
+		if at_station: go("street",Heights.ARRIVALS.station,"right",true)
+		else: go("room102",Vector2(240,410),"up")
+	if player.position.distance_to(goal)<reach:
+		arrive.call()
+		return
+	pending_spot={"pos":goal,"r":reach,"fn":arrive,"home":true}
+	navigate(goal,reach)
 
 func _camera() -> void:
 	_open_shop("photos")

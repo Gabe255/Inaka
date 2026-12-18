@@ -113,7 +113,7 @@ func _cables() -> void:
 			w.add_child(wire)
 
 func _interactions() -> void:
-	w.spot(DOORS.room102,"Room 102","Go home",func(): w.go("room102",Vector2(240,410),"up"))
+	w.spot(DOORS.room102,"Room 102","Enter Room 102",func(): w.go("room102",Vector2(240,410),"up"))
 	for x in [443,723]:
 		w.spot(Vector2(x,326),"Room 101" if x == 443 else "Room 103","Knock",func(): w.say(["No answer. A television murmurs behind the door."]))
 	w.spot(DOORS.cafe,"Café Komorebi","Enter",w._enter_cafe)
