@@ -39,3 +39,23 @@ static func theme(font_size := 19) -> Theme:
 	ring.set_border_width_all(3)
 	t.set_stylebox("focus", "Button", ring)
 	return t
+
+# Keep input immediate. Animate the art into place without delaying focus.
+static func arrive(view: Control, destination: Vector2, offset := Vector2(0,16)) -> void:
+	var active: Tween = view.get_meta("entrance") if view.has_meta("entrance") else null
+	if active and active.is_valid(): active.kill()
+	view.position = destination
+	view.modulate.a = 1
+	if Settings.get_v("reduced_motion",false): return
+	view.position += offset
+	view.modulate.a = 0
+	var tw := view.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	view.set_meta("entrance",tw)
+	tw.tween_property(view,"position",destination,0.22)
+	tw.tween_property(view,"modulate:a",1.0,0.16)
+
+static func feedback(b: Button) -> void:
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.button_down.connect(func(): b.modulate = Color("#ffdaae"))
+	b.button_up.connect(func(): b.modulate = Color.WHITE)
+	b.focus_exited.connect(func(): b.modulate = Color.WHITE)

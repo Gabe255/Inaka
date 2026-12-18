@@ -60,6 +60,10 @@ var shop_panel: PanelContainer
 var shop_content: VBoxContainer
 var wallet_btn: Button
 var shop_mode := ""
+const Pocket = preload("res://scripts/ui/Pocket.gd")
+var from_phone := false
+var phone_selection := 0
+var scrim: ColorRect
 var shop_was_paused := false
 const Districts = preload("res://scripts/world3q/Districts.gd")
 const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine", "ramen_inside", "arcade_inside", "furniture", "library"]
@@ -484,7 +488,7 @@ func _render_home_menu(message: String) -> void:
 	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.custom_minimum_size = Vector2(550, 394)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	shop_content.add_child(scroll)
@@ -753,7 +757,7 @@ func _render_neighborhood_menu(message: String) -> void:
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shop_content.add_child(summary)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.custom_minimum_size = Vector2(550, 394)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	shop_content.add_child(scroll)
@@ -812,6 +816,7 @@ func _menu_button(parent: Control, caption: String, callback: Callable) -> Butto
 	b.text = caption
 	b.custom_minimum_size = Vector2(0, 46)
 	b.pressed.connect(callback)
+	Porch.feedback(b)
 	parent.add_child(b)
 	return b
 
@@ -1179,7 +1184,7 @@ func _process(delta: float) -> void:
 		var lead := player.velocity.limit_length(118) * 0.19
 		cam.position = cam.position.lerp(Vector2(0,-50)+lead,1.0-exp(-4*delta))
 	if _transit or journey_active or not cinema_id.is_empty(): return
-	if shop_panel.visible: return
+	if shop_panel.visible or taking_photo: return
 	if not dialog.visible: _sync_people()
 	if not pending_spot.is_empty() and not dialog.visible:
 		if player.analog.length() > 0.1 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
@@ -1213,10 +1218,7 @@ func _process(delta: float) -> void:
 	if focus:
 		prompt.text = "%s   %s" % [_key("interact"), focus.verb]
 		if focus.verb in ["Enter","Talk","Walk south","Look","Read"]: prompt.text += "  ·  " + focus.label
-		prompt.visible = true
-		var sp := Vector2(672,666)
-		prompt.reset_size()
-		prompt.position = Vector2(clampf(sp.x - prompt.size.x / 2, 12, 1332 - prompt.size.x), maxf(80, sp.y))
+		overlay.show_prompt()
 	else:
 		prompt.visible = false
 
@@ -1235,7 +1237,7 @@ func _key(action: String) -> String:
 	return "[E]"
 
 func _unhandled_input(e: InputEvent) -> void:
-	if _transit or player == null: return
+	if taking_photo or _transit or player == null: return
 	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION: return
 	if not cinema_id.is_empty():
 		if e.is_action_pressed("cancel"):
@@ -1252,7 +1254,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if shop_panel.visible:
 		if e.is_action_pressed("cancel"):
-			_close_shop()
+			if from_phone and shop_mode!="phone": _open_shop("phone")
+			else: _close_shop()
 			get_viewport().set_input_as_handled()
 		return
 	if dialog.visible:
@@ -1408,7 +1411,7 @@ func _render_life_menu(message: String) -> void:
 	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(550, 400)
+	scroll.custom_minimum_size = Vector2(550, 394)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	shop_content.add_child(scroll)
@@ -1418,13 +1421,8 @@ func _render_life_menu(message: String) -> void:
 	var first: Button = null
 	if not message.is_empty(): _life_label(rows, message)
 	match shop_mode:
-		"phone":
-			_life_label(rows, Clock.clock_text() + " · " + Clock.date_text())
-			for app in [["Mochi · Messages","messages"],["Michi · Map","map"],["Sora · Weather","weather"],["Hibi · Photo memories","photos"],["Nikki · Journal","journal"],["Oto · Music","music"],["Chirpy · Neighborhood feed","feed"],["YenGo · Wallet and bag","bag"],["Memory Lane","memories"]]:
-				var b := _menu_button(rows, app[0], _open_shop.bind(app[1]))
-				if first == null: first = b
 		"messages":
-			for line in Life.messages(Clock.day_index(), Clock.raining()): _life_label(rows, line)
+			Pocket.messages(self,rows)
 			first = _menu_button(rows, "Send a hello to the group", _send_hello)
 		"weather":
 			_life_label(rows, "Now: " + Clock.weather_now().capitalize())
@@ -1435,22 +1433,29 @@ func _render_life_menu(message: String) -> void:
 			for entry in Life.entries(Game.flags, "daily_journal"):
 				_life_label(rows, "Day %d · %s" % [int(entry.day) + 1, Districts.title(entry.area)])
 		"photos":
-			first = _menu_button(rows, "Save a photo memory of this place", _photo_memory)
-			for entry in Life.entries(Game.flags, "photo_memories"):
-				_life_label(rows, "%s · Day %d · %s" % [Districts.title(entry.area), int(entry.day) + 1, entry.weather])
-			for entry in Life.entries(Game.flags, "photo_memories"):
-				var path: String = entry.get("file", "")
-				if path.begins_with("user://photos/") and FileAccess.file_exists(path):
+			first = _menu_button(rows, "Pika   /   Take a photo", _photo_memory)
+			var album := Life.entries(Game.flags,"photo_memories")
+			if album.is_empty(): _life_label(rows,"Your photos will appear here, on this device.")
+			else:
+				photo_index = posmod(photo_index,album.size())
+				var entry: Dictionary = album[photo_index]
+				_life_label(rows,"%s    /    Day %d    %s    %s    %s" % [Districts.title(entry.area),int(entry.day)+1,entry.get("time",""),entry.get("season",""),str(entry.weather).capitalize()])
+				var path: String = entry.get("file","")
+				if path.begins_with("user://photos/") and path==path.simplify_path() and FileAccess.file_exists(path):
 					var img := Image.load_from_file(path)
 					if img and not img.is_empty():
-						img.resize(320, 180, Image.INTERPOLATE_NEAREST)
 						var photo := TextureRect.new()
 						photo.texture = ImageTexture.create_from_image(img)
-						photo.custom_minimum_size = Vector2(320, 180)
+						photo.custom_minimum_size = Vector2(320,202)
 						photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 						photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 						rows.add_child(photo)
-			_life_label(rows, "Photos stay on your device. If image saving is unavailable, the location memory remains.")
+				if album.size()>1:
+					var nav := HBoxContainer.new()
+					rows.add_child(nav)
+					for step in [-1,1]:
+						var btn := _menu_button(nav,"Earlier" if step<0 else "Later",_browse_photo.bind(step))
+						btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		"music":
 			_life_label(rows, "Neighborhood lo-fi · Original soundtrack")
 			first = _menu_button(rows, "Pause music" if radio_on else "Play music", _toggle_music)
@@ -1487,31 +1492,40 @@ func _send_hello() -> void:
 	Game.flags["hello_day"] = day
 	_render_shop("Daichi: THERE YOU ARE. Hana: Hope you have a lovely day!" + _commerce_save_note())
 
+var taking_photo := false
 func _photo_memory() -> void:
-	var added := Life.photo(Game.flags, area, Clock.day_index(), Clock.weather_now())
-	if not added:
-		_render_shop("You already recorded this place today.")
+	if taking_photo or shop_mode != "photos": return
+	if DisplayServer.get_name() == "headless":
+		_render_shop("The camera needs a display.")
 		return
-	# Capture only the game viewport, never a device screen or external content.
-	shop_panel.hide()
-	wallet_btn.hide()
-	var was_hud := hud.visible
+	taking_photo = true
+	var paused := Clock.paused
+	Clock.paused = true
 	hud.hide()
-	player.busy = true
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		var picture := get_viewport().get_texture().get_image()
-		if picture and not picture.is_empty():
-			var dir := "user://photos/"
-			DirAccess.make_dir_recursive_absolute(dir)
-			var name := "%d_%s.png" % [Clock.day_index(), area]
-			if picture.save_png(dir + name) == OK:
-				var album: Array = Game.flags["photo_memories"]
-				album[-1]["file"] = dir + name
-	hud.visible = was_hud
-	wallet_btn.show()
-	shop_panel.show()
-	_render_shop("Memory saved." + _commerce_save_note())
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	hud.show()
+	Clock.paused = paused
+	taking_photo = false
+	var album := Life.entries(Game.flags,"photo_memories")
+	var dir := "user://photos/"
+	var n := album.size()
+	var base := dir + "%d_%s_" % [Clock.day_index(),area]
+	while FileAccess.file_exists(base+str(n)+".png"): n += 1
+	var path := base+str(n)+".png"
+	if not picture or picture.is_empty() or DirAccess.make_dir_recursive_absolute(dir)!=OK or picture.save_png(path)!=OK:
+		_render_shop("Couldn’t save the picture. Check available storage.")
+		return
+	album.append({"area":area,"day":Clock.day_index(),"season":Clock.season(),"time":Clock.clock_text(),
+		"weather":Clock.weather_now(),"file":path})
+	Game.flags.photo_memories = album
+	photo_index = album.size()-1
+	_render_shop("Saved to Hibi." + _commerce_save_note())
+
+var photo_index := -1
+func _browse_photo(step: int) -> void:
+	photo_index += step
+	_render_shop()
 
 func _toggle_music() -> void:
 	radio_on = not radio_on
@@ -1604,20 +1618,16 @@ func _refresh_wallet() -> void:
 		overlay.refresh()
 
 func _make_shop_panel() -> void:
+	scrim = ColorRect.new()
+	scrim.color = Color("#16142d69")
+	scrim.size = Vector2(1344,756)
+	scrim.hide()
+	hud.add_child(scrim)
 	shop_panel = PanelContainer.new()
+	shop_panel.minimum_size_changed.connect(shop_panel.reset_size)
 	shop_panel.theme = Porch.theme()
 	shop_panel.position = Vector2(372, 100)
 	shop_panel.custom_minimum_size = Vector2(600, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#20383e")
-	style.border_color = Porch.HONEY
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	shop_panel.add_theme_stylebox_override("panel", style)
 	shop_content = VBoxContainer.new()
 	shop_content.add_theme_constant_override("separation", 6)
 	shop_panel.add_child(shop_content)
@@ -1635,18 +1645,18 @@ func _open_shop(mode: String) -> void:
 	if not shop_panel.visible:
 		shop_was_paused = Clock.paused
 		if mode == "pause" or Settings.get_v("pause_in_menus", true): Clock.paused = true
-	shop_mode = mode
+	if shop_mode=="phone" and mode!="phone":
+		from_phone = true
+		var app := get_viewport().gui_get_focus_owner()
+		if app and app.get_parent().name=="Apps": phone_selection = app.get_index()
+	shop_mode = "photos" if mode=="camera" else mode
+	scrim.show()
+	overlay.hide()
 	shop_panel.show()
 	_render_shop()
 
 func _pause_menu() -> void:
-	var heading := Label.new()
-	heading.text = Districts.title(area) + "    ·    " + Clock.clock_text()
-	Porch.headline(heading,36)
-	shop_content.add_child(heading)
-	var help := Label.new()
-	help.text = "Walk with WASD, the stick or a tap. E or A to interact.\nZoom with + and − or pinch with two fingers."
-	shop_content.add_child(help)
+	Pocket.panorama(shop_content,Districts.title(area),Clock.clock_text()+"    /    "+Clock.date_text(),122)
 	if area in OUTDOOR:
 		var row := HBoxContainer.new()
 		shop_content.add_child(row)
@@ -1656,7 +1666,8 @@ func _pause_menu() -> void:
 	for caption in ["Resume", "HUD", "Day length", "Motion", "Save", "Save and return to title"]:
 		var button := Button.new()
 		button.text = caption
-		button.custom_minimum_size.y = 58
+		button.custom_minimum_size.y = 48
+		Porch.feedback(button)
 		shop_content.add_child(button)
 		match caption:
 			"Resume":
@@ -1694,6 +1705,10 @@ func _render_shop(message := "") -> void:
 	for child in shop_content.get_children():
 		shop_content.remove_child(child)
 		child.queue_free()
+	Pocket.layout(self)
+	if shop_mode == "phone":
+		Pocket.home(self)
+		return
 	if shop_mode == "seeds":
 		garden.seeds()
 		return
@@ -1718,7 +1733,7 @@ func _render_shop(message := "") -> void:
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shop_content.add_child(status)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(550, 420)
+	scroll.custom_minimum_size = Vector2(550, 374)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	shop_content.add_child(scroll)
@@ -1776,6 +1791,8 @@ func _commerce_save_note() -> String:
 	return "" if Save.save(0) else " (Autosave failed; changes remain in memory.)"
 
 func _close_shop() -> void:
+	from_phone = false
+	scrim.hide()
 	shop_panel.hide()
 	shop_mode = ""
 	activity_kind = ""
@@ -1814,9 +1831,12 @@ func _next_line() -> void:
 	else:
 		dialog.present(entry, dialog_lines.is_empty())
 
+var toast_tween: Tween
 func toast_msg(t: String) -> void:
 	toast.text = t
+	if toast_tween and toast_tween.is_valid(): toast_tween.kill()
 	var tw := create_tween()
+	toast_tween = tw
 	tw.tween_property(toast, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(1.6)
 	tw.tween_property(toast, "modulate:a", 0.0, 0.4)

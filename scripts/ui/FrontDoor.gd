@@ -39,10 +39,11 @@ func setup(main: Node) -> void:
 	_process(0)
 	set_process(not Settings.get_v("reduced_motion", false))
 	var board := Panel.new()
-	board.position = Vector2(56,72)
+
 	board.size = Vector2(454,612)
 	board.add_theme_stylebox_override("panel", Porch.surface(Color("#203b40fa"), Porch.HONEY, 32))
 	add_child(board)
+	Porch.arrive(board,Vector2(56,72),Vector2(-22,0))
 	var mark := Label.new()
 	mark.text = "INAKA"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -62,7 +63,7 @@ func setup(main: Node) -> void:
 	sub.add_theme_color_override("font_color", Porch.HONEY)
 	board.add_child(sub)
 	board.add_child(menu)
-	menu.position = Vector2(46,236)
+	menu.position = Vector2(46,228)
 	menu.size.x = 362
 	menu.add_theme_constant_override("separation", 15)
 	_home()
@@ -103,6 +104,7 @@ func _clear() -> void:
 func _option(caption: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
+	Porch.feedback(button)
 	button.custom_minimum_size.y = 68
 	button.pressed.connect(action)
 	menu.add_child(button)

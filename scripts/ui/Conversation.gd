@@ -68,4 +68,4 @@ func present(text: String, last: bool, options: Array = []) -> void:
 			choices.add_child(option)
 		choices.get_child(0).grab_focus()
 	size = Vector2(980, height)
-	position = Vector2(182, 690 - height)
+	Porch.arrive(self,Vector2(182,690-height),Vector2(0,12))

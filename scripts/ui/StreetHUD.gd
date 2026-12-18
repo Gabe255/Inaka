@@ -48,6 +48,7 @@ func _button(bar: Control, title: String, action: Callable, icon := "") -> Butto
 		panel.shadow_color = Color("#5b384bc0")
 		b.add_theme_stylebox_override(state,panel)
 		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",INK)
+	Porch.feedback(b)
 	bar.add_child(b)
 	b.pressed.connect(action)
 	return b
@@ -97,7 +98,12 @@ func setup(w: Node) -> void:
 	prompt.add_theme_font_size_override("font_size",19)
 	prompt.add_theme_stylebox_override("normal",Porch.surface(GLASS,RIM,23))
 	prompt.add_theme_color_override("font_color",Porch.PAPER)
-	prompt.mouse_filter = MOUSE_FILTER_IGNORE
+	prompt.mouse_filter = MOUSE_FILTER_STOP
+	prompt.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	prompt.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+			prompt.accept_event()
+			_use())
 	add_child(prompt)
 	prompt.hide()
 	use = _button(self,"A",_use)
@@ -107,6 +113,14 @@ func setup(w: Node) -> void:
 	radius *= clampf(float(Settings.get_v("touch_size",1.0)),0.72,1.35)
 	use.modulate.a = float(Settings.get_v("touch_opacity",0.8))
 	visibility_changed.connect(reset)
+
+var last_prompt := ""
+func show_prompt() -> void:
+	if prompt.visible and last_prompt == prompt.text: return
+	last_prompt = prompt.text
+	prompt.reset_size()
+	prompt.show()
+	Porch.arrive(prompt,Vector2(roundf(672-prompt.size.x/2),666),Vector2(0,9))
 
 func _use() -> void:
 	if world.focus: world._use(world.focus)
