@@ -222,12 +222,15 @@ func test_cast_sheets() -> void:
 		var it := CharacterCatalog.item("sheet_" + id)
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
-		eq(Vector2i(t.get_size()), Vector2i(96 * 9, 96 * 4), "%s sheet is 9x4 frames of 96" % id)
+		var fw := 64 if id == "player_gold" else 96
+		eq(Vector2i(t.get_size()), Vector2i(fw * 9, 96 * 4), "%s sheet is 9x4" % id)
 		# every frame has a character in it, feet near the baseline
 		var img := t.get_image()
 		for row in 4:
 			for col in 9:
-				var used := img.get_region(Rect2i(col * 96, row * 96, 96, 96)).get_used_rect()
+				var used := img.get_region(Rect2i(col * fw, row * 96, fw, 96)).get_used_rect()
+				if id == "player_gold":
+					eq(used.end.y,92,"Golden hour foot baseline")
 				ok(used.size.y > 40 and used.end.y >= 88 and used.end.y <= 96, "%s r%d c%d has a sprite on the baseline (%s)" % [id, row, col, used])
 	var spr := LayeredSprite.new(); add_child(spr)
 	spr.set_appearance(CharacterPresets.make("hana"))
@@ -236,6 +239,14 @@ func test_cast_sheets() -> void:
 	eq(spr.current_frame(), 1 * 9 + 2, "walk left starts at row 1, column 2")
 	var d := CharacterAppearance.from_dict(CharacterPresets.make("ren").to_dict())
 	eq(d.get_item("sheet"), "sheet_ren", "sheet look survives save/load")
+	var gold := CharacterPresets.make("player_gold")
+	gold.colors.head = "#ff9372"
+	spr.set_appearance(CharacterAppearance.from_dict(gold.to_dict()))
+	eq(spr.layer_count(),3,"separate headphone and trouser accents")
+	for layer in spr._layers:
+		eq(layer.sprite.offset,Vector2(-32,-92),"compact pivot")
+		eq(layer.sprite.frame,11,"compact layers stay in step")
+		if layer.part == "head": eq(layer.sprite.modulate,Color("#ff9372"),"saved accent")
 	spr.queue_free()
 
 

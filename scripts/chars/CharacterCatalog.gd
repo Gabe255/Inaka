@@ -169,8 +169,12 @@ static func validate_hd(cast: Dictionary, layers: Dictionary) -> Array:
 			if id.is_empty() or seen.has(id): errors.append("Invalid or repeated HD id "+id)
 			seen[id] = true
 			if entry.get("files",{}).is_empty(): errors.append("No HD artwork for "+id)
+			var compact := id == "sheet_player_gold"
+			var size := Vector2(576,384) if compact else Vector2(864,384)
+			if compact and (entry.get("frame") != [64.0,96.0] or entry.get("pivot") != [32.0,92.0]):
+				errors.append("Golden hour needs 64 × 96 cells with feet at (32,92).")
 			for path in entry.get("files",{}).values():
 				var tex := load(path) as Texture2D if ResourceLoader.exists(path) else null
-				if not tex or tex.get_size()!=Vector2(864,384):
-					errors.append("%s requires an 864 × 384 PNG." % id)
+				if not tex or tex.get_size()!=size:
+					errors.append("%s requires a %s PNG." % [id,size])
 	return errors

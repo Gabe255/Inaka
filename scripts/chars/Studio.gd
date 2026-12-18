@@ -163,7 +163,7 @@ func _place() -> void:
 	if is_instance_valid(compare_btn):
 		compare_btn.text = "Close-up" if street.visible else "On street"
 		status.text = "%s   /   %s   /   %d×" % [DIRS[dir_i].capitalize(), ANIMS[anim_i].capitalize(),int(stage.scale.x)]
-		if look.uses_sheet(): status.text += "    •    Edits switch to layers"
+		if look.uses_sheet(): status.text += "    •    Changing pieces switches to layers"
 
 func _compare() -> void:
 	street.visible = not street.visible
@@ -194,8 +194,9 @@ func _refresh() -> void:
 		rows[slot].row.visible = not hd or not CharacterCatalog.items_for(slot,"hd").is_empty()
 		rows[slot].label.modulate.a = 0.45 if look.uses_sheet() else 1.0
 		var id := look.get_item(slot)
-		var it := CharacterCatalog.item(id)
-		rows[slot].label.text = it.get("label", OPTIONAL_NONE) if id != "" else OPTIONAL_NONE
+		var it := _accent(slot)
+		if it.is_empty(): it = CharacterCatalog.item(id)
+		rows[slot].label.text = it.get("label", OPTIONAL_NONE) if not it.is_empty() else OPTIONAL_NONE
 		var cb: Button = rows[slot].color
 		var pals: Array = it.get("palettes", [])
 		cb.disabled = pals.is_empty()
@@ -237,9 +238,14 @@ func _cycle(slot: String, step: int) -> void:
 	# a new item that excludes something: the excluded slot is dropped by enforce_rules
 	_refresh()
 
+func _accent(slot: String) -> Dictionary:
+	return CharacterCatalog.item(look.get_item("sheet")).get("accents",{}).get(slot,{})
+
 func _color(slot: String, step: int) -> void:
-	_to_layers()
-	var it := CharacterCatalog.item(look.get_item(slot))
+	var it := _accent(slot)
+	if it.is_empty():
+		_to_layers()
+		it = CharacterCatalog.item(look.get_item(slot))
 	var pals: Array = it.get("palettes", [])
 	if pals.is_empty():
 		return

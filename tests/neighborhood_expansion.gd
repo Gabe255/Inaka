@@ -71,7 +71,7 @@ func _ready() -> void:
 	print("Neighborhood result: ", failures, " failures")
 	w.queue_free()
 	# Let the audio mixer release stopped streams before engine shutdown.
-	await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.6).timeout
 	get_tree().quit(1 if failures else 0)
 
 func _use_label(w: Node, label: String) -> void:

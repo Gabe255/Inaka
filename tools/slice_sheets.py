@@ -135,11 +135,19 @@ NAMES = {"player_m": "You (he)", "player_f": "You (she)", "hana": "Hana", "mika"
 if __name__ == "__main__":
     ids = sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SRC) if f.endswith(".png"))
     for cid in ids: build(cid)
-    allids = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
+    # Other pipelines share this directory and may write several PNGs per item.
+    catalog = os.path.join(OUT, "sheets.json")
+    extra = []
+    if os.path.exists(catalog):
+        with open(catalog) as f:
+            extra = [item for item in json.load(f)["items"] if "frame" in item]
+    reserved = {os.path.basename(path) for item in extra for path in item["files"].values()}
+    allids = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png") and f not in reserved)
     man = {"schema": 1, "frame": [FW, FH], "cols": COLS, "rows": 4, "pivot": [FW // 2, FH - 4],
            "directions": {"down": 0, "left": 1, "right": 2, "up": 3},
            "anims": {"idle": [0], "blink": [1], "walk": [2, 3, 4, 5], "sit": [6], "interact": [7, 8]},
            "items": [{"id": "sheet_" + i, "slot": "sheet", "label": NAMES.get(i, i.capitalize()), "files": {"main": "res://assets/characters/sheets/%s.png" % i},
                       "tint": "#ffffff", "palettes": [], "excludes": [],
                       "license": "director-supplied art (art_src/cast/%s.png), cleaned and resampled by tools/slice_sheets.py" % i} for i in allids]}
-    with open(os.path.join(OUT, "sheets.json"), "w") as f: json.dump(man, f, indent=1)
+    man["items"].extend(extra)
+    with open(catalog, "w") as f: json.dump(man, f, indent=1, ensure_ascii=False)

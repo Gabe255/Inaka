@@ -96,18 +96,22 @@ func _build() -> void:
 	_restack()
 	_apply_frame()
 
-## A full-body hand-made sheet: one sprite, its own frame size and animation table.
+## Full body and optional accent layers share the sheet's pivot and timeline.
 func _build_sheet(id: String) -> void:
 	_cat = CharacterCatalog.sheets()
-	var piv: Array = _cat.get("pivot", [48, 92])
-	var s := Sprite2D.new()
-	s.texture = CharacterCatalog.texture(id, "main")
-	s.centered = false
-	s.offset = Vector2(-piv[0], -piv[1])
-	s.hframes = int(_cat.get("cols", 9))
-	s.vframes = int(_cat.get("rows", 4))
-	add_child(s)
-	_layers.append({"sprite": s, "slot": "sheet", "part": "main", "missing": false})
+	var entry := CharacterCatalog.item(id)
+	var piv: Array = entry.get("pivot",_cat.pivot)
+	for part in entry.files:
+		var s := Sprite2D.new()
+		s.texture = CharacterCatalog.texture(id, part)
+		s.centered = false
+		s.offset = Vector2(-piv[0], -piv[1])
+		s.hframes = int(_cat.cols)
+		s.vframes = int(_cat.rows)
+		if part != "main":
+			s.modulate = appearance.color(part)
+		add_child(s)
+		_layers.append({"sprite": s, "slot": "sheet", "part": part, "missing": false})
 	_apply_frame()
 
 ## z order from the catalog order table for the current direction.

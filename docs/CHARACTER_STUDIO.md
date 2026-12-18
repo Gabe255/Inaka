@@ -41,3 +41,11 @@ From the title open Character Studio. Pick Street or Weekend from Outfit, then O
 [Street](wardrobe/street.png) · [Weekend](wardrobe/weekend.png) · [Close-up](wardrobe/studio.png)
 
 Both outfits reuse the director-supplied HD layers in assets/characters/hd with new tint choices and a short-sleeve clipping shader. No external reference pixels or new character sheets were imported.
+
+## Golden hour · current male benchmark
+
+The director's newer yellow-headphone board supersedes the white headphones for this preset only. Fresh male starts and a fresh Take a walk use player_gold. For an existing save, choose You · Golden hour in Studio. Head and Bottom colors stay on this sheet. Switching pieces or outfits explicitly uses the older editable wardrobe. Existing saves and 96 × 96 sheets retain their original IDs and pivots.
+
+Run `godot --headless --script tools/gold_atlas.gd` then reimport. The isolated source has 15 poses. The importer reduces them to 25 colors, mirrors the right profile, and writes three aligned transparent 576 × 384 atlases. Cells measure 64 × 96 with pivot (32,92), 86 visible pixels standing and 72 seated. The actor keeps its foot collider. All three parts share nearest sampling, frame, pivot and sorting origin. The two tint masks contain selected color clusters, not removable garments.
+
+The walk uses two contacts, a passing pose and neutral. Jog uses faster playback. Blink holds idle and interaction reuses passing and neutral poses. A separate wristwatch, distinct blink, hand reach and a stronger opposing arm swing still need art review. Check [scale beside Fumi](gold/studio.png) before drawing other characters.

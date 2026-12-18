@@ -121,6 +121,46 @@
    "palettes": [],
    "excludes": [],
    "license": "director-supplied art (art_src/cast/ren.png), cleaned and resampled by tools/slice_sheets.py"
+  },
+  {
+   "id": "sheet_player_gold",
+   "slot": "sheet",
+   "label": "You · Golden hour",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "files": {
+    "main": "res://assets/characters/sheets/player_gold.png",
+    "head": "res://assets/characters/sheets/player_gold_head.png",
+    "bottom": "res://assets/characters/sheets/player_gold_bottom.png"
+   },
+   "accents": {
+    "head": {
+     "label": "Headphones",
+     "palettes": [
+      "#ffffff",
+      "#ff9372",
+      "#d4ffaa"
+     ]
+    },
+    "bottom": {
+     "label": "Cargo pants",
+     "palettes": [
+      "#ffffff",
+      "#b3d6ff",
+      "#c39b83"
+     ]
+    }
+   },
+   "tint": "#ffffff",
+   "palettes": [],
+   "excludes": [],
+   "license": "Original INAKA art generated from director reference, art_src/gold/poses.png via tools/gold_atlas.gd"
   }
  ]
 }
