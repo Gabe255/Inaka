@@ -2,6 +2,9 @@
 Version 2.1 • Mandatory requirements and animation contract • December 18, 2026
 Repository: Gabe255/inaka, existing main branch. Engine: Godot 4.3, GDScript, GL Compatibility. Treat this file as the shared production brief for GPT/Astra, Codex and Claude Code. **Do not create a replacement repository or generic browser prototype.**
 
+## Mandatory December 2026 expansion — read before implementation
+Read [STORY_EXPANSION.md](STORY_EXPANSION.md) and [PRODUCTION_EXPANSION.md](PRODUCTION_EXPANSION.md) in full. These are the latest director-approved direction and supplement this master specification. **INAKA is a story-driven open-world romance RPG, not a life simulator.** Where earlier wording conflicts, the newer narrative and production direction governs; preserve all nonconflicting approved requirements. Both Claude Code and Codex must read these documents before changing gameplay. Narrative outlines and QA plans are not evidence of implementation.
+
 ## Director's mandatory requirements — December 18, 2026
 
 **ART STYLE: Cozy Chunky Japanese Pixel Art, inspired by Japanese Rural Life Adventure (original artwork only).** Slightly chibi game characters, large expressive heads, simple readable shapes, bold dark outlines, warm bright colors, two-to-three-tone discrete shading, elevated three-quarter top-down view. No blur, gradients, anti-aliasing, halos, smooth anime illustrations or programmatically drawn placeholder characters. Modern Japanese city and modern streetwear, not rural fantasy.
