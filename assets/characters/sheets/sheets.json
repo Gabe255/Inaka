@@ -135,12 +135,15 @@
    "slot": "sheet",
    "label": "You (she)",
    "files": {
-    "main": "res://assets/characters/sheets/player_f.png"
+    "main": "res://assets/characters/cast/player_f.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/player_f.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "INAKA scarf adaptation, see docs/CAST.md",
+   "frame": [64,96],
+   "pivot": [32,92],
+   "motion": {"main":"res://assets/characters/cast/player_f.tres"}
   },
   {
    "id": "sheet_player_m",

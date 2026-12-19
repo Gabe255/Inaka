@@ -223,7 +223,7 @@ func test_cast_sheets() -> void:
 		ok(not it.is_empty(), "sheet for %s in manifest" % id)
 		var t: Texture2D = CharacterCatalog.texture("sheet_" + id, "main")
 		# The main cast is built from the Denim sheet (tools/cast_from_denim.py): same 20-column layout.
-		var denim_layout: bool = id in ["player_denim","hana","mika","ren","daichi","fumi"]
+		var denim_layout: bool = id in ["player_denim","player_f","hana","mika","ren","daichi","fumi"]
 		var fw := 64 if id in ["player_gold","player_stride"] or denim_layout else 96
 		var columns := 20 if denim_layout else 9
 		eq(Vector2i(t.get_size()), Vector2i(fw * columns, 96 * 4), "%s sheet dimensions" % id)

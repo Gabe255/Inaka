@@ -15,3 +15,9 @@ Reference pictures are for vibe only; the final art is our own.
 ## Side characters
 - **Daichi**, 19: your best friend. Spiky white hair, yellow-tinted glasses, ear piercings, yellow hoodie under an orange jacket. Loud hype-man.
 - **Grandma Fumi**: landlady, runs the bathhouse. Long wavy silver hair, round glasses, cream floral long cardigan, brown vest, green skirt, little brown satchel. Warm and teasing.
+
+## Scarf and the Sakura Heights lineup
+
+[Godot street capture](cast_review/lineup.png) shows Denim, the female lead, Hana, Mika, Ren, Daichi and Fumi. Run tests/cast_walk.tscn with a display and an isolated profile to capture user://lineup.png. Headless runs check clip selection only.
+
+The female lead uses INAKA reference artwork adapted with OpenAI ImageGen in art_src/scarf/source.png. The Godot tool tools/scarf.gd prepares assets/characters/cast/player_f.png for the 64×96 layout with feet at (32,92). Right mirrors left. Idle includes held frames. Phone, wave and interact share one gesture per direction pending dedicated art. The original sheet remains in assets/characters/sheets.

@@ -82,3 +82,7 @@ Regression tests: `tests/opening_flow.tscn` (title-to-Room-102 opening, interact
 - `tools/compose_themes.py` → `assets/music/themes/` (Fumi "Windowsill" in 7 arrangements, Sakura Heights, Daichi). All original.
 - `tools/cast_from_denim.py` → `assets/characters/cast/`: the main cast rebuilt from the protagonist's Denim sheet (same proportions, outline, all 80 frames), recoloured with their own hair and outfits. Catalog points `sheet_<id>` there; old sheets kept for reference.
 - Tests: `tests/story.tscn` (routines, a message played with real input, every beat in order, after-effects).
+
+## Cast follow-up
+
+Keep player_f on the cast atlas. Give her separate phone, wave and interaction artwork, then check the phone pose in gameplay. Run tests/runner.tscn and tests/cast_walk.tscn in isolated profiles. Review movement in motion as the lineup only captures one instant.
