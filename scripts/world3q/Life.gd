@@ -1,5 +1,5 @@
 extends RefCounted
-const MENUS := {"phone":"INAKA Phone","messages":"Mochi","weather":"Sora · Forecast","journal":"Nikki · Daily journal","photos":"Hibi · Photo memories","music":"Oto · Music","feed":"Chirpy · Local feed","activity":"A little activity"}
+const MENUS := {"friends":"Tomo · Friends", "phone":"INAKA Phone","messages":"Mochi","weather":"Sora · Forecast","journal":"Nikki · Daily journal","photos":"Hibi · Photo memories","music":"Oto · Music","feed":"Chirpy · Local feed","activity":"A little activity"}
 static func entries(flags: Dictionary, key: String) -> Array:
 	var value = flags.get(key, [])
 	return value if value is Array else []

@@ -27,7 +27,7 @@ const ITEMS := {
 	"sakura": {"name": "Sakura pastry", "price": 240},
 }
 static func title(mode: String) -> String:
-	return {"bakery":"Shopping Lane Bakery", "ramen":"Ren’s ramen", "bag": "My bag", "cafe": "Café Komorebi", "store": "Dan-Bini", "snacks": "Snack shelf", "drinks": "Drink shelf", "vending": "Vending machine"}.get(mode, "Shop")
+	return {"gift":"Give a gift", "bakery":"Shopping Lane Bakery", "ramen":"Ren’s ramen", "bag": "My bag", "cafe": "Café Komorebi", "store": "Dan-Bini", "snacks": "Snack shelf", "drinks": "Drink shelf", "vending": "Vending machine"}.get(mode, "Shop")
 
 static func stock(mode: String, season: String, hour: float) -> Array:
 	match mode:

@@ -51,6 +51,7 @@ var focus = null
 var bounds := Rect2()
 var _transit := false
 const Cinema = preload("res://scripts/world3q/Cinema.gd")
+const Bonds = preload("res://scripts/world3q/Bonds.gd")
 var cinema_id := ""
 var cinema_clock_paused := false
 var cinema_actor: Actor3Q
@@ -1332,7 +1333,35 @@ func _talk(id: String, who: Actor3Q) -> void:
 			Game.flags["fumi_recalled"] = true
 		elif Game.flags.get("latest_plant","") in ["mint","sweet_pea","tomato"]:
 			lines.append("Fumi: " + {"mint":"I could smell that mint all the way up the stairs.","sweet_pea":"Those sweet peas of yours have found the railing. Clever little things.","tomato":"I’ve washed my biggest salad bowl. Just in case."}[Game.flags.latest_plant])
+	lines.append_array(Bonds.talk(Game.flags, id, Clock.day_index()))
+	if Bonds.can_gift(Game.flags, id, Clock.day_index()) and not Commerce.owned(Game.flags).is_empty():
+		lines.append({"question": "Give %s something from your bag?" % ("Grandma Fumi" if id == "fumi" else id.capitalize()),
+			"options": ["Give a gift", "Not today"], "handler": func(i: int): _gift_choice(i, id)})
 	say(lines, func(): who.busy = false)
+
+var gift_to := ""
+func _gift_choice(index: int, id: String) -> void:
+	if index == 0:
+		gift_to = id
+		dialog_lines.clear()
+		_next_line()
+		_open_shop("gift")
+	else:
+		_next_line()
+
+func _give(item: String) -> void:
+	if shop_mode != "gift" or gift_to.is_empty() or Commerce.count(Game.flags, item) <= 0: return
+	var result: Dictionary = Bonds.gift(Game.flags, gift_to, item, Clock.day_index())
+	if result.is_empty(): return
+	var inv: Dictionary = Commerce.inventory(Game.flags)
+	inv[item] = int(inv[item]) - 1
+	if int(inv[item]) <= 0: inv.erase(item)
+	var who := gift_to
+	gift_to = ""
+	_close_shop()
+	var lines: Array = result.lines
+	lines.append_array(Bonds.pending_talk(Game.flags, who))
+	say(lines)
 
 # ------------------------------------------------------------------------------------------ per frame
 func _process(delta: float) -> void:
@@ -1636,6 +1665,17 @@ func _render_life_menu(message: String) -> void:
 	var first: Button = null
 	if not message.is_empty(): _life_label(rows, message)
 	match shop_mode:
+		"friends":
+			var names := {}
+			for k in Commerce.ITEMS: names[k] = Commerce.ITEMS[k].name
+			for id in Bonds.PEOPLE:
+				var who := "Grandma Fumi" if id == "fumi" else id.capitalize()
+				_life_label(rows, "%s   %s   %s" % [who, Bonds.hearts(Game.flags, id), Bonds.level_name(Game.flags, id)])
+				var bar := ProgressBar.new(); bar.max_value = 1.0; bar.value = Bonds.progress(Game.flags, id)
+				bar.show_percentage = false; bar.custom_minimum_size = Vector2(0, 10)
+				rows.add_child(bar)
+				_life_label(rows, Bonds.known_tastes(Game.flags, id, names))
+			_life_label(rows, "Chat once a day and share gifts. Friendship never fades while you're away.")
 		"messages":
 			if area=="room102":
 				if Game.flags.get("daichi_over",false):
@@ -1986,7 +2026,7 @@ func _render_shop(message := "") -> void:
 	Porch.headline(heading,36)
 	shop_content.add_child(heading)
 	var status := Label.new()
-	status.text = message if not message.is_empty() else ("What looks good?" if shop_mode != "bag" else "Packed for today.")
+	status.text = message if not message.is_empty() else ("Pick something they might like." if shop_mode == "gift" else ("What looks good?" if shop_mode != "bag" else "Packed for today."))
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shop_content.add_child(status)
 	var scroll := ScrollContainer.new()
@@ -1998,7 +2038,7 @@ func _render_shop(message := "") -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	var first: Button = null
-	var items: Array = Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()) if shop_mode != "bag" else Commerce.owned(Game.flags)
+	var items: Array = Commerce.stock(shop_mode, Clock.season(), Clock.hour_f()) if shop_mode not in ["bag", "gift"] else Commerce.owned(Game.flags)
 	if items.is_empty():
 		var empty := Label.new()
 		empty.text = "Nothing in your bag yet."
@@ -2008,7 +2048,10 @@ func _render_shop(message := "") -> void:
 		button.custom_minimum_size = Vector2(0, 46)
 		var id: String = entry
 		var info: Dictionary = Commerce.ITEMS[id]
-		if shop_mode == "bag":
+		if shop_mode == "gift":
+			button.text = "Give %s  ×%d" % [info.name, Commerce.count(Game.flags, id)]
+			button.pressed.connect(_give.bind(id))
+		elif shop_mode == "bag":
 			button.text = "%s  ×%d  ·  Use" % [info.name, Commerce.count(Game.flags, id)]
 			button.pressed.connect(_consume.bind(id))
 		else:
@@ -2069,8 +2112,16 @@ func say(lines: Array, done = null) -> void:
 	dialog.visible = true
 	_next_line()
 
+var choice_handler := Callable()
 func _reply_to_fumi(index: int) -> void:
-	if not dialog.choices.visible or index < 0 or index >= SmallTalk.SILL.size(): return
+	if not dialog.choices.visible or index < 0: return
+	if choice_handler.is_valid():
+		var h := choice_handler
+		choice_handler = Callable()
+		dialog.choices.hide()
+		h.call(index)
+		return
+	if index >= SmallTalk.SILL.size(): return
 	Game.flags["fumi_windowsill"] = index
 	dialog_lines.push_front("Fumi: " + SmallTalk.SILL[index][1])
 	_next_line()
@@ -2087,7 +2138,8 @@ func _next_line() -> void:
 		return
 	var entry = dialog_lines.pop_front()
 	if entry is Dictionary:
-		dialog.present(entry.question, false, [SmallTalk.SILL[0][0], SmallTalk.SILL[1][0]])
+		choice_handler = entry.get("handler", Callable())
+		dialog.present(entry.question, false, entry.get("options", [SmallTalk.SILL[0][0], SmallTalk.SILL[1][0]]))
 	else:
 		dialog.present(entry, dialog_lines.is_empty())
 

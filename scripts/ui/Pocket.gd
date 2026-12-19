@@ -6,7 +6,7 @@ const APPS := [
 	["Mochi","messages","messages"], ["Pika","camera","camera"], ["Hibi","photos","photos"],
 	["Michi","map","map"], ["Sora","weather","clear"], ["Oto","music","music"],
 	["Nikki","journal","journal"], ["Chirpy","feed","feed"], ["YenGo","bag","wallet"],
-	["Browser","browser","moon"], ["Devices","device","phone"], ["Games","games","menu"]
+	["Tomo","friends","flower"], ["Browser","browser","moon"], ["Devices","device","phone"], ["Games","games","menu"]
 ]
 
 static func layout(w: Node) -> void:

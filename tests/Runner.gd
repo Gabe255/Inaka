@@ -274,3 +274,27 @@ func test_appearance_persistence() -> void:
 	Game.appearance = {}
 	Save.load_slot(3)
 	eq(Game.appearance.get("items", {}), a.items, "appearance restored from save")
+
+func test_bonds_friendship() -> void:
+	var B = preload("res://scripts/world3q/Bonds.gd")
+	var f := {}
+	eq(B.level(f, "hana"), 0, "everyone starts as a stranger")
+	B.talk(f, "hana", 1)
+	B.talk(f, "hana", 1)
+	eq(B.points(f, "hana"), B.TALK_POINTS, "only one chat per day counts")
+	var r: Dictionary = B.gift(f, "hana", "cake", 1)
+	eq(r.kind, "loved", "Hana loves cake")
+	ok(B.gift(f, "hana", "latte", 1).is_empty(), "one gift per day")
+	eq(B.level(f, "hana"), 1, "chat + loved gift reaches Neighbour")
+	var extra: Array = B.talk(f, "hana", 2)
+	ok(extra.size() == 1 and extra[0].begins_with("Hana:"), "level-up unlocks one personal talk")
+	ok(B.talk(f, "hana", 2).is_empty(), "that talk is not repeated")
+	eq(B.taste("daichi", "mint_tea"), "disliked", "Daichi dislikes mint tea")
+	var p0: int = B.points(f, "daichi")
+	B.gift(f, "daichi", "mint_tea", 3)
+	ok(B.points(f, "daichi") > p0, "even a disliked gift never lowers friendship")
+	for day in range(10, 200): B.talk(f, "ren", day); B.gift(f, "ren", "miso_ramen", day)
+	eq(B.level(f, "ren"), B.LEVELS.size() - 1, "friendship tops out at Close friend")
+	eq(B.progress(f, "ren"), 1.0, "progress full at the top level")
+	ok("Loves" in B.known_tastes(f, "ren", {}), "Friends app remembers what they loved")
+	ok(B.hearts(f, "fumi") == "♡♡♡♡", "four empty hearts for a stranger")
