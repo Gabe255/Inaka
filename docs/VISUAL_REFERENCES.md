@@ -2,6 +2,33 @@
 
 Read with [MASTER_PROMPT.md](MASTER_PROMPT.md) and [CHARACTER_STUDIO.md](CHARACTER_STUDIO.md). Reference imagery is for visual study only, never a license to redistribute or trace third-party work. Make original characters, tiles, interfaces, music and signs. The current game's art is legacy reference, not a release quality bar.
 
+## Current visual reference board — December 19, 2026
+
+**Priority: Japanese Rural Life Adventure is the primary gameplay art reference. Eastward is excluded from the current art direction.** The following source galleries are external study references, not runtime assets. Open their actual screenshots/photos; do not treat a title or URL alone as visual inspection. The existing embedded repository images below remain available, but legacy art does not override the current brief.
+
+| Reference | Source gallery | Study target |
+|---|---|---|
+| 1. Pixel style | [Official Steam gallery](https://store.steampowered.com/app/4158870/Japanese_Rural_Life_Adventure/), [App Store screenshots](https://apps.apple.com/us/app/japanese-rural-life-adventure/id1634749545) | Chunky pixels, deliberate clusters, dark natural outlines, limited tones, warmth, simple readable props. |
+| 2. Camera and scale | [Steam community gameplay screenshots](https://steamcommunity.com/app/4158870/screenshots/), [SteamDB screenshot gallery](https://steamdb.info/app/4158870/screenshots/) | Elevated orthogonal three-quarter camera, facades and roofs, character scale, walkable spaces and occlusion. |
+| 3. Neighborhoods | [Kichijoji photo guide](https://www.gotokyo.org/en/destinations/western-tokyo/kichijoji/), [Walking route photos](https://www.gotokyo.org/en/story/walks-and-tours/kichijoji/index.html), [Shimokitazawa photo guide](https://www.gotokyo.org/en/destinations/western-tokyo/shimokitazawa/) | Contemporary Japanese architecture, small shops, cafes, streets, station approaches, residential scale. |
+| 4. University | [Waseda campus tours](https://www.waseda.jp/top/en/about/work/campus-tours), [Classroom/cafeteria/library virtual tours](https://www.waseda.jp/top/en/news/74317), [Campus facilities and photos](https://www.waseda.jp/fsci/en/about/campus-tour/) | Believable lecture halls, glass windows, courtyards, student lounges, library, cafeteria. |
+| 5. Apartments and bedrooms | [Existing apartment mood image](../assets/scenes/room_sunset/sunset.jpg), [Kichijoji neighborhood guide](https://www.gotokyo.org/en/destinations/western-tokyo/kichijoji/) | Compact genkan/kitchen/bedroom/balcony layout, desk, belongings, furniture scale; dedicated real interior photos still needed. |
+| 6. Shops and restaurants | [Sunroad shopping street](https://www.gotokyo.org/en/spot/99/), [Shimokitazawa cafes and shops](https://www.gotokyo.org/en/destinations/western-tokyo/shimokitazawa/), [Existing cafe mood image](../assets/scenes/cafe/day.jpg), [Existing ramen street](../assets/scenes/ramen_street/night.jpg) | Storefronts, readable counters, aisles, displays, cozy lighting; dedicated real interior photos still needed. |
+| 7. Horimiya | [Official episode stills](https://horimiya-anime.com/1st/story/?id=01), [Official Piece episode gallery](https://horimiya-anime.com/story/) | Everyday warmth, room lighting, natural color and composition, not anime rendering. |
+| 8. Blue Box | [Official studio series page](https://tmsanime.com/bluebox), [Official anime website](https://aonohako-anime.com) | Bright sky, sports halls, daylight, quiet transitions, sunset colors. |
+| 9. The Fragrant Flower Blooms with Dignity | [Official episode stills](https://kaoruhana-anime.com/story/), [Netflix media center](https://media.netflix.com/en/only-on-netflix/82024665) | Neighborhood atmosphere, warm interiors, evening palettes, emotional composition. |
+| 10. The Tunnel to Summer | [Official film site](https://www.tunneltosummer.com/) | Railway, summer light, atmospheric landscapes, cinematic transitions. No copied scene or supernatural story. |
+| 11. Sports | [Waseda sports facilities](https://www.waseda.jp/fsps/sps/en/facility/), [Tokorozawa campus photos](https://www.waseda.jp/inst/weekly/feature/2023/10/09/112149/?lng=en) | Facility proportions, courts, gyms, fields, spectator space; all sports equally polished. |
+| 12. Transportation | [Kichijoji station route photos](https://www.gotokyo.org/en/story/walks-and-tours/kichijoji/index.html), [Existing station mood image](../assets/scenes/station/sunset.jpg), [Film gallery](https://www.tunneltosummer.com/) | Station approaches and travel lighting; dedicated real carriage, aircraft, car and ferry interior references still needed. |
+| 13. Festivals | [Adachi fireworks photo guide](https://www.gotokyo.org/en/spot/ev041/index.html), [Japanese Rural Life Adventure official gallery](https://store.steampowered.com/app/4158870/Japanese_Rural_Life_Adventure/) | Lanterns, crowds, stalls, fireworks, river reflections and nighttime lighting. |
+| 14. Entertainment districts | [Shimokitazawa](https://www.gotokyo.org/en/destinations/western-tokyo/shimokitazawa/), [Existing neon street](../assets/scenes/neon_street/night.jpg) | Thrift shops, nightlife, signage; dedicated arcade/karaoke interior photos still needed. |
+| 15. Seasons | [Japanese Rural Life Adventure official gallery](https://store.steampowered.com/app/4158870/Japanese_Rural_Life_Adventure/) | Spring blossoms, green summer, autumn foliage, winter snow; consistent material palette. |
+| 16. Character design and clothing | [Existing original player reference](../art_src/cast/player_m.png), [Female player](../art_src/cast/player_f.png), [Mika](../art_src/cast/mika.png), [Hana](../art_src/cast/hana.png), [Daichi](../art_src/cast/daichi.png), [Ren](../art_src/cast/ren.png), [Fumi](../art_src/cast/fumi.png) | Preserve approved original designs; modern layered streetwear and consistent chibi scale. |
+
+Latest male protagonist visual direction: messy fluffy black hair, oversized white headphones, navy hoodie, baggy blue jeans, chunky white sneakers and white backpack (latest user description supersedes earlier backpack color for this reference). Landscape 16:9 gameplay framing, character approximately 12–16% of screen height as a composition benchmark, comfortable walking space, visible facades, no HUD in art reference screenshots. No isometric diamond camera, smooth painting, pixel filter, bloom or oversized furniture.
+
+External galleries are linked, not downloaded or reuploaded. The exact prior chat image tiles are not accessible as image bytes to this connector. Dedicated missing photo categories are explicitly marked; no fabricated filenames. If an agent lacks browser/image access, report that limitation and inspect local reference art instead. Do not copy third-party art into the game or publicly redistribute it without appropriate rights.
+
 ## Existing project images (embedded from verified repository paths)
 
 ### Camera exploration and old map
@@ -242,7 +269,7 @@ The following 168 image files were verified in the repository tree. These includ
 
 - Japanese Rural Life Adventure: outdoor, interior and night screenshots; primary style.
 - Kichijoji residential streets and Shimokitazawa shopping streets: modern architecture.
-- Unpacking: gaming room and physical placement; Eastward: restaurants and interiors.
+- Unpacking: gaming room and physical placement (secondary functional reference only).
 - Call of the Night: neon night; Weathering with You: rain and reflections; Blue Box: basketball and badminton gyms; summer festival riverside fireworks: cinematic lighting.
 - Original console and handheld packaging, device UI, fictional phone/desktop apps, vehicles, trains, airports, fashion, sports, creator recording rooms and news studios: separate production boards to be authored.
 
