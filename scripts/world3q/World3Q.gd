@@ -51,6 +51,8 @@ var focus = null
 var bounds := Rect2()
 var _transit := false
 const Cinema = preload("res://scripts/world3q/Cinema.gd")
+const Chatter = preload("res://scripts/world3q/Chatter.gd")
+var chatter: Node2D
 var cinema_id := ""
 var cinema_clock_paused := false
 var cinema_actor: Actor3Q
@@ -200,6 +202,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	add_child(atmospheric_fx)
 	atmospheric_fx.setup(player, bounds, id in OUTDOOR, track_wet_shoes)
 	_world_ignores_taps()
+	chatter = Chatter.new()
+	add_child(chatter)
+	chatter.setup(self)
 	track_wet_shoes = false
 	cam.reset_smoothing.call_deferred()
 	_update_time()

@@ -70,3 +70,7 @@ Cause: full-screen ColorRect backdrops in world space (Room 102 `dark`, the shop
 Fix: those rects use MOUSE_FILTER_IGNORE, and `build()` now calls `_world_ignores_taps()`, which sets IGNORE on every world-space Control outside a CanvasLayer, so new scenery can't bring it back.
 
 Regression tests: `tests/opening_flow.tscn` (title-to-Room-102 opening, interact only) and `tests/interiors_flow.tscn` (enter, move, exit and re-enter all seven interiors, save and continue inside Room 102). Run both with `TOUCH=1` for touch input and without it for keyboard. The touch opening run failed before the fix and passes after. All 19 scene suites and the unit runner (759 passed) pass.
+
+## Ambient speech bubbles · Claude
+
+`scripts/world3q/Chatter.gd` (added in `build()`) shows short lines above nearby NPCs: per-person lines by context (morning, day, evening, night, rain), resident fallbacks, and paired exchanges when two neighbours stand together. Ranges, cooldowns (5 s global, 18–34 s per person) and repeat avoidance are constants at the top. Bubbles ignore input, fade on their own and never set `busy`. `suppressed()` hides all bubbles and blocks new ones during dialogue, cinematics, journeys, transitions, menus/phone, photo mode and activities, so ambient chatter never interrupts a conversation. Test: `tests/chatter.tscn`.
