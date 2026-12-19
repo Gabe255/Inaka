@@ -5,6 +5,7 @@ extends Node
 const HOUR_SECONDS := 45.0
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 
+var pending_look := {}  # Studio selection made before loading a checkpoint
 var look := "boy"
 var appearance := {}      # CharacterAppearance.to_dict() of the player (empty = use the preset for `look`)
 var flags := {}

@@ -247,7 +247,8 @@ func _zoom(s: int) -> void:
 
 func _use() -> void:
 	Game.appearance = look.to_dict()
-	status.text = "Saved as your look (kept in your save file)."
+	Game.pending_look = Game.appearance.duplicate(true)
+	status.text = "Selected for Sakura Heights. Saved at the next checkpoint."
 
 func _save_look() -> void:
 	DirAccess.make_dir_recursive_absolute(LOOK_DIR)

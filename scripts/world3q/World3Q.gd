@@ -4,6 +4,7 @@
 ## Night lights live on a separate CanvasLayer that follows the camera so the day/night tint never dims them.
 extends Node2D
 
+const Checkpoint := preload("res://scripts/core/StreetCheckpoint.gd")
 const ART := "res://assets/world3q/"
 const T := 32
 
@@ -41,10 +42,10 @@ func _ready() -> void:
 	_hud()
 	var start := "street"
 	var at := Vector2(583, 352)
-	if Game.flags.has("w3q_area"):
+	if Checkpoint.ENTRY.has(Game.flags.get("w3q_area", "")):
 		start = Game.flags["w3q_area"]
-		at = Vector2(Game.flags.get("w3q_x", at.x), Game.flags.get("w3q_y", at.y))
-	build(start, at)
+		at = Checkpoint.position_for(start, Game.flags)
+	build(start, at, "up" if start == "room102" else "down")
 	Clock.minute_changed.connect(func(_t): _update_time())
 	Game.paused = false
 
@@ -306,7 +307,7 @@ func _room() -> void:
 	prop("kotatsu", Vector2(232, 340))
 	prop("bed", Vector2(372, 424))
 	wall(Rect2(-40, 0, 40, 500)); wall(Rect2(448, 0, 40, 500)); wall(Rect2(0, 120, 448, 36))
-	wall(Rect2(0, 432, 188, 40)); wall(Rect2(292, 432, 156, 40))
+	wall(Rect2(0, 432, 448, 40))
 	spot(Vector2(240, 440), "Door", "Go outside", func(): go("street", Vector2(583, 348), "down"), 50)
 	spot(Vector2(372, 384), "Bed", "Sleep", _sleep)
 	spot(Vector2(398, 206), "Desk", "Use laptop", func(): say(["Your laptop wakes up. Messages from home, a lo-fi playlist.", "(Phone and laptop apps arrive next milestone.)"]))
@@ -440,6 +441,7 @@ func _key(action: String) -> String:
 	return "[E]"
 
 func _unhandled_input(e: InputEvent) -> void:
+	if _transit: return
 	if dialog.visible:
 		if e.is_action_pressed("interact") or e.is_action_pressed("cancel") or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
 			_next_line(); get_viewport().set_input_as_handled()

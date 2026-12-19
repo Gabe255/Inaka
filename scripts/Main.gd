@@ -1,4 +1,6 @@
 extends Node
+
+const Checkpoint := preload("res://scripts/core/StreetCheckpoint.gd")
 ## Title screen, the current place, the clock, conversations, fades and sound.
 
 var world: Node2D
@@ -171,7 +173,7 @@ func _show_title() -> void:
 		i += 1
 	# new M1 work, reachable from the title (the legacy story above keeps working)
 	var j := 0
-	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["3/4 street (benchmark)", "res://scenes/Street3Q.tscn"]]:
+	for opt in [["Character Studio", "res://scenes/Studio.tscn"], ["Sakura Heights", "res://scenes/Street3Q.tscn"]]:
 		var nb := Button.new()
 		nb.text = opt[0]
 		nb.add_theme_font_size_override("font_size", 20)
@@ -180,13 +182,60 @@ func _show_title() -> void:
 		nb.size = Vector2(260, 44)
 		nb.position = Vector2(1344 - 280, 20 + j * 54)
 		var path: String = opt[1]
-		nb.pressed.connect(func(): if ResourceLoader.exists(path): get_tree().change_scene_to_file(path))
+		if path.ends_with("Street3Q.tscn"):
+			nb.name = "ContinueStreet"
+			if Save.exists(0):
+				nb.text = "Continue"
+				var data := Save.peek(0)
+				if Checkpoint.problem(data).is_empty() and data.story.flags.w3q_area == "room102":
+					nb.text = "Continue · Room 102"
+			nb.pressed.connect(_open_street)
+		else:
+			nb.pressed.connect(func(): get_tree().change_scene_to_file(path))
 		title_ui.add_child(nb)
 		j += 1
 	ui.add_child(title_ui)
+	title_ui.get_node("ContinueStreet").grab_focus()
 	ui.move_child(fade, -1)
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 1.0)
+
+func _open_street(confirmed := false) -> void:
+	if Save.exists(0):
+		var reason := Checkpoint.problem(Save.peek(0))
+		if not reason.is_empty():
+			_save_notice(reason)
+			return
+		if not confirmed and Save.needs_recovery(0):
+			var prompt := ConfirmationDialog.new()
+			prompt.title = "Recover your game?"
+			prompt.dialog_text = "The latest save is damaged. Continue from the previous checkpoint?"
+			prompt.ok_button_text = "Use backup"
+			title_ui.add_child(prompt)
+			prompt.confirmed.connect(_open_street.bind(true))
+			prompt.visibility_changed.connect(func():
+				if not prompt.visible: prompt.queue_free())
+			prompt.popup_centered()
+			return
+		if Save.load_slot(0, confirmed).is_empty():
+			_save_notice(Save.last_error)
+			return
+	if not Game.pending_look.is_empty():
+		Game.appearance = Game.pending_look
+		Game.pending_look = {}
+	if get_tree().change_scene_to_file("res://scenes/Street3Q.tscn") != OK:
+		_save_notice("Couldn't open Sakura Heights.")
+
+
+func _save_notice(message: String) -> void:
+	var notice := AcceptDialog.new()
+	notice.title = "Sakura Heights"
+	notice.dialog_text = message
+	title_ui.add_child(notice)
+	notice.visibility_changed.connect(func():
+		if not notice.visible: notice.queue_free())
+	notice.popup_centered()
+
 
 func _start(look: String) -> void:
 	Game.look = look
@@ -338,12 +387,15 @@ func _make_audio() -> void:
 	rain_snd.play()
 	sfx = AudioStreamPlayer.new()
 	add_child(sfx)
-	var bus := AudioServer.get_bus_count()
-	AudioServer.add_bus(bus)
-	AudioServer.set_bus_name(bus, "Muffle")
-	var lp := AudioEffectLowPassFilter.new()
-	lp.cutoff_hz = 800
-	AudioServer.add_bus_effect(bus, lp)
+	var bus := AudioServer.get_bus_index("Muffle")
+	if bus < 0:
+		bus = AudioServer.get_bus_count()
+		AudioServer.add_bus(bus)
+		AudioServer.set_bus_name(bus, "Muffle")
+		var lp := AudioEffectLowPassFilter.new()
+		lp.cutoff_hz = 800
+		AudioServer.add_bus_effect(bus, lp)
+	AudioServer.set_bus_effect_enabled(bus, 0, false)
 	rain_snd.bus = "Muffle"
 
 func _set_ambience() -> void:

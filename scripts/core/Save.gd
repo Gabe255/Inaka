@@ -98,11 +98,15 @@ func peek(slot: int) -> Dictionary:
 	return d if d is Dictionary else {}
 
 
+func needs_recovery(slot: int) -> bool:
+	return _read(path(slot)) == null and _read(path(slot) + ".bak") != null
+
+
 ## Loads and applies a slot. Returns "ok", "recovered" (main file damaged, backup used) or "" on failure.
-func load_slot(slot: int) -> String:
+func load_slot(slot: int, allow_backup := true) -> String:
 	var status := "ok"
 	var d = _read(path(slot))
-	if d == null:
+	if d == null and allow_backup:
 		d = _read(path(slot) + ".bak")
 		status = "recovered"
 	if not d is Dictionary:
