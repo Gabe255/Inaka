@@ -10,7 +10,7 @@ var values := {
 	"day_length": 45.0,        # real seconds per game hour; relaxed = 90
 	"pause_in_menus": true,
 	"text_size": 1.0, "ui_scale": 1.0, "type_speed": 1.0,
-	"reduced_motion": false, "reduced_weather": false, "high_contrast": false,
+	"reduced_motion": false, "reference_grade": true, "reduced_weather": false, "high_contrast": false,
 	"vol_master": 1.0, "vol_music": 0.8, "vol_ambience": 0.8, "vol_footsteps": 0.8, "vol_ui": 0.8, "vol_dialogue": 0.8,
 	"hud_mode": "minimal",     # minimal / full / ambient
 	"touch_opacity": 0.8, "touch_size": 1.0, "hide_touch_with_pad": true, "deadzone": 0.2,

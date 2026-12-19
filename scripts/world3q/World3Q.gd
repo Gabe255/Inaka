@@ -56,6 +56,7 @@ const Schedules = preload("res://scripts/world3q/Schedules.gd")
 const Director = preload("res://scripts/world3q/Director.gd")
 var director: Node
 var story_check := 0.0
+var grade: CanvasLayer
 const Chatter = preload("res://scripts/world3q/Chatter.gd")
 var chatter: Node2D
 var cinema_id := ""
@@ -1552,6 +1553,10 @@ func _update_time() -> void:
 			toast_msg("Your parcel is by the door in Room 102.")
 	if tint == null: return
 	var h := Clock.hour_f()
+	if grade == null:
+		grade = preload("res://scripts/world3q/ReferenceGrade.gd").new()
+		add_child(grade)
+	grade.refresh(h, area in OUTDOOR)
 	var day := Color(1, 1, 1)
 	var dusk := Color(1.0, 0.8, 0.78)
 	var night := Color(0.38, 0.4, 0.66)
@@ -1969,7 +1974,7 @@ func _pause_menu() -> void:
 		for step in [-0.25,0.25]:
 			var adjust := _menu_button(row, "Zoom out" if step < 0 else "Zoom in", _zoom.bind(step))
 			adjust.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for caption in ["Resume", "HUD", "Day length", "Motion", "Save", "Save and return to title"]:
+	for caption in ["Resume", "HUD", "Day length", "Motion", "Colours", "Save", "Save and return to title"]:
 		var button := Button.new()
 		button.text = caption
 		button.custom_minimum_size.y = 48
@@ -1999,6 +2004,12 @@ func _pause_menu() -> void:
 					cam.position_smoothing_enabled = area in OUTDOOR and not reduced
 					if reduced and area in OUTDOOR: cam.position = Vector2(0,-50)
 					button.text = "Reduced motion   ·   " + ("On" if reduced else "Off"))
+			"Colours":
+				button.text = "Colours   ·   " + ("Reference" if Settings.get_v("reference_grade", true) else "Original")
+				button.pressed.connect(func():
+					Settings.set_v("reference_grade", not bool(Settings.get_v("reference_grade", true)))
+					grade.refresh(Clock.hour_f(), area in OUTDOOR)
+					button.text = "Colours   ·   " + ("Reference" if Settings.get_v("reference_grade", true) else "Original"))
 			"Save":
 				button.pressed.connect(func():
 					button.text = "Saved on this device" if _commerce_save_note().is_empty() else "Save failed. Try again.")
