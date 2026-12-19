@@ -76,8 +76,9 @@ var phone_selection := 0
 var scrim: ColorRect
 var shop_was_paused := false
 const Districts = preload("res://scripts/world3q/Districts.gd")
-const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine", "ramen_inside", "arcade_inside", "furniture", "library"]
-const OUTDOOR := ["street", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine"]
+const Campus = preload("res://scripts/world3q/Campus.gd")
+const AREAS := ["street", "room102", "cafe", "danbini", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine", "ramen_inside", "arcade_inside", "furniture", "library", "campus", "lecture"]
+const OUTDOOR := ["street", "park", "station", "ramen", "neon", "river", "coast", "country", "shopping", "community", "shrine", "campus"]
 var journey_active := false
 var journey_clock_paused := false
 var journey_destination := ""
@@ -157,6 +158,11 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	var addm := CanvasItemMaterial.new(); addm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	lights_root.material = addm
 	match id:
+		"campus":
+			Campus.quad(self)
+			paths = Footpaths.new()
+			paths.setup(self, bounds, Vector2(512, 580))
+		"lecture": Campus.hall(self)
 		"street": _street()
 		"room102": _room()
 		"cafe": _shop(false)
@@ -428,6 +434,8 @@ func _new_outdoor(id: String) -> void:
 			prop("hoshino_library", Vector2(740, 335))
 			prop("tree_sakura", Vector2(240, 710))
 			prop("tree_sakura", Vector2(1250, 710))
+			_sign("University →", Vector2(1400, 451))
+			_exit_to(Vector2(1450, 490), "campus", Vector2(512, 575), "up")
 			_sign("HOSHINO LIBRARY", Vector2(740, 350))
 			spot(Vector2(871, 370), "Library", "Enter", func(): go("library", Vector2(336, 440), "up"), 65)
 			spot(Vector2(1180, 560), "Community noticeboard", "Read", func(): say(["Art circle: everyone welcome. No experience needed.","A weekend neighborhood cleanup, with tea afterward."]), 55)
@@ -864,7 +872,7 @@ func _render_neighborhood_menu(message: String) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rows.add_child(l)
 		var note := Label.new()
-		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk / Shrine\nSakura Heights — Shopping Lane — Community — Neon\nTrain: Station ↔ Coast / Countryside"
+		note.text = "Station — Sakura Heights — Park — Ramen — Neon\nPark — River Walk / Shrine\nSakura Heights — Shopping Lane — Community — Neon / University\nTrain: Station ↔ Coast / Countryside"
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rows.add_child(note)
 		var memories := _menu_button(rows, "Memory Lane", func(): _open_shop("memories"))
@@ -1046,6 +1054,8 @@ func _finish_journey() -> void:
 func go(id: String, at: Vector2, face := "down", continue_home := false) -> void:
 	if _transit or journey_active or not cinema_id.is_empty() or id not in AREAS: return
 	_transit = true
+	if toast_tween and toast_tween.is_valid(): toast_tween.kill()
+	toast.modulate.a = 0.0
 	track_wet_shoes = area in OUTDOOR and id not in OUTDOOR and Clock.raining()
 	pending_spot.clear()
 	player.cancel_route()
@@ -1321,6 +1331,7 @@ func _talk(id: String, who: Actor3Q) -> void:
 		return
 	who.spr.face(LayeredSprite.dir_from_vector(player.global_position - who.global_position))
 	player.spr.face(LayeredSprite.dir_from_vector(who.global_position - player.global_position))
+	if Campus.conversation(self, id, who): return
 	if id == "ren" and area == "park" and Clock.hour_f() >= 22.0 and not Cinema.seen(Game.flags,"night_music"):
 		_start_cinema("night_music", who)
 		return

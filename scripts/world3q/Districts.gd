@@ -1,5 +1,5 @@
 extends RefCounted
-const NAMES := {"street":"Sakura Heights","room102":"Room 102","cafe":"Café Komorebi","danbini":"Dan-Bini","park":"Hoshino Park","station":"Minami Station","ramen":"Ramen Street","neon":"Neon District","river":"River Walk","coast":"Seaside Town","country":"Hoshino Countryside","shopping":"Shopping Lane","community":"Community District","shrine":"Hilltop Shrine","ramen_inside":"Ren’s Ramen","arcade_inside":"Neon Arcade","furniture":"Mori Home Goods","library":"Hoshino Library"}
+const NAMES := {"campus":"University Courtyard","lecture":"Lecture Hall B","street":"Sakura Heights","room102":"Room 102","cafe":"Café Komorebi","danbini":"Dan-Bini","park":"Hoshino Park","station":"Minami Station","ramen":"Ramen Street","neon":"Neon District","river":"River Walk","coast":"Seaside Town","country":"Hoshino Countryside","shopping":"Shopping Lane","community":"Community District","shrine":"Hilltop Shrine","ramen_inside":"Ren’s Ramen","arcade_inside":"Neon Arcade","furniture":"Mori Home Goods","library":"Hoshino Library"}
 const JOBS := {
 	"work_cafe":{"label":"Prepare a drink","minutes":60,"pay":420,"opens":8,"closes":20},
 	"work_store":{"label":"Restock shelves","minutes":60,"pay":380,"opens":0,"closes":24},
@@ -53,7 +53,7 @@ static func remember(flags: Dictionary, id: String) -> void:
 		memories.append(id)
 		flags["hidden_memories"] = memories
 static func memory_name(id: String) -> String:
-	return {"night_music":"A song after midnight","sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Signal Steps arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
+	return {"postcard_bike":"Postcard · Three twigs","postcard_bench":"Postcard · An empty seat","night_music":"A song after midnight","sunset":"The sunset over Hoshino Park","rainwater":"Rain on the waterfront","letter":"A letter from the old neighborhood","arcade":"The Signal Steps arcade cabinet","ticket_coast":"A ticket to Seaside Town","ticket_country":"A ticket to the countryside","ticket_station":"A ticket home","ticket_park":"A bus ticket to Hoshino Park"}.get(id,id)
 static func moment(id: String, hour: float, season: String, wet: bool) -> Dictionary:
 	match id:
 		"overlook":

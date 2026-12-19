@@ -3,13 +3,14 @@ extends RefCounted
 ## errands, the café, the court, home. World3Q asks where someone is right now; people who
 ## change place while you're there walk out through the door instead of vanishing.
 ## Rows: [from_hour, to_hour, area, position, facing, what they're doing, patrol (optional)]
-## Hours wrap past midnight when from > to. "home" or "campus" means out of sight.
+## Hours wrap past midnight when from > to. "home" means out of sight.
 
 const CAST := ["fumi", "daichi", "hana", "mika", "ren"]
 const NAMES := {"fumi": "Grandma Fumi", "daichi": "Daichi", "hana": "Hana", "mika": "Mika", "ren": "Ren"}
 
 ## Where people leave and arrive in each area (never where anyone stands).
 const EXITS := {
+	"campus": Vector2(512, 310), "lecture": Vector2(336, 440),
 	"street": Vector2(2980, 432), "cafe": Vector2(336, 440), "danbini": Vector2(336, 440),
 	"ramen_inside": Vector2(336, 440), "arcade_inside": Vector2(336, 440), "library": Vector2(336, 440),
 	"park": Vector2(760, 840), "community": Vector2(100, 650), "river": Vector2(760, 90),
@@ -33,7 +34,7 @@ const WEEK := {
 	],
 	"daichi": [
 		[6, 8, "street", Vector2(1370, 269), "down", "stretching before a run", [Vector2(1430, 265), Vector2(1370, 269)]],
-		[8, 15, "campus", Vector2.ZERO, "down", "classes"],
+		[8, 15, "lecture", Vector2(254, 195), "right", "classes"],
 		[15, 18, "community", Vector2(1180, 610), "left", "dribbling drills by the noticeboard", [Vector2(1180, 610), Vector2(1060, 620)]],
 		[18, 21, "street", Vector2(1370, 269), "down", "fixing his bike chain", [Vector2(1430, 265), Vector2(1370, 269)]],
 		[21, 6, "home", Vector2.ZERO, "down", "home"],
@@ -45,7 +46,7 @@ const WEEK := {
 		[22, 7, "home", Vector2.ZERO, "down", "home"],
 	],
 	"hana": [
-		[8, 10, "campus", Vector2.ZERO, "down", "morning lecture"],
+		[8, 10, "campus", Vector2(626, 407), "left", "sketching before class"],
 		[10, 18, "cafe", Vector2(569, 102), "down", "on shift at Komorebi"],
 		[18, 20, "street", Vector2(1000, 930), "left", "sketching the cherry tree"],
 		[20, 8, "home", Vector2.ZERO, "down", "home"],
@@ -88,6 +89,8 @@ static func now(id: String, day: int, hour: float, raining: bool, flags: Diction
 	# Story set-up: Fumi waits on the street until she has welcomed you.
 	if id == "fumi" and flags.get("intro_pending", false):
 		return {"area": "street", "pos": Vector2(715, 365), "face": "down", "doing": "waiting for you", "patrol": [Vector2(780, 392), Vector2(690, 362)]}
+	if id == "mika" and not weekend(day) and _in(hour, 12, 13):
+		return _row([12, 13, "campus", Vector2(440, 385), "down", "waiting for the lecture hall to open"])
 	if raining and RAIN.has(id):
 		for r in RAIN[id]:
 			if _in(hour, r[0], r[1]): return _row(r)
@@ -99,7 +102,7 @@ static func now(id: String, day: int, hour: float, raining: bool, flags: Diction
 	return {}
 
 static func _row(r: Array) -> Dictionary:
-	if r[2] in ["home", "campus"]: return {}
+	if r[2] == "home": return {}
 	var d := {"area": r[2], "pos": r[3], "face": r[4], "doing": r[5]}
 	if r.size() > 6: d["patrol"] = r[6]
 	return d

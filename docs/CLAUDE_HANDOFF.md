@@ -86,3 +86,7 @@ Regression tests: `tests/opening_flow.tscn` (title-to-Room-102 opening, interact
 ## Cast follow-up
 
 Keep player_f on the cast atlas. Give her separate phone, wave and interaction artwork, then check the phone pose in gameplay. Run tests/runner.tscn and tests/cast_walk.tscn in isolated profiles. Review movement in motion as the lineup only captures one instant.
+
+## University branch
+
+Preserve campus and lecture IDs and existing story gates. Campus.gd owns optional postcard interactions, Schedules.gd owns cast presence. The cafe reaction follows showing Hana a card. Keep both subjects and decline-by-walking-away behavior. Review seating art and provide dedicated drawing poses before treating the class as polished. Keep the expanded neighborhood routes when integrating save fixes from the separate main-based worktree.

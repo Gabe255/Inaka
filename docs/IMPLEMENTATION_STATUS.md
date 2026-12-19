@@ -65,3 +65,11 @@ The street now has an ivory clock, individual shortcut buttons, shorter camera l
 Continue now renders uncolored legacy male defaults as Stride without rewriting the stored outfit. Old uncolored preset choices cannot be distinguished from old defaults. To retain one, choose it again in Studio. Use as my look patches only the saved appearance and a selection flag through the verified backup path. Save look is still a separate wardrobe preset. Manual slots remain untouched.
 
 All 15 isolated Godot 4.3 scenes exited zero including moving_day, wardrobe and stride. The recovery test intentionally reads two broken JSON files. Graphical moving_day covers skipping, story handoffs, free movement and entering Room 102. Touch-enabled Chromium at 844 × 390 exercised the train, station, welcome and street. A separate browser run applied a headphone tint in title Studio, refreshed and resumed with the tint. Physical phones and gamepads remain unverified.
+
+## University arrival · codex/campus-arrival
+
+First playable campus areas on the neighborhood branch at 25fafc8. From Shopping Lane walk east into Community, then east past Hoshino Library. The south path returns to Community. The lantern arch enters Hall B.
+
+- [Courtyard](campus/quad.png) — weekday mornings 8–10 with Hana, noon–1 with Mika. Study the bike basket or east bench, then use the window desk in Hall B. Show Hana the finished card and visit her at Komorebi for a callback.
+- [Hall B](campus/hall.png) — weekday classes with Daichi from 8–15. Four seats, board, desk, weather windows and an exit. Existing INAKA environment pieces and cast clips. The postcard is a text memory, with no freehand drawing or dedicated pencil animation yet.
+- Linux Godot 4.3 with disposable profiles. Run XDG_DATA_HOME=$(mktemp -d) godot tests/campus.tscn for 24 checks and two captures. Test checks routes and invokes interactions after positioning the actor. It also uses movement input to stand. Districts, chatter and home_cinema passed headless. Story completed with zero assertion failures under --fixed-fps 60 after a 40-second real-time test timeout. Two resources remained in use at accelerated shutdown. Web exported locally. Browser, mobile and physical controller play unverified.

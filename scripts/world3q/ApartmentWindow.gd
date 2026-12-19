@@ -2,6 +2,7 @@ extends Node2D
 ## The view is behind the window cutout, so rain cannot fall across the room.
 const HILL = preload("res://assets/ui/pocket_hill.png")
 var elapsed:=0.0
+var landscape := Rect2(98,0,268,144)
 
 func _ready() -> void:
 	z_index=-14
@@ -20,7 +21,7 @@ func _draw() -> void:
 	var h:=Clock.hour_f()
 	var night:=h>=19.5 or h<5.5
 	var color:=Color("#54578c") if night else Color("#a3bfcd") if Clock.raining() else Color.WHITE
-	draw_texture_rect_region(HILL,Rect2(138,30,172,92),Rect2(98,0,268,144),color)
+	draw_texture_rect_region(HILL,Rect2(138,30,172,92),landscape,color)
 	if night:
 		for p in [Vector2(166,106),Vector2(172,106),Vector2(238,98),Vector2(267,104),Vector2(292,112)]:
 			draw_rect(Rect2(p,Vector2(3,3)),Color("#ffd88b"))
