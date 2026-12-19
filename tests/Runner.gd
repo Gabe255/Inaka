@@ -262,3 +262,41 @@ func test_appearance_persistence() -> void:
 	Game.appearance = {}
 	Save.load_slot(3)
 	eq(Game.appearance.get("items", {}), a.items, "appearance restored from save")
+
+
+func test_save_safety() -> void:
+	var p := Save.path(2)
+	ok(Save.save(2), "create fixture")
+	var data := Save.peek(2)
+	data.story.next_episode = {"id": "spring"}
+	data.clock.calendar_notes = ["festival"]
+	_write_fixture(p, data)
+	eq(Save.load_slot(2), "ok", "read extended version one")
+	ok(Save.save(2), "resave extended fields")
+	eq(Save.peek(2).story.next_episode.id, "spring", "story extensions survive")
+	eq(Save.peek(2).clock.calendar_notes, ["festival"], "clock extensions survive")
+	var good := FileAccess.get_file_as_string(p + ".bak")
+	data.story.flags = []
+	_write_fixture(p, data)
+	eq(Save.load_slot(2), "recovered", "invalid provider type uses backup")
+	ok(Save.save(2), "repair primary")
+	eq(FileAccess.get_file_as_string(p + ".bak"), good, "retain verified backup")
+	var original := FileAccess.get_file_as_string(p)
+	var block := p + ".bak.next"
+	eq(DirAccess.make_dir_absolute(block), OK, "block staging path")
+	ok(not Save.save(2) and not Save.last_error.is_empty(), "report backup failure")
+	eq(FileAccess.get_file_as_string(p), original, "failed rotation leaves primary")
+	eq(FileAccess.get_file_as_string(p + ".bak"), good, "failed rotation leaves backup")
+	eq(DirAccess.remove_absolute(block), OK, "release staging path")
+	ok(Save.save(2) and Save.last_error.is_empty(), "retry after failure")
+	_write_fixture(p, {"version": Save.VERSION + 1})
+	eq(Save.load_slot(2), "", "reject future schema")
+	ok(not Save.save(2), "protect future slot")
+	eq(Save.peek(2).version, Save.VERSION + 1, "future data untouched")
+	_write_fixture(p, JSON.parse_string(original))
+
+
+func _write_fixture(p: String, data: Dictionary) -> void:
+	var file := FileAccess.open(p, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()

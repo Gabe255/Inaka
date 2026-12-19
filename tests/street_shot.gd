@@ -1,6 +1,6 @@
 extends Node
 ## Scene test (autoloads on): walks the player, checks collision and y-sort, takes screenshots day/night/rain/room.
-const OUT := "/tmp/claude-0/s/501492526652/scratchpad/inaka/"
+const OUT := "user://street_checks/"
 var fails := 0
 func ok(c: bool, what: String) -> void:
 	print(("ok   " if c else "FAIL ") + what)

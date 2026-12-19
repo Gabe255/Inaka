@@ -323,9 +323,13 @@ func go(id: String, at: Vector2, face := "down") -> void:
 	tw.tween_callback(func():
 		build(id, at, face)
 		Game.flags["w3q_x"] = at.x; Game.flags["w3q_y"] = at.y
-		Save.save(0))
+		_autosave())
 	tw.tween_property(fade, "color:a", 0.0, 0.3)
 	tw.tween_callback(func(): _transit = false)
+
+func _autosave() -> void:
+	if not Save.save(0):
+		toast_msg("Autosave failed. " + Save.last_error)
 
 func _vend() -> void:
 	player.do_interact()
@@ -353,7 +357,7 @@ func _sleep() -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.6)
 	tw.tween_callback(func():
 		Clock.sleep_until(7.0)
-		Save.save(0)
+		_autosave()
 		_update_time())
 	tw.tween_interval(0.6)
 	tw.tween_property(fade, "color:a", 0.0, 0.8)
