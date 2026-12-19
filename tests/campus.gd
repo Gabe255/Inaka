@@ -59,8 +59,13 @@ func _ready() -> void:
 	await wait_scene()
 	check(w.area == "lecture", "hall door")
 	await shot("hall")
+	for item in w.interactables:
+		if item.label == "Lecture seat":
+			check(not w.paths.route(w.player.position, item.pos, item.r-4).is_empty(), "reach chair from aisle")
 	use("Lecture seat")
 	check(w.player.sitting and w.player.spr.dir == "up", "sit facing the board")
+	await wait_scene()
+	await shot("seated")
 	Input.action_press("move_right")
 	await get_tree().create_timer(0.2).timeout
 	Input.action_release("move_right")

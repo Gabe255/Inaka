@@ -42,6 +42,19 @@ static func quad(w) -> void:
 	w._exit_to(Vector2(512, 639), "community", Vector2(1350, 490), "left")
 	w._make_rain()
 
+static func _furnish(w, key: String, point: Vector2) -> void:
+	var item: Sprite2D = w.prop("hall_" + key, point)
+	if key == "board": return
+	var shade := Sprite2D.new()
+	shade.texture = item.texture
+	shade.centered = false
+	shade.position = point + Vector2(4, 4)
+	shade.offset = item.offset
+	shade.scale.y = 0.18
+	shade.modulate = Color(0.21,0.11,0.17,0.30)
+	shade.z_index = -10
+	w.add_child(shade)
+
 static func hall(w) -> void:
 	w.bounds = Rect2(-24, -24, 720, 520)
 	w._area_border(672, 480)
@@ -56,22 +69,28 @@ static func hall(w) -> void:
 		var frame: Sprite2D = w.decal("flat_window", Vector2(x, 66), -13)
 		frame.region_enabled = true
 		frame.region_rect = Rect2(56, 0, 336, 152)
-	w.prop("bookshelf", Vector2(48, 158))
-	w.prop("lane_board", Vector2(336, 153))
-	w.prop("writing_desk", Vector2(540, 176))
-	w.prop("plant", Vector2(634, 148))
-	for x in [166, 500]:
-		for y in [278, 404]:
-			w.prop("library_table", Vector2(x, y))
-			w.prop("lane_seat", Vector2(x, y + 41))
-			var seat := Vector2(x, y + 53)
-			w.spot(seat, "Lecture seat", "Sit", func():
+	w.add_child(preload("res://scripts/world3q/StudioLight.gd").new())
+	_furnish(w, "shelf", Vector2(61, 175))
+	_furnish(w, "board", Vector2(336, 143))
+	_furnish(w, "desk", Vector2(534, 177))
+	_furnish(w, "leaf", Vector2(629, 165))
+	_furnish(w, "easel", Vector2(52, 328))
+	_furnish(w, "cart", Vector2(622, 311))
+	_furnish(w, "leaf", Vector2(50, 459))
+	_furnish(w, "shelf", Vector2(612, 470))
+	for x in [173, 462]:
+		for y in [266, 392]:
+			var desk := "book" if (x == 173) == (y == 266) else "case"
+			_furnish(w, desk, Vector2(x,y))
+			var seat := Vector2(x, y + 18)
+			_furnish(w, "chair", seat + Vector2(0, 29))
+			w.spot(seat + Vector2(36 if x == 173 else -36, 0), "Lecture seat", "Sit", func():
 				w._sit_at(seat)
-				w.player.spr.face("up"), 50)
+				w.player.spr.face("up"), 46)
 	w.spot(Vector2(540, 193), "Window desk", "Finish postcard", func(): finish(w), 53)
 	w.spot(Vector2(336, 175), "Today's exercise", "Read", func():
 		w.say(["Draw a person without drawing a person. Try the bike basket or the east bench outside."]), 52)
-	w._exit_to(Vector2(336, 456), "campus", Vector2(512, 352), "down")
+	w.spot(Vector2(336, 456), "University Courtyard", "Exit", func(): w.go("campus", Vector2(512, 352), "down"), 65)
 
 static func sketch(w, key: String) -> void:
 	w.player.do_interact()

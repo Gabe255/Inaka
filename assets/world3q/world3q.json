@@ -25,6 +25,15 @@
  ],
  "tiles_per_row": 8,
  "props": {
+  "hall_book": {"size": [84, 84], "foot": [-37, -32, 74, 20], "interact": null, "lit": false, "label": "book", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_case": {"size": [84, 84], "foot": [-37, -32, 74, 20], "interact": null, "lit": false, "label": "case", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_chair": {"size": [46, 68], "foot": [-20, -8, 40, 8], "interact": null, "lit": false, "label": "chair", "occluder": false, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_board": {"size": [182, 138], "foot": [-86, -16, 172, 16], "interact": null, "lit": false, "label": "board", "occluder": false, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_easel": {"size": [82, 152], "foot": [-36, -16, 72, 16], "interact": null, "lit": false, "label": "easel", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_desk": {"size": [124, 106], "foot": [-57, -32, 114, 32], "interact": null, "lit": false, "label": "desk", "occluder": false, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_shelf": {"size": [114, 168], "foot": [-52, -16, 104, 16], "interact": null, "lit": false, "label": "shelf", "occluder": false, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_leaf": {"size": [80, 86], "foot": [-35, -16, 70, 16], "interact": null, "lit": false, "label": "leaf", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
+  "hall_cart": {"size": [72, 78], "foot": [-31, -16, 62, 16], "interact": null, "lit": false, "label": "cart", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
   "apartment": {
    "size": [
     480,
