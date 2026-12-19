@@ -74,3 +74,11 @@ Regression tests: `tests/opening_flow.tscn` (title-to-Room-102 opening, interact
 ## Ambient speech bubbles · Claude
 
 `scripts/world3q/Chatter.gd` (added in `build()`) shows short lines above nearby NPCs: per-person lines by context (morning, day, evening, night, rain), resident fallbacks, and paired exchanges when two neighbours stand together. Ranges, cooldowns (5 s global, 18–34 s per person) and repeat avoidance are constants at the top. Bubbles ignore input, fade on their own and never set `busy`. `suppressed()` hides all bubbles and blocks new ones during dialogue, cinematics, journeys, transitions, menus/phone, photo mode and activities, so ambient chatter never interrupts a conversation. Test: `tests/chatter.tscn`.
+
+## Story director, Season 1, routines, themes, cast restyle (Claude)
+- `scripts/world3q/Director.gd`: cinematic sequencer (camera pan/zoom/focus, captions, phone close-ups with `assets/sfx/notify.wav`, music cues incl. silence, light, rain, fireworks, photos, montage of the player's photos, letters, walking, emotes). Skipping still applies every save-changing step.
+- `scripts/world3q/Story.gd`: Season 1, 12 episodes / 31 beats, gated by area, hour, days since the last episode, at most 2 beats a day. Fumi's passing (Ep 11) is canonical. `Story.traces()` adds places that remember (porch, window seat, river steps, letter, Ren's bench). Tests can set `Game.flags.story_off`.
+- `scripts/world3q/Schedules.gd`: weekly routines for Fumi, Daichi, Hana, Mika, Ren (weekends, rain, Ren's Tuesday off). `World3Q._sync_people` spawns from it; people walk out through their door when the hour changes. Static spawns in Heights/World3Q were removed.
+- `tools/compose_themes.py` → `assets/music/themes/` (Fumi "Windowsill" in 7 arrangements, Sakura Heights, Daichi). All original.
+- `tools/cast_from_denim.py` → `assets/characters/cast/`: the main cast rebuilt from the protagonist's Denim sheet (same proportions, outline, all 80 frames), recoloured with their own hair and outfits. Catalog points `sheet_<id>` there; old sheets kept for reference.
+- Tests: `tests/story.tscn` (routines, a message played with real input, every beat in order, after-effects).

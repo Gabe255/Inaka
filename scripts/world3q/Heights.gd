@@ -129,18 +129,7 @@ func _interactions() -> void:
 	w.spot(Vector2(718,1216),"Garden bench","Sit",func(): w._sit_at(Vector2(718,1213)))
 	w.spot(Vector2(2156,548),"Traffic mirror","Look",func(): w.say(["A whole street, curled up inside a little orange mirror."]))
 	w.spot(Vector2(80,230),"Mori house","Look",func(): w.say(["A little nameplate by the door reads Mori."]))
-	var daichi = w._npc("daichi",Vector2(1370,269),"down")
-	w.spot(daichi.position,"Daichi","Talk",func(): w._talk("daichi",daichi),56)
-	w.interactables.back().actor = daichi
-	daichi.set_meta("patrol",[Vector2(1430,265),Vector2(1370,269)])
-	var fumi = w._npc("fumi",Vector2(715,365),"down")
-	w.spot(fumi.position,"Grandma Fumi","Talk",func(): w._talk("fumi",fumi),56)
-
-	w.interactables.back().actor = fumi
-	fumi.set_meta("patrol",[Vector2(780,392),Vector2(690,362)])
-	for neighbor in [fumi,daichi]:
-		neighbor.collision_layer = 2
-		neighbor.collision_mask = 1
+	# Fumi and Daichi follow their daily routines (Schedules.gd via World3Q._sync_people).
 
 func _west_garden() -> void:
 	w.decal("lane_pond",Vector2(-184,1298),-13)

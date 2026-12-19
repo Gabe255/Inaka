@@ -51,6 +51,11 @@ var focus = null
 var bounds := Rect2()
 var _transit := false
 const Cinema = preload("res://scripts/world3q/Cinema.gd")
+const Story = preload("res://scripts/world3q/Story.gd")
+const Schedules = preload("res://scripts/world3q/Schedules.gd")
+const Director = preload("res://scripts/world3q/Director.gd")
+var director: Node
+var story_check := 0.0
 const Chatter = preload("res://scripts/world3q/Chatter.gd")
 var chatter: Node2D
 var cinema_id := ""
@@ -201,6 +206,9 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	atmospheric_fx = Atmosphere.new()
 	add_child(atmospheric_fx)
 	atmospheric_fx.setup(player, bounds, id in OUTDOOR, track_wet_shoes)
+	for trace in Story.traces(Game.flags, id):
+		var memory_lines: Array = trace[2]
+		spot(trace[0], trace[1], "Look", func(): say(memory_lines), 50)
 	_world_ignores_taps()
 	chatter = Chatter.new()
 	add_child(chatter)
@@ -624,9 +632,6 @@ func _shop(store: bool) -> void:
 		spot(Vector2(270, 348), "Drink shelf", "Browse", func(): _open_shop("drinks"))
 		spot(Vector2(512, 166), "Checkout", "Shop", func(): _open_shop("store"))
 		spot(Vector2(600, 110), "Shift board", "Stock shelves", func(): _open_shop("work_store"), 45)
-		if Clock.hour_f() >= 21.0 or Clock.hour_f() < 4.0:
-			var mika := _npc("mika", Vector2(512, 102), "down")
-			spot(Vector2(512, 112), "Mika", "Talk", func(): _talk("mika", mika), 56)
 		spot(Vector2(336, 456), "Exit", "Go outside", func(): go("street", Heights.ARRIVALS.danbini, "down"), 50)
 	else:
 		prop("komorebi_bar",Vector2(534,200))
@@ -637,8 +642,6 @@ func _shop(store: bool) -> void:
 			decal("rug", Vector2(x, 275), -12)
 			prop("komorebi_table", Vector2(x, 266))
 			prop("bench", Vector2(x, 310))
-		var hana := _npc("hana", Vector2(569, 102), "down")
-		spot(hana.position, "Hana", "Talk", func(): _talk("hana", hana), 56)
 		spot(Vector2(510, 218), "Counter", "Order", func(): _open_shop("cafe"))
 		spot(Vector2(410, 118), "Shift board", "Help at café", func(): _open_shop("work_cafe"), 45)
 		spot(Vector2(145, 328), "Window seat", "Sit", func(): _sit_at(Vector2(145, 323)))
@@ -681,9 +684,6 @@ func _park() -> void:
 	spot(Vector2(1370, 620), "Friendly cat", "Say hello", func(): _hobby("cat"), 45)
 	spot(Vector2(760, 105), "Park overlook", "Look", func(): _hidden("overlook"))
 	spot(Vector2(1410, 100), "Hilltop Shrine", "Follow steps", func(): go("shrine", Vector2(760, 840), "up"), 65)
-	if Clock.hour_f() < 11.0 or Clock.hour_f() >= 22.0:
-		var ren := _npc("ren", Vector2(870, 650), "left")
-		spot(ren.position, "Ren", "Talk", func(): _talk("ren", ren), 56)
 	_make_rain()
 
 func _park_seat(p: Vector2) -> void:
@@ -1366,6 +1366,9 @@ func _process(delta: float) -> void:
 	if _transit or journey_active or not cinema_id.is_empty(): return
 	if shop_panel.visible or taking_photo: return
 	if not dialog.visible: _sync_people()
+	for n in npcs.duplicate():
+		if is_instance_valid(n) and n.has_meta("leaving") and n.target == null: _remove_person(n)
+	_story_tick(delta)
 	if not pending_spot.is_empty() and not dialog.visible:
 		if player.analog.length() > 0.1 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.1:
 			pending_spot.clear()
@@ -1819,25 +1822,79 @@ func _finish_activity() -> void:
 		say(["A little time well spent." + _commerce_save_note()])
 
 func _sync_people() -> void:
-	var key := "%s:%d" % [area, Clock.hour_i()]
+	if not cinema_id.is_empty(): return
+	var key := "%s:%d:%s" % [area, Clock.hour_i(), Clock.raining()]
 	if key == schedule_key: return
+	var arriving := schedule_key.begins_with(area + ":")
 	schedule_key = key
-	if area not in ["danbini", "park", "ramen_inside"]: return
-	var id := "mika" if area == "danbini" else "ren"
-	var should := Life.resident_here(id, area, Clock.hour_f())
-	var existing: Actor3Q = null
-	for n in npcs:
-		if n.name == id: existing = n
-	if should and existing == null:
-		var p := Vector2(512, 102) if area == "danbini" else Vector2(870, 650) if area == "park" else Vector2(510, 178)
-		var person := _npc(id, p, "down")
-		spot(p, id.capitalize(), "Talk", func(): _talk(id, person), 56)
-	elif not should and existing != null:
-		for i in range(interactables.size() - 1, -1, -1):
-			if interactables[i].label == id.capitalize(): interactables.remove_at(i)
-		npcs.erase(existing)
-		existing.get_parent().remove_child(existing)
-		existing.queue_free()
+	var want := Schedules.present(area, Clock.day_index(), Clock.hour_f(), Clock.raining(), Game.flags)
+	for id in Schedules.CAST:
+		var existing: Actor3Q = null
+		for n in npcs:
+			if is_instance_valid(n) and n.name == id and not n.has_meta("leaving"): existing = n
+		if want.has(id) and existing == null:
+			_place_person(id, want[id], arriving)
+		elif not want.has(id) and existing != null:
+			_send_off(existing, not arriving)
+
+## Someone arrives for their routine; mid-visit they walk in through the door.
+func _place_person(id: String, row: Dictionary, walk_in: bool) -> void:
+	var pos: Vector2 = row.pos
+	var door := Schedules.exit_for(id, area)
+	var person := _npc(id, door if walk_in and door != Vector2.ZERO else pos, str(row.face))
+	person.collision_layer = 2
+	person.collision_mask = 1
+	person.set_meta("doing", row.doing)
+	spot(pos, Schedules.NAMES.get(id, id.capitalize()), "Talk", func(): _talk(id, person), 56)
+	interactables.back().actor = person
+	if row.has("patrol"): person.set_meta("patrol", row.patrol)
+	if walk_in and door != Vector2.ZERO: person.target = pos
+
+## Someone's routine takes them elsewhere: they head for the door, then they're gone.
+func _send_off(person: Actor3Q, instant: bool) -> void:
+	interactables = interactables.filter(func(it): return it.get("actor") != person)
+	var door := Schedules.exit_for(str(person.name), area)
+	if instant or door == Vector2.ZERO:
+		_remove_person(person)
+		return
+	person.set_meta("leaving", true)
+	if person.has_meta("patrol"): person.remove_meta("patrol")
+	person.busy = false
+	person.target = door
+	var ref: WeakRef = weakref(person)
+	get_tree().create_timer(9.0).timeout.connect(func():
+		var still = ref.get_ref()
+		if still: _remove_person(still))
+
+func _remove_person(person: Actor3Q) -> void:
+	if not is_instance_valid(person): return
+	npcs.erase(person)
+	interactables = interactables.filter(func(it): return it.get("actor") != person)
+	person.queue_free()
+
+func _story_tick(delta: float) -> void:
+	story_check -= delta
+	if story_check > 0: return
+	story_check = 0.75
+	if _transit or journey_active or not cinema_id.is_empty() or dialog.visible or shop_panel.visible or taking_photo: return
+	if not activity_kind.is_empty() or player.busy or player.sitting or Game.flags.get("intro_pending", false) or Game.flags.get("story_off", false): return
+	var beat := Story.pick(Game.flags, area, Clock.day_index(), Clock.hour_f(), Clock.raining())
+	if beat != "": start_story(beat)
+
+## Plays a story beat through the cinematic director; the save is updated when it ends.
+func start_story(beat: String) -> void:
+	if not cinema_id.is_empty(): return
+	var d := Director.new()
+	add_child(d)
+	director = d
+	d.play(self, beat, Story.seq(beat), func():
+		Story.mark(Game.flags, beat, Clock.day_index())
+		schedule_key = ""
+		_commerce_save_note()
+		var ref: WeakRef = weakref(d)
+		get_tree().create_timer(3.0).timeout.connect(func():
+			var still = ref.get_ref()
+			if still: still.queue_free()))
 
 
 func _return_title() -> void:

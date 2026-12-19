@@ -176,10 +176,10 @@ static func validate_hd(cast: Dictionary, layers: Dictionary) -> Array:
 					if not ResourceLoader.exists(path,"SpriteFrames"):
 						errors.append("Missing stride animation for "+part)
 			var size := Vector2(576,384) if compact else Vector2(864,384)
-			if id=="sheet_player_denim":
+			if entry.get("motion",{}).has("main") and (not compact or id=="sheet_player_denim"):
 				size=Vector2(1280,384)
 				if not ResourceLoader.exists(entry.get("motion",{}).get("main",""),"SpriteFrames"):
-					errors.append("Missing Denim animation")
+					errors.append("Missing animation for "+id)
 			if compact and (entry.get("frame") != [64.0,96.0] or entry.get("pivot") != [32.0,92.0]):
 				errors.append("Golden hour needs 64 × 96 cells with feet at (32,92).")
 			for path in entry.get("files",{}).values():

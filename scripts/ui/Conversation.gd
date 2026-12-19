@@ -43,8 +43,9 @@ func present(text: String, last: bool, options: Array = []) -> void:
 	if named:
 		speaker.text = "Grandma Fumi" if name_tag == "Fumi" else name_tag
 		var head := AtlasTexture.new()
-		head.atlas = load("res://assets/characters/sheets/%s.png" % name_tag.to_lower())
-		head.region = Rect2(24,0,48,48)
+		var cast_art := "res://assets/characters/cast/%s.png" % name_tag.to_lower()
+		head.atlas = load(cast_art if ResourceLoader.exists(cast_art) else "res://assets/characters/sheets/%s.png" % name_tag.to_lower())
+		head.region = Rect2(8,2,48,48) if ResourceLoader.exists(cast_art) else Rect2(24,0,48,48)
 		portrait.texture = head
 	line.position = Vector2(158,50) if named else Vector2(32,26)
 	line.size = Vector2(872 - line.position.x, 0)

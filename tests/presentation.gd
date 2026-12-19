@@ -30,6 +30,7 @@ func _ready() -> void:
 	await capture("walk")
 	w.zoom_controls.get_child(1).pressed.emit()
 	check(w.cam.zoom.x == 2.0, "zoom button")
+	Clock.set_hour(7.0)   # Fumi's routine has her on the street in the morning
 	w.build("street", Vector2(660,370))
 	check(w.cam.zoom.x == 2.0, "zoom retained across map rebuild")
 	w._zoom(-0.25)

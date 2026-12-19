@@ -89,6 +89,9 @@ func _context() -> String:
 func _line_for(id: String) -> String:
 	var table: Dictionary = LINES.get(id, LINES["_resident"])
 	var pool: Array = table.get(_context(), []) + table.get("any", [])
+	if Game.flags.get("fumi_passed", false):
+		if id == "fumi": return ""
+		pool = pool + preload("res://scripts/world3q/Story.gd").REMEMBRANCE
 	if pool.is_empty(): return ""
 	for i in 4:
 		var line: String = pool[rng.randi() % pool.size()]

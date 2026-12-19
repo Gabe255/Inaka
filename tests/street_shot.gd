@@ -8,7 +8,8 @@ func ok(c: bool, what: String) -> void:
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	Game.flags.erase("w3q_area")
-	Clock.set_hour(10.0)
+	Game.flags["story_off"] = true   # this suite measures movement, not story scenes
+	Clock.set_hour(7.0)  # Fumi and Daichi are both out on the street at 7 (Schedules.gd)
 	Clock.paused = true
 	var w = load("res://scenes/Street3Q.tscn").instantiate()
 	add_child(w)

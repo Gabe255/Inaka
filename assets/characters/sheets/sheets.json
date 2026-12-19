@@ -43,48 +43,92 @@
    "slot": "sheet",
    "label": "Daichi",
    "files": {
-    "main": "res://assets/characters/sheets/daichi.png"
+    "main": "res://assets/characters/cast/daichi.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/daichi.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "Original INAKA art built from the protagonist's Denim sheet by tools/cast_from_denim.py (same proportions, outline and animation frames).",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "motion": {
+    "main": "res://assets/characters/cast/daichi.tres"
+   }
   },
   {
    "id": "sheet_fumi",
    "slot": "sheet",
    "label": "Fumi",
    "files": {
-    "main": "res://assets/characters/sheets/fumi.png"
+    "main": "res://assets/characters/cast/fumi.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/fumi.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "Original INAKA art built from the protagonist's Denim sheet by tools/cast_from_denim.py (same proportions, outline and animation frames).",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "motion": {
+    "main": "res://assets/characters/cast/fumi.tres"
+   }
   },
   {
    "id": "sheet_hana",
    "slot": "sheet",
    "label": "Hana",
    "files": {
-    "main": "res://assets/characters/sheets/hana.png"
+    "main": "res://assets/characters/cast/hana.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/hana.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "Original INAKA art built from the protagonist's Denim sheet by tools/cast_from_denim.py (same proportions, outline and animation frames).",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "motion": {
+    "main": "res://assets/characters/cast/hana.tres"
+   }
   },
   {
    "id": "sheet_mika",
    "slot": "sheet",
    "label": "Mika",
    "files": {
-    "main": "res://assets/characters/sheets/mika.png"
+    "main": "res://assets/characters/cast/mika.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/mika.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "Original INAKA art built from the protagonist's Denim sheet by tools/cast_from_denim.py (same proportions, outline and animation frames).",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "motion": {
+    "main": "res://assets/characters/cast/mika.tres"
+   }
   },
   {
    "id": "sheet_player_f",
@@ -115,12 +159,23 @@
    "slot": "sheet",
    "label": "Ren",
    "files": {
-    "main": "res://assets/characters/sheets/ren.png"
+    "main": "res://assets/characters/cast/ren.png"
    },
    "tint": "#ffffff",
    "palettes": [],
    "excludes": [],
-   "license": "director-supplied art (art_src/cast/ren.png), cleaned and resampled by tools/slice_sheets.py"
+   "license": "Original INAKA art built from the protagonist's Denim sheet by tools/cast_from_denim.py (same proportions, outline and animation frames).",
+   "frame": [
+    64,
+    96
+   ],
+   "pivot": [
+    32,
+    92
+   ],
+   "motion": {
+    "main": "res://assets/characters/cast/ren.tres"
+   }
   },
   {
    "id": "sheet_player_gold",

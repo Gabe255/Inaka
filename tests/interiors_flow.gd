@@ -80,7 +80,7 @@ func use_exit() -> bool:
 func _ready() -> void:
 	if touch: Settings.device = "touch"
 	Clock.seed = 1247
-	Game.flags = {"intro_pending": true, "w3q_area": "street", "w3q_x": 583, "w3q_y": 380}
+	Game.flags = {"intro_pending": true, "w3q_area": "street", "w3q_x": 583, "w3q_y": 380, "story_off": true}
 	for id in ["arrival", "welcome"]: Cinema.complete(Game.flags, id)
 	Game.flags["met_fumi"] = true
 	Game.appearance = CharacterPresets.make("player_stride").to_dict()

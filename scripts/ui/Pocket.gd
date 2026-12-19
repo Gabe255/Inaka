@@ -351,6 +351,16 @@ static func messages(w: Node, rows: Control) -> void:
 	if Game.flags.has("last_game_night"):messages.push_front("Daichi: The notebook’s still on your table, right? I want a rematch.")
 	var shared:Array=Devices.data().shared
 	if not shared.is_empty():messages.push_front(shared[0].reply)
+	# Story messages stay in the history, newest first, so old conversations can be found again.
+	var story: Array = Game.flags.get("story_messages", [])
+	for i in range(maxi(0, story.size() - 14), story.size()):
+		var m: Dictionary = story[i]
+		var where := "" if str(m.get("thread", m.from)) == str(m.from) else "   · " + str(m.thread)
+		messages.push_front("%s: %s%s   · Day %d" % [m.from, m.text, where, int(m.day) + 1])
+	var chapter := Label.new()
+	chapter.text = preload("res://scripts/world3q/Story.gd").progress_text(Game.flags)
+	chapter.modulate.a = 0.7
+	rows.add_child(chapter)
 	for text in messages:
 		var person: String = text.get_slice(": ",0)
 		var line := HBoxContainer.new()
@@ -358,8 +368,9 @@ static func messages(w: Node, rows: Control) -> void:
 		rows.add_child(line)
 		var portrait := TextureRect.new()
 		var head := AtlasTexture.new()
-		head.atlas = load("res://assets/characters/sheets/"+person.to_lower()+".png")
-		head.region = Rect2(24,0,48,48)
+		var cast_art := "res://assets/characters/cast/%s.png" % person.to_lower()
+		head.atlas = load(cast_art if ResourceLoader.exists(cast_art) else "res://assets/characters/sheets/%s.png" % person.to_lower())
+		head.region = Rect2(8,2,48,48) if ResourceLoader.exists(cast_art) else Rect2(24,0,48,48)
 		portrait.texture = head
 		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		portrait.custom_minimum_size = Vector2(60,60)
