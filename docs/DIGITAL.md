@@ -17,3 +17,11 @@ GameVault installs three free games. [Garden Squad](digital/garden.png) toggles 
 ## Verification for this pass
 
 All 16 Godot 4.3 scenes listed in neighborhood-validation.yml passed locally using isolated profiles. Runner deliberately loads malformed JSON to test recovery. The graphical digital scene also passed, including a saved puzzle reload, single debit and pickup, phone swap and apartment exit. The web export was checked in Chromium touch emulation at 844 × 390 through opening Browser. Hardware controllers, real iOS and Android devices, browser refresh persistence and every page action still need separate testing.
+
+## Two phone operating systems · Claude
+
+`scripts/ui/Pocket.gd` now renders two genuinely different launchers on the same device record (`Devices.data()`):
+- **PearOS Mobile (PearPhone):** big clock wallpaper, weather and calendar widgets, a 4-wide grid, a frosted dock (Pika, Browser, Oto), and a Control Centre with Wi-Fi, Focus/Do Not Disturb, Dark mode, Low power and radio.
+- **DroidOS (Samora):** a status bar, a glanceable weather card, a search bar that opens Browser, five favourites, an alphabetical app drawer with search, a quick-settings shade (tiles, radio, brightness) and a back / home / recents navigation bar.
+
+Launcher toggles live in `devices.prefs` (`wifi`, `dnd`, `dark`, `saver`, `brightness`) and recent launches in `devices.recents`, both in the shared save. Apps still open through `World3Q._open_shop`, so every app works from either phone. Test: `tests/phones.tscn` (set `SHOTS=<dir>` for screenshots).

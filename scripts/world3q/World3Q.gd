@@ -1890,6 +1890,7 @@ func _open_shop(mode: String) -> void:
 		from_phone = true
 		var app := get_viewport().gui_get_focus_owner()
 		if app and app.get_parent().name=="Apps": phone_selection = app.get_index()
+	if mode == "phone" and shop_mode != "phone" and not from_phone: set_meta("pocket_view", "home")
 	shop_mode = "photos" if mode=="camera" else mode
 	scrim.show()
 	overlay.hide()
