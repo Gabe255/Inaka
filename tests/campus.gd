@@ -45,7 +45,14 @@ func _ready() -> void:
 	use("University Courtyard")
 	await wait_scene()
 	check(w.area == "campus" and not w.player.busy, "arrive from library")
-	w.player.position = Vector2(520, 326)
+	check(w.ground.get_used_cells_by_id(1).size() == 704, "complete courtyard atlas")
+	for label in ["Park bench", "Class notices", "A bike basket", "The empty seat", "Lecture Hall B"]:
+		check(w.interactables.any(func(it): return it.label == label), "present " + label)
+		for item in w.interactables:
+			if item.label == label:
+				check(not w.paths.route(w.player.position, item.pos, item.r-4).is_empty(), "courtyard entry to " + label)
+	await shot("garden")
+	w.player.position = Vector2(520, 352)
 	w.cam.reset_smoothing()
 	await wait_scene()
 	await shot("quad")

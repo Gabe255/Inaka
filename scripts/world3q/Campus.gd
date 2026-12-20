@@ -10,12 +10,16 @@ const SUBJECTS := {
 static func quad(w) -> void:
 	w.bounds = Rect2(0, 0, 1024, 704)
 	w._area_border(1024, 704)
-	w.paint(0, 0, 31, 21, "grass")
-	w.paint(14, 7, 17, 21, "gravel")
-	w.paint(4, 11, 27, 13, "gravel")
-	w.paint(10, 8, 21, 10, "paver_a")
-	w.paint(12, 11, 19, 14, "gravel")
-	preload("res://scripts/world3q/Heights.gd").surfaces(w)
+	# Each hand-drawn 16px patch is a 32px world tile on the existing ground layer.
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = preload("res://assets/world3q/quad_path.png")
+	atlas.texture_region_size = Vector2i(32,32)
+	w.ground.tile_set.add_source(atlas, 1)
+	for y in 22:
+		for x in 32:
+			var cell := Vector2i(x,y)
+			atlas.create_tile(cell)
+			w.ground.set_cell(cell, 1, cell)
 	w.wall(Rect2(0, 0, 1024, 90))
 	w.prop("hall_facade", Vector2(512, 286))
 	for point in [Vector2(278,424), Vector2(650,380), Vector2(445,558)]:
@@ -23,25 +27,27 @@ static func quad(w) -> void:
 	for x in [96, 928]:
 		w.prop("lane_camphor", Vector2(x, 310))
 		w.prop("lane_camphor", Vector2(182 if x == 96 else 856, 214))
-		w.prop("heights_cherry", Vector2(x, 676))
-		w.prop("lane_bed1", Vector2(x, 340))
+		w.prop("lane_blossom", Vector2(x, 676))
+		w.prop("quad_azalea", Vector2(x, 340))
 	for x in [360, 664]:
 		w.prop("lane_lamp", Vector2(x, 328))
-		w.prop("lane_bed2", Vector2(x, 530))
+		w.prop("quad_azalea", Vector2(x, 530), x > 512)
 		w.prop("lane_fence", Vector2(x, 610))
+	for point in [Vector2(122,510), Vector2(906,518), Vector2(745,602), Vector2(224,620)]:
+		w.prop("quad_azalea", point, point.x < 512)
 	w.spot(GATE, "Lecture Hall B", "Enter", func(): w.go("lecture", Vector2(336, 422), "up"), 54)
 	w.prop("lane_board", Vector2(252, 340))
 	w.spot(Vector2(252, 357), "Class notices", "Read", func():
 		w.say(["Open studio · Hall B. Pick a detail in the courtyard and finish a postcard at the window desk.",
 			"Hana’s sketch group meets here on weekdays, 8–10 AM. Drop in whenever you like."]), 52)
-	w.prop("bikes", Vector2(793, 338))
+	w.prop("quad_bike", Vector2(793, 338))
 	w.prop("lane_seat", Vector2(242, 504))
 	w._park_seat(Vector2(242, 504))
 	w.prop("lane_seat", Vector2(790, 504))
 	for key in SUBJECTS:
 		var point := Vector2(793, 362) if key == "bike" else Vector2(790, 522)
 		w.spot(point, SUBJECTS[key][0], "Sketch", func(): sketch(w, key), 54)
-	w._sign("Community District ↓", Vector2(512, 669))
+	w._sign("Community District ↓", Vector2(335, 608))
 	w._exit_to(Vector2(512, 639), "community", Vector2(1350, 490), "left")
 	w._make_rain()
 
