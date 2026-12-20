@@ -1834,7 +1834,7 @@ func _finish_activity() -> void:
 
 func _sync_people() -> void:
 	if not cinema_id.is_empty(): return
-	var key := "%s:%d:%s" % [area, Clock.hour_i(), Clock.raining()]
+	var key := "%s:%d:%s" % [area, floori(Clock.total_minutes / 30.0), Clock.raining()]
 	if key == schedule_key: return
 	var arriving := schedule_key.begins_with(area + ":")
 	schedule_key = key

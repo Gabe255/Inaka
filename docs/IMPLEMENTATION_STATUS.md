@@ -78,3 +78,8 @@ First playable campus areas on the neighborhood branch at 25fafc8. From Shopping
 Nine isolated classroom props replace borrowed outdoor benches and library furniture. The importer uses the original OpenAI ImageGen source art_src/hall/studio.png under applicable generation terms. Run Godot 4.3 with --headless --script tools/hall_props.gd followed by --headless --import. Bottom-center anchors and footprints live in assets/world3q/world3q.json. StudioLight draws floor lighting in local time.
 
 Rendered Linux campus run passed 28 checks, including four aisle routes. See [entry](campus/hall.png) and [seated](campus/seated.png). The test checks computed paths and places the actor at endpoints. Physical touchscreen testing remains open. The drawing action still uses the shared reach pose. The cast clip-switch test checks selection only.
+
+### Campus and web cast verification
+
+- The web archive check now distinguishes legacy character sheets from the animated cast. See CAST.md for the release check and scheduled visits. The schedule cache advances every 30 game minutes to handle Fumi’s 18:30 departure.
+- Hall B has an original brick entrance, additive evening mask and two window postcards. Original INAKA assets by the project team (tools/campus_tiles.gd, project use, no external attribution). The courtyard shares the Heights surface atlas. Showing Hana either finished drawing makes that postcard visible on the next visit to Hall B, using the existing story flags.

@@ -90,3 +90,5 @@ Keep player_f on the cast atlas. Give her separate phone, wave and interaction a
 ## University branch
 
 Preserve campus and lecture IDs and existing story gates. Campus.gd owns optional postcard interactions, Schedules.gd owns cast presence. The cafe reaction follows showing Hana a card. Keep both subjects and decline-by-walking-away behavior. Review seating art and provide dedicated drawing poses before treating the class as polished. Keep the expanded neighborhood routes when integrating save fixes from the separate main-based worktree.
+
+Continue from codex/campus-arrival. Preserve the seven animated sheets and existing outfit overrides. Verify exported ZIPs with tools/check_cast_zip.py and run cast_walk and campus on isolated saves. Inspect docs/cast_review/visits.jpg, especially the library and ramen shop, which still need interior art at Hall B quality. Keep the current actor anchors and collision routes when furnishing them. Dedicated gesture art remains outstanding.

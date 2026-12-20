@@ -11,21 +11,24 @@ static func quad(w) -> void:
 	w.bounds = Rect2(0, 0, 1024, 704)
 	w._area_border(1024, 704)
 	w.paint(0, 0, 31, 21, "grass")
-	w.paint(13, 7, 18, 21, "paver_b")
-	w.paint(1, 11, 30, 14, "paver_a")
-	w.paint(8, 9, 23, 11, "gravel")
+	w.paint(14, 7, 17, 21, "gravel")
+	w.paint(4, 11, 27, 13, "gravel")
+	w.paint(10, 8, 21, 10, "paver_a")
+	w.paint(12, 11, 19, 14, "gravel")
+	preload("res://scripts/world3q/Heights.gd").surfaces(w)
+	w.wall(Rect2(0, 0, 1024, 90))
+	w.prop("hall_facade", Vector2(512, 286))
+	for point in [Vector2(278,424), Vector2(650,380), Vector2(445,558)]:
+		w.decal("lane_petals", point)
 	for x in [96, 928]:
 		w.prop("lane_camphor", Vector2(x, 310))
-		w.prop("lane_camphor", Vector2(248 if x == 96 else 776, 214))
+		w.prop("lane_camphor", Vector2(182 if x == 96 else 856, 214))
 		w.prop("heights_cherry", Vector2(x, 676))
 		w.prop("lane_bed1", Vector2(x, 340))
 	for x in [360, 664]:
 		w.prop("lane_lamp", Vector2(x, 328))
 		w.prop("lane_bed2", Vector2(x, 530))
 		w.prop("lane_fence", Vector2(x, 610))
-	w.prop("lane_pergola", Vector2(512, 286))
-	w.wall(Rect2(430, 262, 164, 22))
-	w._sign("Lecture Hall B", Vector2(512, 246))
 	w.spot(GATE, "Lecture Hall B", "Enter", func(): w.go("lecture", Vector2(336, 422), "up"), 54)
 	w.prop("lane_board", Vector2(252, 340))
 	w.spot(Vector2(252, 357), "Class notices", "Read", func():
@@ -70,6 +73,10 @@ static func hall(w) -> void:
 		frame.region_enabled = true
 		frame.region_rect = Rect2(56, 0, 336, 152)
 	w.add_child(preload("res://scripts/world3q/StudioLight.gd").new())
+	for key in SUBJECTS:
+		if Game.flags.get("shown_" + key, false):
+			var card: Sprite2D = w.decal("hall_card_" + key, Vector2(138 if key == "bike" else 202, 108))
+			card.name = "Postcard_" + key
 	_furnish(w, "shelf", Vector2(61, 175))
 	_furnish(w, "board", Vector2(336, 143))
 	_furnish(w, "desk", Vector2(534, 177))
@@ -77,6 +84,10 @@ static func hall(w) -> void:
 	_furnish(w, "easel", Vector2(52, 328))
 	_furnish(w, "cart", Vector2(622, 311))
 	_furnish(w, "leaf", Vector2(50, 459))
+	for key in SUBJECTS:
+		if Game.flags.get("shown_" + key, false):
+			var card: Sprite2D = w.decal("hall_card_" + key, Vector2(138 if key == "bike" else 202, 108))
+			card.name = "Postcard_" + key
 	_furnish(w, "shelf", Vector2(612, 470))
 	for x in [173, 462]:
 		for y in [266, 392]:
@@ -125,7 +136,7 @@ static func conversation(w, id: String, actor) -> bool:
 		lines = [SUBJECTS[key][3]]
 		mark = "recalled_" + key
 	elif id == "mika" and w.area == "campus" and not Game.flags.get("campus_mika", false):
-		lines = ["Mika: Looking for B? Through the arch.", "Mika: I followed a third-year for ten minutes yesterday. He was going to his car."]
+		lines = ["Mika: Looking for B? Brick building. Big B above the doors.", "Mika: I followed a third-year for ten minutes yesterday. He was going to his car."]
 		mark = "campus_mika"
 	if lines.is_empty(): return false
 	actor.spr.play("wave")

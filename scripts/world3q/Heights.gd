@@ -39,7 +39,7 @@ func build(world: Node) -> void:
 	w = world
 	w.bounds = BOUNDS
 	_ground()
-	_surfaces()
+	surfaces(w)
 	# Outer hedge, with district exits set inside the walkable boundary.
 	for edge in [Rect2(-640,-960,3840,90),Rect2(-640,1518,3840,82),Rect2(-640,-960,65,2560),Rect2(3120,-960,80,2560)]:
 		w.wall(edge)
@@ -147,32 +147,32 @@ func _west_garden() -> void:
 	w.decal("lane_stairs",Vector2(1080,-588),-12)
 	for x in [986,1172]: w.prop("lane_lamp",Vector2(x,-576))
 
-func _surfaces() -> void:
+static func surfaces(world: Node) -> void:
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = load("res://assets/world3q/lane_tiles.png")
 	atlas.texture_region_size = Vector2i(32,32)
 	for y in atlas.get_atlas_grid_size().y:
 		for x in 8: atlas.create_tile(Vector2i(x,y))
-	w.ground.tile_set.add_source(atlas,1)
+	world.ground.tile_set.add_source(atlas,1)
 	var families := ["grass","paver_a","paver_b","asphalt","gravel","grass_flowers"]
 	var ids := {}
-	for i in families.size(): ids[w.tile(families[i])] = i
-	for cell in w.ground.get_used_cells():
-		var old: Vector2i = w.ground.get_cell_atlas_coords(cell)
+	for i in families.size(): ids[world.tile(families[i])] = i
+	for cell in world.ground.get_used_cells():
+		var old: Vector2i = world.ground.get_cell_atlas_coords(cell)
 		if not ids.has(old): continue
 		var row: int = ids[old]
 		if row == 0 and sin(cell.x*0.62+cell.y*0.3)+cos(cell.y*0.8)>0.92: row = 5
-		w.ground.set_cell(cell,1,Vector2i(hash(cell)%8,row))
-	for cell in w.ground.get_used_cells_by_id(1):
-		var row: int = w.ground.get_cell_atlas_coords(cell).y
+		world.ground.set_cell(cell,1,Vector2i(hash(cell)%8,row))
+	for cell in world.ground.get_used_cells_by_id(1):
+		var row: int = world.ground.get_cell_atlas_coords(cell).y
 		if row not in [1,4]: continue
 		var bits := 0
 		for direction in [Vector2i.LEFT,Vector2i.DOWN,Vector2i.RIGHT,Vector2i.UP]:
 			var n: Vector2i = cell+direction
 			bits <<= 1
-			if w.ground.get_cell_source_id(n)==1 and w.ground.get_cell_atlas_coords(n).y in [0,5]: bits |= 1
+			if world.ground.get_cell_source_id(n)==1 and world.ground.get_cell_atlas_coords(n).y in [0,5]: bits |= 1
 		if bits or (row==4 and hash(cell)%5==0):
-			w.ground.set_cell(cell,1,Vector2i(bits%8,6+bits/8+(2 if row==1 else 0)))
+			world.ground.set_cell(cell,1,Vector2i(bits%8,6+bits/8+(2 if row==1 else 0)))
 
 func _detail() -> void:
 	# Garden boundaries leave openings onto both the lane and the back path.

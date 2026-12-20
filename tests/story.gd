@@ -130,5 +130,11 @@ func _ready() -> void:
 	for c in rows.find_children("*", "Label", true, false):
 		if (c as Label).text.contains("it's Fumi"): found = true
 	check(found, "Daichi's message is still in your phone's history")
+	for stream in w.find_children("*", "AudioStreamPlayer", true, false):
+		stream.stop()
+	await get_tree().create_timer(0.5).timeout
+	rows.queue_free()
+	w.queue_free()
+	await get_tree().create_timer(0.5).timeout
 	print("RESULT story ", failures, " failures")
 	get_tree().quit(failures)
