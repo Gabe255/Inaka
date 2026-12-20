@@ -141,6 +141,13 @@ func _clear() -> void:
 	interactables.clear(); occluders.clear(); npcs.clear(); puddles.clear(); home_decor.clear()
 	rain = null
 
+func _camera_height() -> float:
+	if area != "campus": return -50.0
+	# Frame the clock above the door, then ease back to street framing by the benches.
+	var room := get_viewport_rect().size.y / cam.zoom.y
+	var lift := clampf(room * 0.32, 50.0, 141.0)
+	return lerpf(-lift, -50.0, smoothstep(354.0, 528.0, player.position.y))
+
 func build(id: String, at: Vector2, face := "down") -> void:
 	if id not in AREAS:
 		id = "street"
@@ -191,7 +198,7 @@ func build(id: String, at: Vector2, face := "down") -> void:
 	cam.limit_right = int(bounds.end.x); cam.limit_bottom = int(bounds.end.y)
 	cam.zoom = Vector2.ONE * clampf(float(Settings.get_v("zoom", 1.75)), 1.0, 2.5)
 	if id in OUTDOOR:
-		cam.position.y = -50
+		cam.position.y = _camera_height()
 		cam.drag_horizontal_enabled = true
 		cam.drag_vertical_enabled = true
 		cam.drag_left_margin = 0.018
@@ -1373,7 +1380,7 @@ func _process(delta: float) -> void:
 	player.analog = overlay.stick if overlay.visible else Vector2.ZERO
 	if area in OUTDOOR and cinema_id.is_empty() and not Settings.get_v("reduced_motion",false):
 		var lead := player.velocity.limit_length(118) * 0.095
-		cam.position = cam.position.lerp(Vector2(0,-50)+lead,1.0-exp(-4*delta))
+		cam.position = cam.position.lerp(Vector2(0,_camera_height())+lead,1.0-exp(-4*delta))
 	if _transit or journey_active or not cinema_id.is_empty(): return
 	if shop_panel.visible or taking_photo: return
 	if not dialog.visible: _sync_people()

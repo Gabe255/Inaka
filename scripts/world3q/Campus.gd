@@ -21,7 +21,11 @@ static func quad(w) -> void:
 			atlas.create_tile(cell)
 			w.ground.set_cell(cell, 1, cell)
 	w.wall(Rect2(0, 0, 1024, 90))
-	w.prop("hall_facade", Vector2(512, 286))
+	var hall_b: Sprite2D = w.prop("hall_facade", Vector2(512, 286))
+	var clock := preload("res://scripts/world3q/HallClock.gd").new()
+	clock.name = "HallClock"
+	clock.position = hall_b.offset + Vector2(280, 66)
+	hall_b.add_child(clock)
 	for point in [Vector2(278,424), Vector2(650,380), Vector2(445,558)]:
 		w.decal("lane_petals", point)
 	for x in [96, 928]:

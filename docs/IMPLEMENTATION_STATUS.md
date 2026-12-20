@@ -82,7 +82,10 @@ Rendered Linux campus run passed 28 checks, including four aisle routes. See [en
 ### Campus and web cast verification
 
 - The web archive check now distinguishes legacy character sheets from the animated cast. See CAST.md for the release check and scheduled visits. The schedule cache advances every 30 game minutes to handle Fumi’s 18:30 departure.
-- Hall B has an original brick entrance, additive evening mask and two window postcards. Original INAKA assets by the project team (tools/campus_tiles.gd, project use, no external attribution). The courtyard shares the Heights surface atlas. Showing Hana either finished drawing makes that postcard visible on the next visit to Hall B, using the existing story flags.
+- Hall B has an original brick entrance, additive evening mask and two window postcards. Original INAKA assets by the project team (tools/hall_pixels.py and tools/campus_tiles.gd, project use, no external attribution). The courtyard shares the Heights surface atlas. Showing Hana either finished drawing makes that postcard visible on the next visit to Hall B, using the existing story flags.
 
 ### Code-drawn campus grounds
 Run `python3 tools/quad_pixels.py` from the project root with Pillow installed. The script draws original INAKA artwork from coordinates, color swatches and pixel stamps with no external artwork or attribution requirements. It writes quad_path.png (32 columns × 22 rows, 32px tiles), quad_bike.png and quad_azalea.png. Each source pixel occupies 2×2 world pixels. The bicycle and bushes have separate collision footprints in world3q.json. Hall B, trees, lamps, benches, fences and the noticeboard retain their independent sprites. Check [the entrance](campus/garden.png) and [Hall B](campus/quad.png) after running tests/campus.tscn with a display and an isolated save profile.
+
+### Hall B clock entrance
+Run `python3 tools/hall_pixels.py` with Pillow 10.1+ for the original 560×284 brick façade and matching light mask. The 280×142 drawing uses the same two-pixel scale as the courtyard. HallClock.gd attaches the hands to the clock face and redraws when the local minute changes. The campus camera lifts near the entrance without changing player zoom. See [morning](campus/quad.png) and [evening](campus/quad_evening.png). Other districts retain their current architecture.

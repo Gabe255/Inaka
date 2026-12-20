@@ -27,7 +27,7 @@
  "props": {
   "quad_azalea": {"size":[124,68],"foot":[-54,-13,108,13],"lit":false,"occluder":false,"label":"Azaleas","interact":null,"license":"INAKA original, tools/quad_pixels.py"},
   "quad_bike": {"size":[136,86],"foot":[-57,-12,114,12],"lit":false,"occluder":false,"label":"Basket bike","interact":null,"license":"INAKA original, tools/quad_pixels.py"},
-  "hall_facade": {"size":[560,284],"foot":[-268,-274,536,266],"lit":true,"occluder":false,"label":"Lecture Hall B","interact":null,"license":"Original INAKA pixel art, tools/campus_tiles.gd"},
+  "hall_facade": {"size":[560,284],"foot":[-268,-274,536,266],"lit":true,"occluder":false,"label":"Lecture Hall B","interact":null,"license":"Original INAKA pixel art, tools/hall_pixels.py"},
   "hall_book": {"size": [84, 84], "foot": [-37, -32, 74, 20], "interact": null, "lit": false, "label": "book", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
   "hall_case": {"size": [84, 84], "foot": [-37, -32, 74, 20], "interact": null, "lit": false, "label": "case", "occluder": true, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
   "hall_chair": {"size": [46, 68], "foot": [-20, -8, 40, 8], "interact": null, "lit": false, "label": "chair", "occluder": false, "license": "Original INAKA art via OpenAI ImageGen, art_src/hall/studio.png and tools/hall_props.gd"},
